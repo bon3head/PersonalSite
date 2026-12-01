@@ -1,0 +1,498 @@
+
+Running 232 tests using 1 worker
+
+[1/232] tests/chrome.spec.ts:34:1 › T-S04-1 keymap never wraps
+tests/chrome.spec.ts:34:1 › T-S04-1 keymap never wraps
+T-S04-1 containment: {"320":{"fits":false,"rightEdge":559},"360":{"fits":false,"rightEdge":607},"390":{"fits":false,"rightEdge":607},"768":{"fits":true,"rightEdge":736},"1024":{"fits":true,"rightEdge":992},"1440":{"fits":true,"rightEdge":1392},"2560":{"fits":true,"rightEdge":2512}}
+
+[2/232] tests/chrome.spec.ts:68:1 › T-S04-2 coarse targets at least 44x44
+[3/232] tests/chrome.spec.ts:118:1 › T-S04-3 axe clean on all routes, sheets closed and open
+[4/232] tests/chrome.spec.ts:160:1 › T-S04-4 copy paths
+[5/232] tests/chrome.spec.ts:204:1 › T-S04-5 focus returns to the keymap button on sheet close
+[6/232] tests/chrome.spec.ts:238:1 › T-S04-6 keyboard-only tab order
+[7/232] tests/chrome.spec.ts:266:1 › T-S04-7 sheet open animation at most 300ms
+[8/232] tests/feedback-round/asset-prefetch.spec.ts:9:1 › T-ASSET-5: no brand request before the first field frame
+[9/232] tests/feedback-round/asset.spec.ts:44:1 › T-ASSET-1: manifest matches the files and SOURCES.json
+[10/232] tests/feedback-round/asset.spec.ts:79:1 › T-ASSET-2: shipped GIF and PNG files are under budget
+[11/232] tests/feedback-round/asset.spec.ts:98:1 › T-ASSET-3: GIF frame 0 equals the PNG pixel for pixel
+[12/232] tests/feedback-round/asset.spec.ts:127:1 › T-ASSET-4: no near-white edge pixels on the navy field
+[13/232] tests/feedback-round/camera.spec.ts:293:1 › T-SQ-CAM-1 cold load
+tests/feedback-round/camera.spec.ts:293:1 › T-SQ-CAM-1 cold load
+CAM-RESULT {"test":"T-SQ-CAM-1 cold load","browser":"chromium","verdict":"pass","samples":6,"minPitch":-64.48669073907851,"maxPitch":-64.48669073907851,"firstOutside":null,"extra":{"trigger":"coldLoad","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[14/232] tests/feedback-round/camera.spec.ts:303:1 › T-SQ-CAM-1 reload
+tests/feedback-round/camera.spec.ts:303:1 › T-SQ-CAM-1 reload
+CAM-RESULT {"test":"T-SQ-CAM-1 reload","browser":"chromium","verdict":"pass","samples":5,"minPitch":-64.48669073907851,"maxPitch":-64.48669073907851,"firstOutside":null,"extra":{"trigger":"reload","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[15/232] tests/feedback-round/camera.spec.ts:315:1 › T-SQ-CAM-1 morph from server
+tests/feedback-round/camera.spec.ts:315:1 › T-SQ-CAM-1 morph from server
+CAM-RESULT {"test":"T-SQ-CAM-1 morph from server","browser":"chromium","verdict":"pass","samples":30,"minPitch":-64.48669073907851,"maxPitch":-17.90698387831129,"firstOutside":null,"extra":{"trigger":"morphFromServer","morphPMin":0.0012857142849153596,"morphPMax":1,"callsMin":1,"callsMax":18}}
+
+[16/232] tests/feedback-round/camera.spec.ts:329:1 › T-SQ-CAM-1 morph from leaflink
+tests/feedback-round/camera.spec.ts:329:1 › T-SQ-CAM-1 morph from leaflink
+CAM-RESULT {"test":"T-SQ-CAM-1 morph from leaflink","browser":"chromium","verdict":"pass","samples":37,"minPitch":-64.49288790996629,"maxPitch":-64.11297373367333,"firstOutside":null,"extra":{"trigger":"morphFromLeaflink","morphPMin":0.0011428571425910507,"morphPMax":1,"callsMin":1,"callsMax":3}}
+
+[17/232] tests/feedback-round/camera.spec.ts:343:1 › T-SQ-CAM-1 fast retarget
+tests/feedback-round/camera.spec.ts:343:1 › T-SQ-CAM-1 fast retarget
+CAM-RESULT {"test":"T-SQ-CAM-1 fast retarget","browser":"chromium","verdict":"pass","samples":42,"minPitch":-64.48677395484674,"maxPitch":-17.90698387831129,"firstOutside":null,"extra":{"trigger":"retarget","finalUrl":"http://localhost:5173/sidequests","morphPMin":0.0007142857142857143,"morphPMax":1,"callsMin":1,"callsMax":16}}
+
+[18/232] tests/feedback-round/camera.spec.ts:363:3 › T-SQ-CAM-1 walk trail 1
+tests/feedback-round/camera.spec.ts:363:3 › T-SQ-CAM-1 walk trail 1
+CAM-RESULT {"test":"T-SQ-CAM-1 walk trail 1","browser":"chromium","verdict":"pass","samples":43,"minPitch":-64.48669073907853,"maxPitch":-64.48669073907848,"firstOutside":null,"extra":{"trigger":"walkTrail1","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[19/232] tests/feedback-round/camera.spec.ts:363:3 › T-SQ-CAM-1 walk trail 2
+tests/feedback-round/camera.spec.ts:363:3 › T-SQ-CAM-1 walk trail 2
+CAM-RESULT {"test":"T-SQ-CAM-1 walk trail 2","browser":"chromium","verdict":"pass","samples":37,"minPitch":-64.48669073907853,"maxPitch":-64.48669073907848,"firstOutside":null,"extra":{"trigger":"walkTrail2","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[20/232] tests/feedback-round/camera.spec.ts:363:3 › T-SQ-CAM-1 walk trail 3
+tests/feedback-round/camera.spec.ts:363:3 › T-SQ-CAM-1 walk trail 3
+CAM-RESULT {"test":"T-SQ-CAM-1 walk trail 3","browser":"chromium","verdict":"pass","samples":57,"minPitch":-64.48669073907853,"maxPitch":-64.48669073907848,"firstOutside":null,"extra":{"trigger":"walkTrail3","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[21/232] tests/feedback-round/camera.spec.ts:380:1 › T-SQ-CAM-1 resize and orientation change
+tests/feedback-round/camera.spec.ts:380:1 › T-SQ-CAM-1 resize and orientation change
+CAM-RESULT {"test":"T-SQ-CAM-1 resize and orientation change","browser":"chromium","verdict":"pass","samples":13,"minPitch":-64.48669073907851,"maxPitch":-64.48669073907851,"firstOutside":null,"extra":{"trigger":"resizeOrientation","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[22/232] tests/feedback-round/camera.spec.ts:397:1 › T-SQ-CAM-1 visibility hidden 60s then shown
+tests/feedback-round/camera.spec.ts:397:1 › T-SQ-CAM-1 visibility hidden 60s then shown
+CAM-RESULT {"test":"T-SQ-CAM-1 visibility hidden 60s then shown","browser":"chromium","verdict":"pass","samples":900,"minPitch":-64.48669073907853,"maxPitch":-64.48669073907848,"firstOutside":null,"extra":{"trigger":"visibility","method":"cdp-frozen-60s","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[23/232] tests/feedback-round/camera.spec.ts:421:1 › T-SQ-CAM-1 reduced motion morph
+tests/feedback-round/camera.spec.ts:421:1 › T-SQ-CAM-1 reduced motion morph
+CAM-RESULT {"test":"T-SQ-CAM-1 reduced motion morph","browser":"chromium","verdict":"pass","samples":215,"minPitch":-64.48669073907851,"maxPitch":-64.48669073907851,"firstOutside":null,"extra":{"trigger":"reducedMotionMorph","morphPMin":1,"morphPMax":1,"callsMin":1,"callsMax":1}}
+
+[24/232] tests/feedback-round/camera.spec.ts:443:1 › T-SQ-CAM-1 back and forward restore
+tests/feedback-round/camera.spec.ts:443:1 › T-SQ-CAM-1 back and forward restore
+CAM-RESULT {"test":"T-SQ-CAM-1 back and forward restore","browser":"chromium","verdict":"pass","samples":36,"minPitch":-64.48669073907853,"maxPitch":-17.906983878311287,"firstOutside":null,"extra":{"trigger":"backForward","finalUrl":"http://localhost:5173/","morphPMin":0.0004285714283053364,"morphPMax":1,"callsMin":1,"callsMax":18}}
+
+[25/232] tests/feedback-round/camera.spec.ts:466:1 › T-SQ-CAM-2 forced flat pose clamps and walk completes
+tests/feedback-round/camera.spec.ts:466:1 › T-SQ-CAM-2 forced flat pose clamps and walk completes
+T-SQ-CAM-2 clamped pitch: -75.0000000000041
+
+CAM-RESULT {"test":"T-SQ-CAM-2 forced flat pose","browser":"chromium","verdict":"pass","samples":37,"minPitch":-75.0000000000041,"maxPitch":-64.48669073907848,"firstOutside":null,"extra":{"trigger":"forcedFlat","clampedPitch":-75.0000000000041,"walkCompleted":true,"morphPMin":1,"morphPMax":1,"callsMin":3,"callsMax":3}}
+
+[26/232] tests/feedback-round/camera.spec.ts:504:1 › T-SQ-CAM-3 reduced motion jump to resting pose
+tests/feedback-round/camera.spec.ts:504:1 › T-SQ-CAM-3 reduced motion jump to resting pose
+CAM-RESULT {"test":"T-SQ-CAM-3 reduced motion jump","browser":"chromium","verdict":"pass","samples":182,"minPitch":-64.48669073907851,"maxPitch":-64.48669073907851,"firstOutside":null,"extra":{"distinctPitches":[-64.49]}}
+
+[27/232] tests/feedback-round/camera.spec.ts:540:1 › T-SQ-CAM fine walk lean on all trails
+tests/feedback-round/camera.spec.ts:540:1 › T-SQ-CAM fine walk lean on all trails
+CAM-RESULT {"test":"T-SQ-CAM fine walk lean","browser":"chromium","verdict":"pass","samples":2,"minPitch":-54.54912206195699,"maxPitch":-54.54912206195699,"firstOutside":null,"extra":{"restPitch":-54.54912206195699,"trails":[{"trail":1,"samples":64,"walkMin":-57.04018304686636,"walkMax":-54.54912206195699,"steepening":2.4910609849093674,"firstOutside":null},{"trail":2,"samples":26,"walkMin":-58.86961412304034,"walkMax":-54.771638873474714,"steepening":4.32049206108335,"firstOutside":null},{"trail":3,"samples":36,"walkMin":-56.895509163639105,"walkMax":-52.8635493777065,"steepening":2.3463871016821116,"firstOutside":null}]}}
+
+T-SQ-CAM fine walk lean: restPitch=-54.54912206195699 trails=[{"trail":1,"samples":64,"walkMin":-57.04018304686636,"walkMax":-54.54912206195699,"steepening":2.4910609849093674,"firstOutside":null},{"trail":2,"samples":26,"walkMin":-58.86961412304034,"walkMax":-54.771638873474714,"steepening":4.32049206108335,"firstOutside":null},{"trail":3,"samples":36,"walkMin":-56.895509163639105,"walkMax":-52.8635493777065,"steepening":2.3463871016821116,"firstOutside":null}]
+
+[28/232] tests/feedback-round/camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"fail","samples":28,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[{"walk":3,"sample":0,"vs":"twin0","hero":[68.35600280761719,566.8174438476562,338.0239715576172,642.3756713867188],"other":[174.1539764404297,613.3273315429688,218.1539764404297,657.3273315429688],"atWalkEnd":false}],"overlapCount":1}}
+
+T-HERO-BAND-WALK: samples=28 overlaps=[{"walk":3,"sample":0,"vs":"twin0","hero":[68.35600280761719,566.8174438476562,338.0239715576172,642.3756713867188],"other":[174.1539764404297,613.3273315429688,218.1539764404297,657.3273315429688],"atWalkEnd":false}]
+
+CAM-RESULTS written to /home/user/final3/reports/w7-cam-chromium.json (20 results)
+
+  1) tests/feedback-round/camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 20
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "atWalkEnd": false,
+    +     "hero": Array [
+    +       68.35600280761719,
+    +       566.8174438476562,
+    +       338.0239715576172,
+    +       642.3756713867188,
+    +     ],
+    +     "other": Array [
+    +       174.1539764404297,
+    +       613.3273315429688,
+    +       218.1539764404297,
+    +       657.3273315429688,
+    +     ],
+    +     "sample": 0,
+    +     "vs": "twin0",
+    +     "walk": 3,
+    +   },
+    + ]
+
+      687 |   });
+      688 |   console.log(`T-HERO-BAND-WALK: samples=${totalSamples} overlaps=${JSON.stringify(overlaps.slice(0, 20))}`);
+    > 689 |   expect(overlaps).toEqual([]);
+          |                    ^
+      690 |   await context.close();
+      691 | });
+      692 |
+        at /home/user/final3/tests/feedback-round/camera.spec.ts:689:20
+
+    Error Context: test-results/feedback-round-camera-T-HE-1d4ea-rlaps-a-marker-during-walks/error-context.md
+
+    Error Context: test-results/feedback-round-camera-T-HE-1d4ea-rlaps-a-marker-during-walks/error-context.md
+
+
+[29/232] tests/feedback-round/camera.spec.ts:695:1 › T-SQ-CAM rest name title readout and lanes
+tests/feedback-round/camera.spec.ts:695:1 › T-SQ-CAM rest name title readout and lanes
+CAM-RESULT {"test":"T-SQ-CAM rest name title readout and lanes","browser":"chromium","verdict":"pass","samples":35,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"failed":[]}}
+
+[30/232] tests/feedback-round/camera.spec.ts:767:1 › T-SQ-CAM pageshow persisted attempt
+tests/feedback-round/camera.spec.ts:767:1 › T-SQ-CAM pageshow persisted attempt
+CAM-RESULT {"test":"T-SQ-CAM pageshow persisted attempt","browser":"chromium","verdict":"not-exercised","samples":1,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"events":[{"persisted":false}],"url":"/sidequests","pitchBefore":-64.48669073907851,"pitchAfter":-64.48669073907851,"laneCount":6144,"calls":1,"exercised":false}}
+
+T-SQ-CAM pageshow: events=[{"persisted":false}] url=/sidequests pitchBefore=-64.48669073907851 pitchAfter=-64.48669073907851
+
+[31/232] tests/feedback-round/camera.spec.ts:827:1 › T-SQ-CAM-2 world harness forced flat pose
+tests/feedback-round/camera.spec.ts:827:1 › T-SQ-CAM-2 world harness forced flat pose
+CAM-RESULT {"test":"T-SQ-CAM-2 world harness forced flat pose","browser":"chromium","verdict":"pass","samples":1,"minPitch":-75.0000000000041,"maxPitch":-75.0000000000041,"firstOutside":null,"extra":{"clampedPitch":-75.0000000000041,"pos":[0,30,0]}}
+
+CAM-RESULTS written to /home/user/final3/reports/w7-cam-chromium.json (20 results)
+
+[32/232] tests/feedback-round/dev-hud.spec.ts:18:1 › T-DEV-1 dev: HUD renders lane field state under ?hud=1
+tests/feedback-round/dev-hud.spec.ts:18:1 › T-DEV-1 dev: HUD renders lane field state under ?hud=1
+T-DEV-1 dev HUD text: jp-dev-hud
+laneCount: 6144
+calls: 1
+pitchDeg: -64.49
+yawDeg: -167.51
+distance: 33.24
+morph: sidequests -> sidequests p=1.00 phase=rest done=true release=1.00 gather=1.00 reveal=1.00
+hero: sidequests mark anchor=[0.00,0.00] ring=5.00
+frameP95gov: 152.7ms frameP95hud: 383.4ms frameP99hud: 383.4ms frames: 5
+degrade: false over=0 longTask=0 max=0.0ms
+
+[33/232] tests/feedback-round/dev-hud.spec.ts:44:1 › T-DEV-1 prod: no HUD marker in the production bundle
+tests/feedback-round/dev-hud.spec.ts:44:1 › T-DEV-1 prod: no HUD marker in the production bundle
+T-DEV-1 prod: scanned 14 dist files, hits=0
+
+[34/232] tests/feedback-round/dev-hud.spec.ts:72:1 › T-DEV-1 preview: no HUD element on the production preview under ?hud=1
+tests/feedback-round/dev-hud.spec.ts:72:1 › T-DEV-1 preview: no HUD element on the production preview under ?hud=1
+T-DEV-1 preview: #jp-dev-hud count=0
+
+[35/232] tests/feedback-round/hero-sheet.spec.ts:80:1 › T-HERO-SHEET: mark stays visible when a sheet opens and after it closes
+[36/232] tests/feedback-round/hero.spec.ts:93:1 › T-HERO-1: exactly one mark per project route, none on server; mark stays visible with a sheet open
+[37/232] tests/feedback-round/hero.spec.ts:154:1 › T-HERO-2: shipped mark pixels sit within fingerprintDeltaE of the fingerprint
+tests/feedback-round/hero.spec.ts:154:1 › T-HERO-2: shipped mark pixels sit within fingerprintDeltaE of the fingerprint
+T-HERO-2 sidequests: unique colors=1 maxDeltaE=0
+
+T-HERO-2 leaflink: unique colors=392 maxDeltaE=0
+
+[38/232] tests/feedback-round/hero.spec.ts:203:1 › T-HERO-ALT: manifest alt text follows the approved rule
+[39/232] tests/feedback-round/hero.spec.ts:229:1 › T-HERO-2: hue gate passes with the exclusion, planted pixel outside fails it
+tests/feedback-round/hero.spec.ts:229:1 › T-HERO-2: hue gate passes with the exclusion, planted pixel outside fails it
+T-HERO-2 leaflink hue fraction excluding hero: 0.0011529408544762843
+
+T-HERO-2 leaflink hue fraction with planted block: 0.26750622656485207
+
+[40/232] tests/feedback-round/hero.spec.ts:323:5 › T-HERO-3: hero rectangle avoids every zone and marker target on /leaflink 375x667
+[41/232] tests/feedback-round/hero.spec.ts:323:5 › T-HERO-3: hero rectangle avoids every zone and marker target on /sidequests 375x667
+[42/232] tests/feedback-round/hero.spec.ts:323:5 › T-HERO-3: hero rectangle avoids every zone and marker target on /leaflink 390x844
+[43/232] tests/feedback-round/hero.spec.ts:323:5 › T-HERO-3: hero rectangle avoids every zone and marker target on /sidequests 390x844
+[44/232] tests/feedback-round/hero.spec.ts:323:5 › T-HERO-3: hero rectangle avoids every zone and marker target on /leaflink 430x932
+[45/232] tests/feedback-round/hero.spec.ts:323:5 › T-HERO-3: hero rectangle avoids every zone and marker target on /sidequests 430x932
+[46/232] tests/feedback-round/hero.spec.ts:385:1 › T-HERO-4: reduced motion shows static PNG and identity transform
+[47/232] tests/feedback-round/hero.spec.ts:431:1 › T-HERO-5: fallback chain F0 to F2
+[48/232] tests/feedback-round/hero.spec.ts:535:1 › T-HERO-5-F3: hero renders with no field
+[49/232] tests/feedback-round/hero.spec.ts:553:1 › T-HERO-6: area cap holds on phones and desktop
+[50/232] tests/feedback-round/hero.spec.ts:595:1 › T-HERO-UV: mask UV mapping is not mirrored
+[51/232] tests/feedback-round/hero.spec.ts:646:1 › T-HERO-UNIT: beat, wander, and placement follow the tokens
+[52/232] tests/feedback-round/lanefield.spec.ts:44:1 › T-LF-7: ring deflection is C1 across the boundary
+[53/232] tests/feedback-round/lanefield.spec.ts:75:1 › T-LF-2b: params interpolate and the ring envelope peaks mid-travel
+[54/232] tests/feedback-round/lanefield.spec.ts:106:1 › T-LF-1: per-lane band, length, and phase attributes
+[55/232] tests/feedback-round/lanefield.spec.ts:141:1 › T-LF-2: canvas persists and params land on the target tokens
+[56/232] tests/feedback-round/lanefield.spec.ts:267:3 › T-LF-3: lane pixels in the hue band on server
+tests/feedback-round/lanefield.spec.ts:267:3 › T-LF-3: lane pixels in the hue band on server
+T-LF-3 server: lanePixels=202971 inBand=202971
+
+[57/232] tests/feedback-round/lanefield.spec.ts:267:3 › T-LF-3: lane pixels in the hue band on leaflink
+tests/feedback-round/lanefield.spec.ts:267:3 › T-LF-3: lane pixels in the hue band on leaflink
+T-LF-3 leaflink: lanePixels=77083 inBand=77083
+
+[58/232] tests/feedback-round/lanefield.spec.ts:267:3 › T-LF-3: lane pixels in the hue band on sidequests
+tests/feedback-round/lanefield.spec.ts:267:3 › T-LF-3: lane pixels in the hue band on sidequests
+T-LF-3 sidequests: lanePixels=21061 inBand=21061
+
+[59/232] tests/feedback-round/lanefield.spec.ts:280:1 › T-LF-5: near-black lane pixels pass the hue gate
+tests/feedback-round/lanefield.spec.ts:280:1 › T-LF-5: near-black lane pixels pass the hue gate
+T-LF-5: darkColored=120248 darkInBand=120248
+
+[60/232] tests/feedback-round/lanefield.spec.ts:304:3 › T-LF-4: no CSS gradient on route /
+tests/feedback-round/lanefield.spec.ts:304:3 › T-LF-4: no CSS gradient on route /
+T-LF-4 /: theme fade divs excluded: []
+
+[61/232] tests/feedback-round/lanefield.spec.ts:304:3 › T-LF-4: no CSS gradient on route /leaflink
+tests/feedback-round/lanefield.spec.ts:304:3 › T-LF-4: no CSS gradient on route /leaflink
+T-LF-4 /leaflink: theme fade divs excluded: []
+
+[62/232] tests/feedback-round/lanefield.spec.ts:304:3 › T-LF-4: no CSS gradient on route /sidequests
+tests/feedback-round/lanefield.spec.ts:304:3 › T-LF-4: no CSS gradient on route /sidequests
+T-LF-4 /sidequests: theme fade divs excluded: []
+
+[63/232] tests/feedback-round/lanefield.spec.ts:351:1 › T-LF-6: lane count, draw calls, and attributes fixed through a morph
+[64/232] tests/feedback-round/lanefield.spec.ts:408:1 › T-TRANS-1: canvas node persists across routes
+[65/232] tests/feedback-round/lanefield.spec.ts:439:1 › T-SQ-CLAMP-1: forced flat pose clamps inside the band
+tests/feedback-round/lanefield.spec.ts:439:1 › T-SQ-CLAMP-1: forced flat pose clamps inside the band
+T-SQ-CLAMP-1 clamped pitch: -75.0000000000041 pos: [ 0, 30, 0 ]
+
+T-SQ-CLAMP-1 rest pitch: -54.54912206195699
+
+[66/232] tests/feedback-round/morph.spec.ts:75:1 › T-MORPH-DESC: hero descriptors carry anchor, ring, silhouette
+[67/232] tests/feedback-round/morph.spec.ts:107:1 › T-MORPH-PHASES: sample invariants at every quarter of every pair
+[68/232] tests/feedback-round/morph.spec.ts:138:1 › T-MORPH-ENV: gather peaks, reveal looms, ends hand off to rest
+[69/232] tests/feedback-round/morph.spec.ts:164:1 › T-MORPH-BREATH: ring dips to ringBreath, regrows, anchor tracks
+[70/232] tests/feedback-round/morph.spec.ts:192:1 › T-MORPH-RECEDE: outgoing mark recedes over motion.morph.recede
+[71/232] tests/feedback-round/morph.spec.ts:212:1 › T-MORPH-RETARGET: second input retargets from the current sample
+[72/232] tests/feedback-round/morph.spec.ts:237:1 › T-MORPH-REDUCED-DEGRADE: jump on reduced, latch at 30 frames
+tests/feedback-round/morph.spec.ts:237:1 › T-MORPH-REDUCED-DEGRADE: jump on reduced, latch at 30 frames
+[morph] degrade latched: silhouette pull 0 for session
+
+[morph] degrade latched: silhouette pull 0 for session
+
+[73/232] tests/feedback-round/morph.spec.ts:276:1 › T-TRANS-2: lanes, draw call, doc height, no navbar, no cards
+[74/232] tests/feedback-round/morph.spec.ts:357:1 › T-TRANS-3: retarget mid-flight ends on sidequests, weights one-hot
+[75/232] tests/feedback-round/morph.spec.ts:397:1 › T-TRANS-4: reduced motion travel is a jump with a short crossfade
+tests/feedback-round/morph.spec.ts:397:1 › T-TRANS-4: reduced motion travel is a jump with a short crossfade
+T-TRANS-4: reduced travel wall-clock elapsed 726ms
+
+[76/232] tests/feedback-round/morph.spec.ts:438:1 › T-TRANS-5: back and forward run the morph with keymap direction
+[77/232] tests/feedback-round/morph.spec.ts:493:1 › T-TRANS-6: idle 60s per route causes no navigation
+[78/232] tests/feedback-round/morph.spec.ts:522:1 › T-NAME-2: name box never intersects the title box during a morph
+[79/232] tests/feedback-round/morph.spec.ts:564:1 › T-SRV-2-ENTRY: readout box clear at 100 percent of server entry
+[80/232] tests/feedback-round/name.spec.ts:51:1 › T-NAME-1 name box never intersects the title box
+[81/232] tests/feedback-round/name.spec.ts:87:1 › T-NAME-1 sidequests title rests across sampled frames while live
+[82/232] tests/feedback-round/polish-browser.spec.ts:123:1 › T-FLUSH-1: the LeafLink mark is placed once at the swap and never moves
+[83/232] tests/feedback-round/polish-browser.spec.ts:141:1 › T-RING-1: after Gather the ring sits under the mark; at rest it is zero
+[84/232] tests/feedback-round/polish-browser.spec.ts:159:1 › T-LL-VERB: device run 3 cut the offer button; the leaflink slip has no offer button and does not scroll
+[85/232] tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 1: on a phone the tapped trail ends in the clear band; pitch constant
+[86/232] tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 2: on a phone the tapped trail ends in the clear band; pitch constant
+[87/232] tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 3: on a phone the tapped trail ends in the clear band; pitch constant
+[88/232] tests/feedback-round/polish-browser.spec.ts:213:1 › T-GLITTER-1: hold glitters under the pointer, release re-forms, a tap keeps its meaning
+[89/232] tests/feedback-round/polish-browser.spec.ts:243:1 › T-ENT-REPLAY: same seed replays the morph exactly, another seed varies it
+[90/232] tests/feedback-round/polish-browser.spec.ts:280:1 › T-REDUCED-POLISH: reduced motion has no loom, no ring, no pan, no glitter
+[91/232] tests/feedback-round/polish.spec.ts:32:1 › T-ENT-1: same seed reproduces the same motion parameters
+[92/232] tests/feedback-round/polish.spec.ts:36:1 › T-ENT-2: different seeds vary the motion parameters
+[93/232] tests/feedback-round/polish.spec.ts:46:1 › T-ENT-3: reduced motion is neutral and seed independent
+[94/232] tests/feedback-round/polish.spec.ts:57:1 › T-ENT-4: draws stay in range for 2000 seeds; server stays rigid
+[95/232] tests/feedback-round/polish.spec.ts:78:1 › T-ENT-5: bow is zero at both ends of every morph for any seed
+[96/232] tests/feedback-round/polish.spec.ts:94:1 › T-ANCHOR-1: an unresolved anchor draws no ring, then grows from zero
+[97/232] tests/feedback-round/polish.spec.ts:117:1 › T-ANCHOR-2: the ring departs from the origin and lands on the anchor
+[98/232] tests/feedback-round/polish.spec.ts:133:1 › T-LF-7b: swirled deflection stays C1 and zero outside the ring
+[99/232] tests/feedback-round/silhouette.spec.ts:32:1 › T-LF-9: silhouette pull moves lanes near the contour toward it
+[100/232] tests/feedback-round/silhouette.spec.ts:53:1 › T-LF-9: mask kind, UV mapping, and envelope follow the route
+[101/232] tests/feedback-round/silhouette.spec.ts:89:1 › T-LF-9: vertex shader mirrors the pull after the ring
+[102/232] tests/feedback-round/silhouette.spec.ts:107:1 › T-LF-9: manifest names both per-route mask files
+[103/232] tests/feedback-round/silhouette.spec.ts:122:1 › T-LF-8: one lane draw call with a mask texture bound
+tests/feedback-round/silhouette.spec.ts:122:1 › T-LF-8: one lane draw call with a mask texture bound
+T-LF-8 bound: {
+  laneCount: 6144,
+  calls: 1,
+  silhouette: { kind: 'sidequests', loaded: 'sidequests', width: 128, height: 128 }
+}
+
+[104/232] tests/feedback-round/theme.spec.ts:14:1 › T-THEME-1: per-route gradient parameters match tokens
+[105/232] tests/feedback-round/theme.spec.ts:59:1 › T-THEME-2: per-route colorfulness and edge density inside one band
+tests/feedback-round/theme.spec.ts:59:1 › T-THEME-2: per-route colorfulness and edge density inside one band
+T-THEME-2 /home/user/final3/public/brand/sidequests.frame0.70fcad6b1476ce70.png: colorfulness=0.1523 edgeDensity=0.0490
+
+T-THEME-2 /home/user/final3/public/brand/logo.538a891a8f0d1fbd.png: colorfulness=0.1087 edgeDensity=0.0133
+
+[106/232] tests/feedback-round/toast.spec.ts:17:1 › T-TOAST-1 toast paints above the open Contact sheet
+[107/232] tests/feedback-round/toast.spec.ts:59:1 › T-TOAST-2 toast inside the open dialog, not inert, announced role
+[108/232] tests/feedback-round/toast.spec.ts:105:1 › T-TOAST-3 toast does not move focus
+[109/232] tests/guestbook.race.spec.ts:39:3 › P-RACE-1 page-load list after 0 ms, fresh list after 0 ms: the fresh list stands on the field
+[110/232] tests/guestbook.race.spec.ts:39:3 › P-RACE-1 page-load list after 0 ms, fresh list after 1500 ms: the fresh list stands on the field
+[111/232] tests/guestbook.race.spec.ts:39:3 › P-RACE-1 page-load list after 1500 ms, fresh list after 0 ms: the fresh list stands on the field
+[112/232] tests/guestbook.race.spec.ts:39:3 › P-RACE-1 page-load list after 4000 ms, fresh list after 300 ms: the fresh list stands on the field
+[113/232] tests/guestbook.receipts.spec.ts:81:1 › T-GBR-1 a 201 carries the issue number only when GitHub gave one; the trap never does
+[114/232] tests/guestbook.receipts.spec.ts:108:1 › T-GBR-2 the 31st sequential mark of the day is refused; overlapping ones can both pass (best effort, G08)
+[115/232] tests/guestbook.receipts.spec.ts:140:1 › T-GBR-3 the pull keys marks by issue number: duplicate seeds both list, 500 fit, the 501st oldest falls out
+[116/232] tests/guestbook.receipts.spec.ts:172:1 › T-GBR-4 the redeploy workflow fails without the hook, scopes its debounce to the deploy job, and records the hook answer
+
+
+[117/232] tests/guestbook.receipts.spec.ts:269:1 › T-GBR-5 waiting: sending, then filed with a link; the link reads absent until a fresh list holds the number, and a failed read says so
+[118/232] tests/guestbook.receipts.spec.ts:329:1 › T-GBR-6 a late answer for an earlier attempt adds its number to that mark only, never to the newer note
+[119/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: held 422 reads C-GB-HELD with C-GB-EDIT
+[120/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: empty 422 reads C-GB-EMPTY with C-GB-EDIT
+[121/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: daily cap 429 reads C-GB-LIMIT with C-GB-AGAIN
+[122/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: firewall 429, not JSON reads C-GB-BURST with C-GB-AGAIN
+[123/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: 503 reads C-GB-OFFLINE with C-GB-AGAIN
+[124/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: network failure reads C-GB-OFFLINE with C-GB-AGAIN
+[125/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: 201 with no number reads C-GB-UNCONFIRMED with C-GB-AGAIN
+[126/232] tests/guestbook.receipts.spec.ts:378:3 › T-GBR-7 rejected through the form: 202 trap answer reads C-GB-UNCONFIRMED with C-GB-AGAIN
+[127/232] tests/guestbook.receipts.spec.ts:422:1 › T-GBR-8 storage denied: the done note says this browser kept no copy, and the address still arrives
+[128/232] tests/guestbook.receipts.spec.ts:446:1 › T-GBR-9 reveal: Show on field puts the oldest of seven marks on the field, not its same-seed twin, opens its line and focuses it
+[129/232] tests/guestbook.receipts.spec.ts:492:1 › T-GBR-10 reveal under reduced motion: same pin, same line, same focus, no replay noise
+[130/232] tests/guestbook.receipts.spec.ts:511:1 › T-GBR-11 removed: writer and clean browser both read absent, neither shows the local text; the own pin says where it comes from
+[131/232] tests/guestbook.receipts.spec.ts:560:1 › T-GBR-15 removed in the same visit: after Check again reads absent, the dropped mark leaves the field and the count
+[132/232] tests/guestbook.receipts.spec.ts:586:1 › T-GBR-16 removed after a reveal: a revealed mark the next read drops leaves the first slot and the field
+[133/232] tests/guestbook.receipts.spec.ts:613:1 › T-GBR-12 identity: duplicate visual seeds are two pins; an own mark with the same number is one
+[134/232] tests/guestbook.receipts.spec.ts:662:1 › T-GBR-13 first mark at 390px: disclosure, both prompts, the signing pin and Lock in stay above a raised keyboard
+[135/232] tests/guestbook.receipts.spec.ts:726:1 › T-GBR-14 the count opens published rows only; an own mark that is not published stays out of it
+[136/232] tests/guestbook.shared.spec.ts:24:1 › T-GBS-1 filter refuses links, mentions, markup, phone numbers and listed words, keeps ordinary text
+[137/232] tests/guestbook.shared.spec.ts:76:1 › T-GBS-2 the function checks the request, rate limits by day and files a labeled issue
+[138/232] tests/guestbook.shared.spec.ts:152:1 › T-GBS-3 the build pull re-filters, dedupes by issue number and sorts newest first
+[139/232] tests/guestbook.shared.spec.ts:212:1 › T-GBS-4 sign publishes, says so, and the count opens every mark
+[140/232] tests/guestbook.shared.spec.ts:245:3 › T-GBS-5 held: the mark stays here and the note says C-GB-HELD
+[141/232] tests/guestbook.shared.spec.ts:245:3 › T-GBS-5 limit: the mark stays here and the note says C-GB-LIMIT
+[142/232] tests/guestbook.shared.spec.ts:245:3 › T-GBS-5 offline: the mark stays here and the note says C-GB-OFFLINE
+[143/232] tests/guestbook.shared.spec.ts:259:1 › T-GBS-5b no shared file: no count, the ledger shows as before, network failure reads offline
+[144/232] tests/guestbook.shared.spec.ts:284:1 › T-GBS-6 pins: own marks plus the newest shared ones, capped at pinsShown, deduped by identity
+[145/232] tests/guestbook.spec.ts:25:1 › T-GB-1 opens as a sheet over the scene, signs, stores, closes
+[146/232] tests/guestbook.spec.ts:72:1 › T-GB-2 every sign gets a fresh seed
+[147/232] tests/guestbook.spec.ts:92:1 › T-GB-3 guestbook passes axe
+[148/232] tests/guestbook.spec.ts:172:1 › T-GB-4 camera dollies in on open and pulls back wide on sign
+[149/232] tests/guestbook.spec.ts:181:1 › T-GB-5 reduced motion keeps the camera still and the mark
+[150/232] tests/guestbook.spec.ts:200:1 › T-GB-6 phone polish: nodes hide, dim follows the panel, keyboard lift, focus rule
+[151/232] tests/guestbook.spec.ts:312:1 › T-GB-7 every mark takes a seeded pool color
+[152/232] tests/guestbook.spec.ts:366:3 › T-GB-8 Leave a mark is visible on every scene at 390px
+[153/232] tests/guestbook.spec.ts:366:3 › T-GB-8 Leave a mark is visible on every scene at 1440px
+[154/232] tests/guestbook.spec.ts:400:3 › T-GB-9 no bulge on any scene at 390px
+[155/232] tests/guestbook.spec.ts:400:3 › T-GB-9 no bulge on any scene at 1440px
+[156/232] tests/guestbook.spec.ts:449:1 › T-GB-10 pins stay on every scene and open to their line
+[157/232] tests/hydration.stored.spec.ts:32:3 › T-HYD-1 prerendered paths hydrate without errors, ledger: none
+[158/232] tests/hydration.stored.spec.ts:32:3 › T-HYD-1 prerendered paths hydrate without errors, ledger: one mark
+[159/232] tests/hydration.stored.spec.ts:32:3 › T-HYD-1 prerendered paths hydrate without errors, ledger: five marks
+[160/232] tests/hydration.stored.spec.ts:32:3 › T-HYD-1 prerendered paths hydrate without errors, ledger: unreadable
+[161/232] tests/invariants.test.ts:45:1 › I-ADMIT-1: k overlapping requests can take the day from start to start + k (exhaustive, k <= 5)
+tests/invariants.test.ts:45:1 › I-ADMIT-1: k overlapping requests can take the day from start to start + k (exhaustive, k <= 5)
+I-ADMIT-1 replay cap=2 start=1 k=2: R0(1) R1(1) C0 C1 -> 3
+
+[162/232] tests/invariants.test.ts:134:1 › I-ADMIT-2: old issues updated today never hide today's marks from the daily cap
+[163/232] tests/invariants.test.ts:172:1 › I-ADMIT-1 on the function: k overlapping requests from c below the cap file all k; at the cap, none
+[164/232] tests/invariants.test.ts:224:1 › I-PULL-1: the pull dedupes by number, sorts newest first, caps at listMax and counts what it lists (seeded)
+[165/232] tests/invariants.test.ts:273:1 › P-SIGN-1: a 201 carries the issue number exactly when GitHub gave a positive safe integer
+[166/232] tests/layouts/scatter.test.ts:24:1 › scatter writes 6144 lanes of 8 points, all class 9
+[167/232] tests/layouts/scatter.test.ts:37:1 › scatter geometry: centers in sphere, lengths in range, points evenly spaced
+[168/232] tests/layouts/scatter.test.ts:72:1 › scatter is deterministic across runs
+[169/232] tests/layouts/scatter.test.ts:80:1 › scatter generation is under 150ms
+[170/232] tests/layouts/scatter.test.ts:88:1 › scatter touches only its own layout texels
+[171/232] tests/pins.property.test.ts:51:1 › P-PIN-1: rest spots follow the rule, never share or take blocked lanes, keep the 3D gap when a candidate can (seeded)
+tests/pins.property.test.ts:51:1 › P-PIN-1: rest spots follow the rule, never share or take blocked lanes, keep the 3D gap when a candidate can (seeded)
+P-PIN-1: 1225 pins checked
+
+[172/232] tests/pins.property.test.ts:127:1 › P-PIN-2: a revealed or listed mark is chosen by issue number, never by seed, name or line (seeded, collision-heavy)
+tests/pins.property.test.ts:127:1 › P-PIN-2: a revealed or listed mark is chosen by issue number, never by seed, name or line (seeded, collision-heavy)
+P-PIN-2: 3000 cases
+
+[173/232] tests/scenes/leaflink.spec.ts:51:1 › T-LL-1: exactly 6144 lanes, connected graph
+[174/232] tests/scenes/leaflink.spec.ts:93:1 › T-LL-2: deterministic first minute (first 20 events identical)
+[175/232] tests/scenes/leaflink.spec.ts:210:1 › T-LL-3: tap responds within 300ms
+  2) tests/scenes/leaflink.spec.ts:210:1 › T-LL-3: tap responds within 300ms ───────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      240 |     }
+      241 |   }, tapAt);
+    > 242 |   expect(found).toBe(true);
+          |                 ^
+      243 |   await disposeReal(page);
+      244 | });
+      245 |
+        at /home/user/final3/tests/scenes/leaflink.spec.ts:242:17
+
+    Error Context: test-results/scenes-leaflink-T-LL-3-tap-responds-within-300ms/error-context.md
+
+
+[176/232] tests/scenes/leaflink.spec.ts:246:1 › T-LL-5: leaflink slip contrast
+[177/232] tests/scenes/leaflink.spec.ts:283:1 › T-LL-6: no labels in scene
+[178/232] tests/scenes/leaflink.spec.ts:310:1 › T-LL-7: hue budget under 10 percent after 30s
+tests/scenes/leaflink.spec.ts:310:1 › T-LL-7: hue budget under 10 percent after 30s
+T-LL-7 hue fraction (chroma > 0.04): 0.004283854166666667
+
+[179/232] tests/scenes/notfound.spec.ts:27:1 › T-404-1: unknown path renders the scene
+[180/232] tests/scenes/notfound.spec.ts:42:1 › T-404-2: one key home
+[181/232] tests/scenes/server.spec.ts:17:1 › T-SRV-1: server layout hand values
+[182/232] tests/scenes/server.spec.ts:75:1 › T-SRV-3: warp 10 fires in lockstep
+[183/232] tests/scenes/server.spec.ts:180:3 › T-SRV-2: readout clear at 1440x900
+[184/232] tests/scenes/server.spec.ts:180:3 › T-SRV-2: readout clear at 390x844
+[185/232] tests/scenes/server.spec.ts:240:1 › T-SRV-4: three resting node groups, seeded and uncrowded, no words
+[186/232] tests/scenes/server.spec.ts:314:1 › T-SRV-4b: no stack names in dist scripts or tokens
+[187/232] tests/scenes/server.spec.ts:337:1 › T-SRV-5: server hue budget
+[188/232] tests/scenes/server.spec.ts:355:1 › T-SRV-6: LCP element is the H1
+[189/232] tests/scenes/server.spec.ts:383:1 › G-COPY: server readout matches S09 copy
+[190/232] tests/scenes/server.spec.ts:402:1 › T-SRV-7: server nodes ride their lane tips and release them
+[191/232] tests/scenes/sidequests.spec.ts:183:1 › T-SQ-2: walk feedback
+[192/232] tests/scenes/sidequests.spec.ts:230:1 › T-SQ-4: spring numbers
+tests/scenes/sidequests.spec.ts:230:1 › T-SQ-4: spring numbers
+T-SQ-4: trail0 length=19.63 claimStart=1.417 minDrop=-0.0276 settleErr=0.0000
+
+[193/232] tests/scenes/sidequests.spec.ts:270:1 › T-SQ-5: keyboard
+[194/232] tests/scenes/sidequests.spec.ts:292:1 › T-SQ-3: readout contrast
+tests/scenes/sidequests.spec.ts:292:1 › T-SQ-3: readout contrast
+T-SQ-3: "SideQuests" color=rgb(245, 241, 233) maxBgLum=0.040 contrast=10.31
+
+T-SQ-3: "A community platform anyone can host, bu" color=rgb(245, 241, 233) maxBgLum=0.047 contrast=9.61
+
+T-SQ-3: "Hackathon build with Julian Shuster. 2nd" color=rgb(182, 198, 215) maxBgLum=0.043 contrast=6.45
+
+T-SQ-3: "Built at Hack New Paltz. Working MVP in " color=rgb(182, 198, 215) maxBgLum=0.040 contrast=6.67
+
+[195/232] tests/scenes/sidequests.spec.ts:339:1 › T-SQ-6: hue budget
+tests/scenes/sidequests.spec.ts:339:1 › T-SQ-6: hue budget
+T-SQ-6: signalPixels=2036 total=1296000 fraction=0.0016
+
+[196/232] tests/scenes/sidequests.spec.ts:379:1 › T-SQ-7 (extra): reduced motion
+[197/232] tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on server at rest
+tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on server at rest
+T-OPT-2 server: 11187 queries, weights 1,0,0,0
+
+[198/232] tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on leaflink at rest
+tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on leaflink at rest
+T-OPT-2 leaflink: 11187 queries, weights 0,1,0,0
+
+[199/232] tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on sidequests at rest
+tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on sidequests at rest
+T-OPT-2 sidequests: 11187 queries, weights 0,0,1,0
+
+[200/232] tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on scatter at rest
+tests/tip-index.oracle.spec.ts:122:3 › T-OPT-2: nearestLane equals the f202102 scan on scatter at rest
+T-OPT-2 scatter: 11187 queries, weights 0,0,0,1
+
+[201/232] tests/tip-index.test.ts:112:1 › T-OPT-1: tip index equals the shipped linear nearestLane on every case
+tests/tip-index.test.ts:112:1 › T-OPT-1: tip index equals the shipped linear nearestLane on every case
+T-OPT-1: 135315 queries compared
+
+[202/232] tests/tip-index.test.ts:145:1 › T-OPT-3: the tip snapshot is rebuilt exactly when the layout data or a weight changes
+[203/232] tests/tip-index.test.ts:185:1 › T-OPT-1b: exact ties across cell edges from far outside the box resolve to the lowest lane
+[204/232] tests/travel-prerender.spec.ts:56:1 › prerender: all four route files with correct shell
+[205/232] tests/travel-prerender.spec.ts:76:1 › prerender: copy strings match src/copy.ts
+[206/232] tests/travel-prerender.spec.ts:84:1 › T-S03-5: zero console errors on served prerendered paths
+[207/232] tests/travel.spec.ts:202:1 › T-S03-1: no reload across 20 random go calls
+[208/232] tests/travel.spec.ts:236:1 › T-S03-2: deep links render the right scene
+[209/232] tests/travel.spec.ts:257:1 › T-S03-3: history back and forward stay in sync
+[210/232] tests/travel.spec.ts:293:1 › T-S03-4: travel is interruptible
+[211/232] tests/travel.spec.ts:314:1 › T-S03-5: clean console on every route (dev harness)
+[212/232] tests/travel.spec.ts:330:1 › T-S03-6: DOM feedback under 250ms
+[213/232] tests/travel.spec.ts:370:1 › T-S03-7: focus moves to the new H1 and the region announces
+[214/232] tests/travel.spec.ts:395:1 › T-S03-8: reduced-motion travel completes within 320ms
+[215/232] tests/travel.spec.ts:439:1 › router: path normalization, hash, arrows, sheet replaceState
+[216/232] tests/travel.spec.ts:484:1 › router: sheet open disables scene keys but not the sheet key
+[217/232] tests/world.engine.spec.ts:52:1 › T-S02-1: 6,144 lanes, one draw call
+[218/232] tests/world.engine.spec.ts:60:1 › T-S02-1b: one draw call with ?debug=lanesOnly
+[219/232] tests/world.engine.spec.ts:66:1 › T-S02-2: layoutHash identical across two fresh loads (Chromium)
+[220/232] tests/world.engine.spec.ts:79:1 › T-S02-3: weights sum to 1 at every frame of a travel
+[221/232] tests/world.engine.spec.ts:101:1 › T-S02-5: principal shift moves the image by shift/2 of viewport width
+tests/world.engine.spec.ts:101:1 › T-S02-5: principal shift moves the image by shift/2 of viewport width
+T-S02-5 note: focus projects to 0.979 of width; spec (S02 v1.0.1) tests target at 0.72; focus band is an extra lock.
+
+[222/232] tests/world.engine.spec.ts:133:1 › T-S02-6: no shader compile after ready across 3 travels
+[223/232] tests/world.engine.spec.ts:148:1 › T-S02-7: context loss recovers with layoutHash unchanged
+[224/232] tests/world.engine.spec.ts:181:6 › T-S02-8: no longtask during startup (SwiftShader; gate is G-PERF-DEVICE)
+[225/232] tests/world.layouts.server.spec.ts:26:1 › T-SRV-1: lanes 0, 127, 128, 6143 at k=0 match hand values
+[226/232] tests/world.layouts.server.spec.ts:44:1 › T-SRV-1: converge points k=6, k=7 for lane 0 mix toward focus
+[227/232] tests/world.layouts.server.spec.ts:59:1 › server layout: exactly 6144 lanes of 8 points, all finite, all class 0
+[228/232] tests/world.layouts.server.spec.ts:80:1 › server layout: deterministic across runs and seeds (pure grid arithmetic)
+[229/232] tests/world.layouts.server.spec.ts:91:1 › server layout: generation under 150ms in Node
+[230/232] tests/world.layouts.server.spec.ts:99:1 › server layout: writes only its own layout slice
+[231/232] tests/world.tween.spec.ts:5:1 › easeSignature(0.3) is between 0.80 and 0.86
+[232/232] tests/world.tween.spec.ts:11:1 › spring(0.7, 3.2) peaks 1.040 to 1.052 and settles within 0.01 of 1 after 0.6s
+  Slow test file: tests/guestbook.spec.ts (11.8m)
+  Slow test file: tests/feedback-round/polish-browser.spec.ts (7.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  2 failed
+    tests/feedback-round/camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+    tests/scenes/leaflink.spec.ts:210:1 › T-LL-3: tap responds within 300ms ────────────────────────
+  1 skipped
+  229 passed (36.4m)
