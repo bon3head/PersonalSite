@@ -2,7 +2,7 @@
 
 Baseline f202102 (production at the time). Branch claude/project-thread-t4ryvt. Evidence layer for everything here: FIXTURE (cloud container, SwiftShader, Node fakes, Playwright routes). Nothing was observed in production; production claims wait for Justin's SETUP 6 smoke.
 
-- CLAIMS.md: the speed claims with denominators (helper re-pick 100x to 290x warm, 19x to 45x on the first re-pick after a layout change; visitor B5 about 2.2x main-thread script, wall time unchanged within noise) and the deletions.
+- CLAIMS.md: the speed claims with denominators (helper re-pick about 75x to over 300x warm, 19x to 47x on the first re-pick after a layout change; visitor B5 about 2.2x main-thread script, wall time unchanged within noise) and the deletions.
 - INVARIANTS.md: the invariant register, each labeled PROVED UNDER ASSUMPTIONS, EXHAUSTIVELY CHECKED, PROPERTY-TESTED, COUNTEREXAMPLE or OPEN.
 - BUG-LEDGER.md: every historical fix found, with its disposition and the new checks.
 - MUTANTS.md: red/green runs of every new check against a narrow mutant (all red, see the table).

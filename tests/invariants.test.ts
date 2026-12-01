@@ -70,7 +70,7 @@ interface Issue {
   pull_request?: unknown;
 }
 
-function fakeGitHub(issues: Issue[], now: () => Date): { restore: () => void; lists: string[] } {
+function fakeGitHub(issues: Issue[], now: () => Date, listDelayMs = 0): { restore: () => void; lists: string[] } {
   const real = globalThis.fetch;
   const lists: string[] = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -85,7 +85,10 @@ function fakeGitHub(issues: Issue[], now: () => Date): { restore: () => void; li
       const hits = issues
         .filter((i) => (since ? i.updated_at >= since : true))
         .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.number - a.number));
-      return Response.json(hits.slice((page - 1) * per, page * per));
+      const answer = hits.slice((page - 1) * per, page * per);
+      // A slow list read lets overlapping requests all read before any files.
+      if (listDelayMs > 0) await new Promise((r) => setTimeout(r, listDelayMs));
+      return Response.json(answer);
     }
     const body = JSON.parse(String(init?.body));
     const n = issues.reduce((m, i) => Math.max(m, i.number), 0) + 1;
@@ -153,6 +156,41 @@ test('I-ADMIT-2: old issues updated today never hide today\'s marks from the dai
       expect(over.status).toBe(429);
       // And the per-visitor cap counts the same way.
       for (const l of gh.lists) expect(l).toContain('sort=created');
+    } finally {
+      gh.restore();
+    }
+  });
+});
+
+// ---------- I-ADMIT-1 on the function: the model's c + k, observed ----------
+// The model above predicts that k requests whose list reads all finish
+// before any of them files take the day from c to c + k. This runs
+// api/sign.js itself against the fake GitHub, with a slow list read so all
+// k reads precede every create: c = globalPerDay - 2, k = 10 gives
+// globalPerDay + 8 (the G08 replay: 10 at 28 gave 38). And once the day is
+// at the cap, the same burst files nothing.
+test('I-ADMIT-1 on the function: k overlapping requests from c below the cap file all k; at the cap, none', async () => {
+  await withEnv(async () => {
+    const k = 10;
+    const c = G.globalPerDay - 2;
+    const issues: Issue[] = [];
+    const seed = fakeGitHub(issues, () => new Date());
+    try {
+      for (let i = 0; i < c; i++) {
+        const r = await handle(req(`198.51.100.${Math.floor(i / G.perVisitorPerDay) + 1}`));
+        expect(r.status, `mark ${i + 1}`).toBe(201);
+      }
+    } finally {
+      seed.restore();
+    }
+    const gh = fakeGitHub(issues, () => new Date(), 50);
+    try {
+      const burst = await Promise.all(Array.from({ length: k }, (_, i) => handle(req(`192.0.2.${i + 50}`))));
+      expect(burst.map((r) => r.status)).toEqual(Array(k).fill(201));
+      expect(issues.length).toBe(c + k);
+      const late = await Promise.all(Array.from({ length: k }, (_, i) => handle(req(`192.0.2.${i + 100}`))));
+      expect(late.map((r) => r.status)).toEqual(Array(k).fill(429));
+      expect(issues.length).toBe(c + k);
     } finally {
       gh.restore();
     }

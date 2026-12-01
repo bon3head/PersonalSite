@@ -23,6 +23,8 @@ MUTANTS = [
      'if (prev && prev.data === data) return prev;', 'tests/tip-index.test.ts', 'T-OPT-3'),
     ('M3-bound', 'ring search stops one ring early (bound not conservative)', 'src/world/tipIndex.ts',
      'if (safe > 0 && bestD < safe * safe) break;', 'if (best >= 0) break;', 'tests/tip-index.test.ts', None),
+    ('M3b-earlystop', 'stop the ring walk as soon as any lane is found (QA 4A; final-SHA form of M3)', 'src/world/tipIndex.ts',
+     'if (safe > 0 && bestD < safe * safe * (1 - slackFactor)) break;', 'if (best >= 0) break;', 'tests/tip-index.test.ts', None),
     ('M4-outside', 'bound ignores the query lying outside the grid box', 'src/world/tipIndex.ts',
      'const outX = Math.max(0, x0 - x, x - (x0 + nx * cell));', 'const outX = Math.max(0, x0 - x, x - (x0 + nx * cell)) * 4;', 'tests/tip-index.test.ts', None),
     ('M5-nan', 'NaN tip miscounted into the grid (first T-OPT-1 failure, fixed in development)', 'src/world/tipIndex.ts',
@@ -63,6 +65,9 @@ MUTANTS = [
     ('M19-passthru', 'any open pin is redirected to the own copy of the revealed mark', 'src/chrome/PinsLayer.tsx',
      'openKey: ownOfFeatured && openAt === featuredKey ? ownOfFeatured.key : openAt,',
      'openKey: ownOfFeatured ? ownOfFeatured.key : openAt,', 'tests/pins.property.test.ts', 'P-PIN-2'),
+    ('M20-nocap', 'daily global cap check removed (overlap replay must then see the late burst file)', 'api/sign.js',
+     'if (today.length >= G.globalPerDay || mine >= G.perVisitorPerDay) {', 'if (mine >= G.perVisitorPerDay) {',
+     'tests/invariants.test.ts', 'I-ADMIT-1 on the function'),
 ]
 
 os.makedirs(OUT, exist_ok=True)

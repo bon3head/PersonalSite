@@ -2,7 +2,7 @@
 
 Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on SwiftShader, shared CPU), measured on both SHAs with the same scripts, seeds and fixtures (BENCHMARK-PROTOCOL.md). Nothing was measured in production or on a real device. Baseline f202102. Raw files: `results/`.
 
-## C1. Pin re-pick (helper): 100x to 290x when warm, 20x to 42x on the first re-pick after a layout change
+## C1. Pin re-pick (helper): about 75x to over 300x when warm, 19x to 47x on the first re-pick after a layout change (10 pins)
 
 - Scope: `pinSpots` over the live field, 10 pins (the full 5 own + 5 shared ledger), accept always true, no blocked lanes, one layout at rest per run.
 - Observable contract: the spots placed (lane, point, links for every pin) are identical. Placement hash (FNV-1a over all of them) per layout, base and candidate: server 75b31150 = 75b31150, leaflink 1666ec63 = 1666ec63, sidequests 93c0f721 = 93c0f721, scatter 3b45ccce = 3b45ccce.
@@ -17,7 +17,7 @@ Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on
 | sidequests | 15.9 ms | 0.09 ms | 176x | 0.61 ms | 0.70 ms | 23x |
 | scatter | 13.3 ms | 0.08 ms | 166x | 0.62 ms | 0.70 ms | 19x |
 
-- Denominator: one re-pick of 10 pins. The warm column is the steady state (pins change, the screen box changes, a fit re-pick) at an unchanged layout; the last column is what the first re-pick after a travel or a fresh page pays. A re-pick happens at most once per arrival (L41), so on a visit both kinds occur. The 100x holds for the warm case only; it does not hold for the first re-pick after a layout change. Timer resolution is 0.1 ms, so the candidate's warm medians on leaflink, sidequests and scatter are within one or two ticks; read them as "under 0.1 ms".
+- Denominator: one re-pick of 10 pins. The warm column is the steady state (pins change, the screen box changes, a fit re-pick) at an unchanged layout; the last column is what the first re-pick after a travel or a fresh page pays. A re-pick happens at most once per arrival (L41), so on a visit both kinds occur. No 100x floor is claimed: QA 4A re-measured server warm at 74x, 92x and 88x (the last at reps=50), so on server the warm gain sits near, not reliably above, 100x; on leaflink, sidequests and scatter QA saw 196x to 377x. The first re-pick after a layout change is 19x to 47x at 10 pins and 14x to 16x at 5 pins (QA). Timer resolution is 0.1 ms, so the candidate's warm medians on leaflink, sidequests and scatter are within one or two ticks; read them as "under 0.1 ms".
 - Reproduce: `node qa/perf/bench.mjs <port> <label> "pins=10&runs=20&reps=10&scene=<scene>"` against `vite` on each SHA (the `build` column is null on f202102, which has no index).
 
 ## C2. Visitor B5 (Show on field with a full ledger): about 2.2x less main-thread script; wall time unchanged within noise
@@ -49,6 +49,8 @@ Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on
 | `troika-three-text` dependency (package.json, lock, vite manualChunks, S00 row) | unused dependency | its last import went away with the server words (d59c8db); `grep -r troika src tests tools api` empty; dist on f202102 carried 0 bytes of it | build, tsc, cold clean-clone `npm ci && npm run build`; lint was red at 6d4820e for an unrelated reason (a banned word in a new comment, judge F1), fixed in 0a41592 |
 | `tools` block in public/brand/manifest.json and the code that wrote it | dead output | nothing reads `manifest.tools` (`grep -rn "\.tools" src tools tests api`); every build rewrote a tracked public file with machine-specific paths, dirtying the tree | build twice, tree stays clean |
 
-Spec edits that ride with this PR, both marked needs Justin: DESIGN.md 1.11.1 (6.14 rate limits: the cap is best effort, c + k under overlap, stated with its created versus updated assumption) and S00 1.0.6 (troika row removed).
+Spec edits that ride with this PR, all four marked proposed, needs Justin: DESIGN.md 1.11.1 (6.14 rate limits: the cap is best effort, c + k under overlap, stated with its created versus updated assumption; section 4 in-scene text line), S00 1.0.6 (troika row removed), S02 1.0.2 (troika removed from the compile and dispose lists) and UNKNOWNS 1.1.1 (U-S02-2 moot).
+
+Scope note (QA 4A): the troika and manifest deletions and the section 4, S00, S02 and UNKNOWNS edits are outside the guestbook release's H6 scope (pins, nodes, auto-publish, spam). They are here because this pass's brief asks for earned deletions; Justin decides whether they ride with this PR or split into their own.
 
 Shipped bytes: the deletions remove 0 shipped bytes (troika was already tree-shaken out; the manifest block is not served to visitors' JS). The tip index adds code: dist JS 1,216,163 to 1,218,182 bytes (+2,019), gzip 355,684 to 356,597 (+913), f202102 against a cold clean clone of the candidate. The deletion claim is about maintained code and build hygiene, not download size.
