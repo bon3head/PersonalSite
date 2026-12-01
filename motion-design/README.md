@@ -21,7 +21,7 @@ HyperFrames turns HTML, CSS, and seekable web animations into deterministic MP4 
 | `hyperframes-skill.md` | The full HyperFrames skill (the same content as the workspace skill `local-hyperframes`). Read it first when doing motion-design work from this repo. |
 | `cloud-brief.md` | The copyable cloud brief. Paste it into browser Claude alongside a video brief. It tells Claude to install, author, and render in the cloud, with the local render as fallback. |
 | `hyperframes-render.sh` | The render wrapper. Sets TMPDIR to a directory on the large disk automatically, runs `npm run check`, renders, and prints the MP4 path. Usage: `./hyperframes-render.sh [project-dir]` (defaults to the current directory; second argument or `HF_TMPDIR` env overrides the temp dir). |
-| `repomix.xml` | The whole motion-design context packed for Claude in one XML file (repomix 1.18.1). Attach it to browser Claude alongside the brief. Regenerate with the command in the repomix section below after any file change. (6 files, ~30,000 tokens.) |
+| `repomix.xml` | The whole motion-design context packed for Claude in one XML file (repomix 1.18.1). Attach it to browser Claude alongside the brief. Regenerate with the command in the repomix section below after any file change. (25 files, about 73,000 tokens as of 2026-12-01; the compositions now ship, vendored gsap is left out.) |
 
 ## The TMPDIR quirk (smoothed)
 
@@ -42,5 +42,7 @@ No talking-head/avatar video (motion graphics + screen capture only). No drag-an
 `repomix.xml` is the whole motion-design context in one file, packed with repomix 1.18.1 (XML style). It contains the motion-design directory, `spec/astryx/DESIGN.md`, and `spec/astryx/specs/S09-copy-deck.md` (the site's design system and copy, so video compositions can use the site's tokens). Regenerate from the repo root after any file change:
 
 ```
-~/workspace/tools/bin/repomix --style xml --output motion-design/repomix.xml --include "motion-design/**,spec/astryx/DESIGN.md,spec/astryx/specs/S09-copy-deck.md" --ignore "node_modules/**,dist/**,dist-server/**"
+~/workspace/tools/bin/repomix --style xml --output motion-design/repomix.xml --include "motion-design/**,spec/astryx/DESIGN.md,spec/astryx/specs/S09-copy-deck.md" --ignore "node_modules/**,dist/**,dist-server/**,**/vendor/**"
 ```
+
+The `**/vendor/**` ignore keeps the two vendored `gsap.min.js` copies under `compositions/` out of the pack (third-party minified code, about 290 KB).
