@@ -26,7 +26,7 @@
   {
    "id": "engine",
    "discipline": "WebGL lane field engine",
-   "paths": ["src/world/lanefield.ts", "src/world/shaders/**", "src/world/worker.ts", "src/world/camera.ts", "src/world/tween.ts", "src/world/governor.ts", "src/world/debug.ts", "src/world/types.ts", "src/world/stub.ts", "src/world/laneParams.ts", "src/world/deflection.ts", "src/world/silhouette.ts", "tests/world.*.spec.ts", "tests/world-harness.html"],
+   "paths": ["src/world/lanefield.ts", "src/world/tipIndex.ts", "tests/tip-index.*", "src/world/shaders/**", "src/world/worker.ts", "src/world/camera.ts", "src/world/tween.ts", "src/world/governor.ts", "src/world/debug.ts", "src/world/types.ts", "src/world/stub.ts", "src/world/laneParams.ts", "src/world/deflection.ts", "src/world/silhouette.ts", "tests/world.*.spec.ts", "tests/world-harness.html"],
    "specs": ["spec/astryx/specs/S02-lanefield-engine.md", "spec/astryx/DESIGN.md sections 6, 8, 12 (world, motion, budgets)"],
    "gates": ["G-WORLD", "G-PERF-LAB", "G-PERF-DEVICE (Justin, real phone)"],
    "tests": ["npx playwright test tests/world.engine.spec.ts tests/world.tween.spec.ts"],
