@@ -306,7 +306,12 @@ export function createSideQuestsController(
       followPoint.set(b0[0], b0[1], b0[2]);
     }
     releaseAt = null;
-    emitStage({ type: 'subject', layout: 'sidequests', ground: [m.x, m.z] });
+    emitStage({
+      type: 'subject',
+      layout: 'sidequests',
+      ground: [m.x, m.z],
+      others: markers.filter((o) => o !== m).map((o): [number, number] => [o.x, o.z]),
+    });
     if (reducedMotion()) {
       m.walking = false;
       m.claimed = true;

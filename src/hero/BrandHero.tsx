@@ -355,12 +355,19 @@ export default function BrandHero(props: {
       // no side fits. The pan holds the destination marker at that spot
       // for the whole walk (following the drawing head instead swept the
       // marker across the mark mid-walk, T-HERO-BAND-WALK).
-      // Only spots whose straight pan never sweeps the subject under
-      // the mark count; with none, there is no pan for this subject.
+      // Only spots whose straight pan never sweeps a marker under the
+      // mark count: the pan moves the whole plan, so the subject and
+      // every other marker on the page travel the same offset (DESIGN
+      // 6.12, 1.11.3; T-HERO-BAND-WALK). With none, there is no pan for
+      // this subject.
       if (e.type === 'subject') {
         const at = lanefield.worldToScreen([e.ground[0], 0, e.ground[1]]);
+        const others = (e.others ?? []).map((g) => lanefield.worldToScreen([g[0], 0, g[1]]));
         const rect = p ? { left: p.left, top: p.top, right: p.left + p.width, bottom: p.top + p.height } : null;
-        const clear = rect ? focusSpotsRef.current.filter((sp) => !pathCrossesMark(at, sp, rect, project)) : [];
+        const sweeps = (r: Rect, sp: [number, number]): boolean =>
+          pathCrossesMark(at, sp, r, project) ||
+          others.some((o) => pathCrossesMark(o, [o[0] + sp[0] - at[0], o[1] + sp[1] - at[1]], r, project));
+        const clear = rect ? focusSpotsRef.current.filter((sp) => !sweeps(rect, sp)) : [];
         focusSpotRef.current = nearestSpot(clear, at);
       }
       const center: [number, number] | null = focusSpotRef.current;
