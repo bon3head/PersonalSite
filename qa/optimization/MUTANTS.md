@@ -31,3 +31,14 @@ History worth keeping: M18 restores the first ring stop slack (scaled by the gri
 | M20-nocap | daily global cap check removed (overlap replay must then see the late burst file) | `-c mut.config.ts tests/invariants.test.ts -g I-ADMIT-1 on the function` | 1 | RED | Error: expect(received).toEqual(expected) // deep equality |
 
 21 mutants, all RED when last run. M3 is stale on the final code (RED on 9184e3d, the code it targets was replaced in 0a41592); the 20 that apply to the final code are RED.
+
+## Round 2 (manual runs: each needs a production build served on 4173, so mutate.py's throwaway copy does not fit)
+
+Procedure: apply the change in the working tree, `npm run build`, run the named spec with the local config, restore with `git checkout`, rebuild. Exit codes read from the runner.
+
+| id | what the mutant does | check | result | first failure |
+|---|---|---|---|---|
+| M21-ledgerinit | PinsLayer seeds `own` from storage in its first render (the 76f6bb5 defect) | tests/hydration.stored.spec.ts | GREEN (4 of 4): the field guard (`!field?.guestbook`) still renders the hidden empty list in the first render, so the defect is unreachable | none |
+| M21b-ledgerinit-noguard | M21 plus the field guard dropped | tests/hydration.stored.spec.ts | RED (3 of 4; the empty-ledger case passes, as it must) | React #418 on /, /leaflink/, /sidequests/, /404.html |
+| M22-nofresh | PinsLayer applies the page-load list even after a fresh list | tests/guestbook.race.spec.ts | RED on 1500/0 and 4000/300, GREEN on 0/0 and 0/1500 | shared pin keys: 2 extra keys from the stale list |
+

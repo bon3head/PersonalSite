@@ -112,9 +112,11 @@
   "tests/feedback-round/silhouette.spec.ts",
   "tests/feedback-round/theme.spec.ts",
   "tests/feedback-round/toast.spec.ts",
+  "tests/guestbook.race.spec.ts",
   "tests/guestbook.receipts.spec.ts",
   "tests/guestbook.shared.spec.ts",
   "tests/guestbook.spec.ts",
+  "tests/hydration.stored.spec.ts",
   "tests/invariants.test.ts",
   "tests/layouts/scatter.test.ts",
   "tests/pins.property.test.ts",
@@ -1006,6 +1008,10 @@
    "src/world/laneParams.ts"
   ],
   [
+   "tests/guestbook.race.spec.ts",
+   "src/copy.ts"
+  ],
+  [
    "tests/guestbook.receipts.spec.ts",
    "api/_guestbook.generated.js"
   ],
@@ -1392,6 +1398,9 @@
   "tests/feedback-round/toast.spec.ts": [
    "@playwright/test"
   ],
+  "tests/guestbook.race.spec.ts": [
+   "@playwright/test"
+  ],
   "tests/guestbook.receipts.spec.ts": [
    "@playwright/test",
    "node:child_process",
@@ -1406,6 +1415,9 @@
   ],
   "tests/guestbook.spec.ts": [
    "@axe-core/playwright",
+   "@playwright/test"
+  ],
+  "tests/hydration.stored.spec.ts": [
    "@playwright/test"
   ],
   "tests/invariants.test.ts": [

@@ -1,0 +1,132 @@
+{
+ "head": "a652b0f396c6eff78a6392f3ffc7065708fc8667",
+ "rows": [
+  {
+   "case": "no edit (first warm run builds the info file)",
+   "warm": {
+    "code": 0,
+    "ms": 16699,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 16990,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "no edit (warm)",
+   "warm": {
+    "code": 0,
+    "ms": 1919,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 16693,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "error in a leaf file",
+   "warm": {
+    "code": 2,
+    "ms": 2587,
+    "lines": 1
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15774,
+    "lines": 1
+   },
+   "same": true
+  },
+  {
+   "case": "changed export breaks importers",
+   "warm": {
+    "code": 2,
+    "ms": 2106,
+    "lines": 3
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15806,
+    "lines": 3
+   },
+   "same": true
+  },
+  {
+   "case": "both errors fixed",
+   "warm": {
+    "code": 0,
+    "ms": 2886,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 16412,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "compiler option changed (noUnusedLocals)",
+   "warm": {
+    "code": 2,
+    "ms": 15368,
+    "lines": 1
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15820,
+    "lines": 1
+   },
+   "same": true
+  },
+  {
+   "case": "compiler option restored",
+   "warm": {
+    "code": 0,
+    "ms": 15698,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15471,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "library declaration changed (dependency upgrade)",
+   "warm": {
+    "code": 2,
+    "ms": 15847,
+    "lines": 1
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15760,
+    "lines": 1
+   },
+   "same": true
+  },
+  {
+   "case": "library declaration restored",
+   "warm": {
+    "code": 0,
+    "ms": 15372,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 16124,
+    "lines": 0
+   },
+   "same": true
+  }
+ ],
+ "fail": 0
+}

@@ -101,6 +101,8 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
   // The mark the well shows now: a re-read passes through reading, so
   // the receipt state alone cannot say what is on screen.
   const shownRef = useRef<Signature | null>(null);
+  // A receipt's fresh list has landed in this mount (L59).
+  const freshRef = useRef(false);
   const [readNo, setReadNo] = useState(0);
   const revealed = useRef(false);
   const openedAt = useRef(0);
@@ -223,8 +225,12 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
     setListOpen(false);
     openedAt.current = performance.now();
     // A receipt's fresh read wins over the page-load read, whichever
-    // lands last (DESIGN 6.14 Receipts: reading).
-    void readShared().then((s) => setShared((cur) => (cur.source === 'github' && s.source !== 'github' ? cur : s)));
+    // lands last (DESIGN 6.14 Receipts: reading): once a fresh list is in,
+    // the page-load answer is older whatever its source (BUG-LEDGER L59;
+    // the pins layer keeps the same rule).
+    void readShared().then((s) => {
+      if (!freshRef.current) setShared(s);
+    });
     document.documentElement.setAttribute('data-gb', 'open');
     shownRef.current = null;
     director.open();
@@ -248,6 +254,7 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
       }
       // The fresh list is now this visit's list (readSnapshot also tells
       // the pins layer), so the count says the same.
+      freshRef.current = true;
       setShared(snap);
       const mark = snap.marks.find((m) => m.id === receiptId);
       if (!mark) {
