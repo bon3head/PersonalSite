@@ -2,7 +2,7 @@
 // nearestLane now searches a tip index (src/world/tipIndex.ts). The
 // reference here is the f202102 nearestLane loop, verbatim, over the
 // field's own laneTip. Both run on the real layout arrays of every
-// layout at rest, and once mid-travel (blended weights), over an
+// layout at rest, over an
 // exhaustive grid of ground points plus every lane tip, with exclude
 // sets taken from real pin placements (pinSpots' lanes and links) and
 // from the server node lanes. Any lane that differs fails the test.
@@ -130,55 +130,6 @@ for (const layout of ['server', 'leaflink', 'sidequests', 'scatter']) {
   });
 }
 
-test('T-OPT-3: nearestLane follows a weight change (blended weights, stale snapshot check)', async ({ page }) => {
-  await load(page, 'server');
-  // SwiftShader frames outlast a whole travel, so a frame never lands
-  // mid-travel here. Instead the test sets blended weights in place on
-  // the live weights array (the one the field reads), runs the oracle in
-  // the same task (no frame can run in between), then restores them. A
-  // snapshot that ignored the weights would answer from the server tips.
-  await oracle(page, 4); // builds the server snapshot first
-  const blends = [
-    [0.5, 0.5, 0, 0],
-    [0.2, 0.3, 0.4, 0.1],
-    [0, 0, 0.75, 0.25],
-  ];
-  for (const b of blends) {
-    const r = await page.evaluate(async (b) => {
-      const w = (window as any).__lanefield.weights() as number[];
-      const saved = [...w];
-      for (let i = 0; i < w.length; i++) w[i] = b[i];
-      const gb = (window as any).__test.field.guestbook;
-      const n = (window as any).__test.T.world.laneCount;
-      const tip: [number, number, number] = [0, 0, 0];
-      const reference = (x: number, z: number): number => {
-        let best = -1;
-        let bestD = Infinity;
-        for (let lane = 0; lane < n; lane++) {
-          gb.laneTip(lane, tip);
-          const d = (tip[0] - x) * (tip[0] - x) + (tip[2] - z) * (tip[2] - z);
-          if (d < bestD) {
-            bestD = d;
-            best = lane;
-          }
-        }
-        return best;
-      };
-      const mismatches: string[] = [];
-      let count = 0;
-      for (let l = 0; l < n; l += 7) {
-        gb.laneTip(l, tip);
-        const x = tip[0] + 0.01;
-        const z = tip[2] - 0.01;
-        count++;
-        const want = reference(x, z);
-        const got = gb.nearestLane(x, z, new Set());
-        if (want !== got && mismatches.length < 5) mismatches.push(`lane ${l}: want ${want} got ${got}`);
-      }
-      for (let i = 0; i < w.length; i++) w[i] = saved[i];
-      return { count, mismatches };
-    }, b);
-    console.log(`T-OPT-3 weights ${b.join(',')}: ${r.count} queries`);
-    expect(r.mismatches, r.mismatches.join('\n')).toEqual([]);
-  }
-});
+// T-OPT-3 (blended weights) moved to tests/tip-index.test.ts as a unit
+// check of cachedTipIndex: the browser version set weights on a copy
+// (__lanefield.weights() returns a copy), so it never blended anything.

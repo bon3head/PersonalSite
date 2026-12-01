@@ -124,3 +124,17 @@ export function nearestInIndex(ix: TipIndex, x: number, z: number, exclude: Read
   }
   return best;
 }
+
+// The snapshot rule: a tip index stays valid while the layout data array
+// (replaced, never written in place, when the worker's layouts arrive)
+// and every layout weight are unchanged; otherwise it is rebuilt.
+export interface TipCache {
+  data: unknown;
+  w: number[];
+  ix: TipIndex;
+}
+
+export function cachedTipIndex(prev: TipCache | null, data: unknown, weights: readonly number[], build: () => TipIndex): TipCache {
+  if (prev && prev.data === data && prev.w.length === weights.length && prev.w.every((w, i) => w === weights[i])) return prev;
+  return { data, w: [...weights], ix: build() };
+}

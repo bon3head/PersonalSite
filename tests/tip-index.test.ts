@@ -6,7 +6,7 @@
 // Seeds come from hash32 (src/motion/entropy.ts), so a failure prints a
 // replayable (case, seed, query) and the smallest failing tip count.
 import { test, expect } from '@playwright/test';
-import { buildTipIndex, nearestInIndex } from '../src/world/tipIndex';
+import { buildTipIndex, cachedTipIndex, nearestInIndex, type TipCache } from '../src/world/tipIndex';
 import { hash32 } from '../src/motion/entropy';
 
 function reference(tips: Float64Array, count: number, x: number, z: number, exclude: ReadonlySet<number>): number {
@@ -132,5 +132,45 @@ test('T-OPT-1: tip index equals the shipped linear nearestLane on every case', (
     }
   }
   console.log(`T-OPT-1: ${checked} queries compared`);
+  expect(failures, failures.join('\n')).toEqual([]);
+});
+
+// T-OPT-3: the snapshot rule. Over seeded sequences of layout states
+// (two data arrays, as when the worker's layouts replace the initial one,
+// and weight vectors including mid-travel blends and repeats), the index
+// is rebuilt exactly when the data array or any weight differs from the
+// state it was built for, and the index returned is the one built for the
+// current state. A cache keyed on the data array alone answers from stale
+// tips after a travel.
+test('T-OPT-3: the tip snapshot is rebuilt exactly when the layout data or a weight changes', () => {
+  const datas = [new Float32Array(4), new Float32Array(4)];
+  const ws = [
+    [1, 0, 0, 0],
+    [0.5, 0.5, 0, 0],
+    [0.2, 0.3, 0.4, 0.1],
+    [0, 1, 0, 0],
+    [0, 0, 0.75, 0.25],
+  ];
+  const failures: string[] = [];
+  for (let s = 0; s < 200; s++) {
+    let cache: TipCache | null = null;
+    let builds = 0;
+    let prevKey = '';
+    for (let step = 0; step < 30; step++) {
+      const d = hash32(s, 11, step) % 2;
+      const w = [...ws[hash32(s, 12, step) % ws.length]];
+      const key = `${d}|${w.join(',')}`;
+      const before = builds;
+      const tips = new Float64Array([d, 0, w[0] + w[1] * 2]);
+      cache = cachedTipIndex(cache, datas[d], w, () => {
+        builds++;
+        return buildTipIndex(tips, 1);
+      });
+      const rebuilt = builds > before;
+      if (rebuilt !== (key !== prevKey) && failures.length < 5) failures.push(`seq ${s} step ${step}: key ${key} prev ${prevKey} rebuilt ${rebuilt}`);
+      if (cache.ix.tips[2] !== w[0] + w[1] * 2 || cache.ix.tips[0] !== d) failures.push(`seq ${s} step ${step}: stale tips`);
+      prevKey = key;
+    }
+  }
   expect(failures, failures.join('\n')).toEqual([]);
 });

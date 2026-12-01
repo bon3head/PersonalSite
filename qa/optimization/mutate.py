@@ -18,9 +18,9 @@ MUTANTS = [
     # id, why, file, old, new, test file, grep
     ('M1-tie', 'tip index drops the lowest-index tie rule', 'src/world/tipIndex.ts',
      'if (d < bestD || (d === bestD && lane < best)) {', 'if (d < bestD) {', 'tests/tip-index.test.ts', None),
-    ('M2-stale', 'tip snapshot ignores the layout weights (stale after travel)', 'src/world/lanefield.ts',
-     'if (tipSnap && tipSnap.data === data && tipSnap.w.every((w, i) => w === weights[i])) return tipSnap.ix;',
-     'if (tipSnap && tipSnap.data === data) return tipSnap.ix;', 'tests/tip-index.oracle.spec.ts', 'T-OPT-3'),
+    ('M2-stale', 'tip snapshot ignores the layout weights (stale after travel)', 'src/world/tipIndex.ts',
+     'if (prev && prev.data === data && prev.w.length === weights.length && prev.w.every((w, i) => w === weights[i])) return prev;',
+     'if (prev && prev.data === data) return prev;', 'tests/tip-index.test.ts', 'T-OPT-3'),
     ('M3-bound', 'ring search stops one ring early (bound not conservative)', 'src/world/tipIndex.ts',
      'if (safe > 0 && bestD < safe * safe) break;', 'if (best >= 0) break;', 'tests/tip-index.test.ts', None),
     ('M4-outside', 'bound ignores the query lying outside the grid box', 'src/world/tipIndex.ts',
