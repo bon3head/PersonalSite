@@ -169,7 +169,10 @@ function issuesFor(seed: number, n: number): Array<Record<string, unknown>> {
   const out: Array<Record<string, unknown>> = [];
   for (let i = 0; i < n; i++) {
     const h = (c: number): number => hash32(seed, c, i);
-    const num = h(1) % 7 === 0 ? 0 : 1 + (h(2) % Math.max(1, Math.floor(n * 0.8))); // duplicates and zero
+    // Small lists reuse numbers often; big ones span more numbers than
+    // listMax so the cap bites after dedupe and filtering.
+    const span = n < 100 ? Math.max(1, Math.floor(n * 0.8)) : n * 3;
+    const num = h(1) % 7 === 0 ? 0 : 1 + (h(2) % span); // duplicates and zero
     const kind = h(3) % 10;
     const name = kind === 0 ? '' : kind === 1 ? 'visit site.com' : `N${h(4) % 50}`;
     const meta = { name, line: h(5) % 4 ? '' : 'hello', seed: h(6) % 5, at: 'ignored' }; // seeds collide on purpose
@@ -184,7 +187,7 @@ test('I-PULL-1: the pull dedupes by number, sorts newest first, caps at listMax 
   const failures: string[] = [];
   const seeds = Array.from({ length: 60 }, (_, i) => hash32(20261201, 99, i));
   for (const seed of seeds) {
-    for (const n of [0, 1, 5, 40, G.listMax + 37]) {
+    for (const n of [0, 1, 5, 40, G.listMax + 37, G.listMax * 3]) {
       const input = issuesFor(seed, n);
       const file = marksFromIssues(input);
       const ids = file.marks.map((m: { id: number }) => m.id);
@@ -206,6 +209,8 @@ test('I-PULL-1: the pull dedupes by number, sorts newest first, caps at listMax 
         ref.push({ id: num, at: it.created_at as string });
       }
       ref.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.id - a.id));
+      // The big case must reach the cap, or the cap is untested.
+      if (n === G.listMax * 3 && ref.length <= G.listMax) fail(`fixture too small: ${ref.length} valid`);
       const want = ref.slice(0, G.listMax).map((r) => r.id);
       if (JSON.stringify(want) !== JSON.stringify(ids)) fail(`ids differ: want ${want.slice(0, 6)} got ${ids.slice(0, 6)}`);
       for (let i = 1; i < file.marks.length; i++) {
