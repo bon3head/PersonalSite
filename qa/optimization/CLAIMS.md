@@ -38,7 +38,7 @@ Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on
 - Deviation: the brief's postcondition asks for `info().calls === 1`; this flow draws 3 calls on both SHAs (the guestbook adds draw calls; T-GB allows up to 12), so the check is `calls >= 1` and calls is recorded per sample.
 - Reproduce: `node qa/perf/b5.mjs <previewUrl> <label> <n> [WxH] [listSize]`.
 
-## C3. Build turnaround: not changed
+## C3. Build turnaround: not changed in round 1 (see C5 for round 2)
 
 `tsc --noEmit` is 64 percent of the 28 s build, almost all in library declaration checks. Turning on `skipLibCheck` would cut it to about 1.8 s but narrows the type gate, which the brief forbids without Justin's decision. Logged as a candidate for him, not done.
 
@@ -54,3 +54,25 @@ Spec edits that ride with this PR, all four marked proposed, needs Justin: DESIG
 Scope note (QA 4A): the troika and manifest deletions and the section 4, S00, S02 and UNKNOWNS edits are outside the guestbook release's H6 scope (pins, nodes, auto-publish, spam). They are here because this pass's brief asks for earned deletions; Justin decides whether they ride with this PR or split into their own.
 
 Shipped bytes: the deletions remove 0 shipped bytes (troika was already tree-shaken out; the manifest block is not served to visitors' JS). The tip index adds code: dist JS 1,216,163 to 1,218,245 bytes (+2,082), gzip -9 per file 355,857 to 356,743 (+886), f202102 against a cold clean clone of the final SHA 95a4493 (QA 4A measured the same +2,082; the first figure, +2,019, predated the slack fix). The deletion claim is about maintained code and build hygiene, not download size.
+
+## C5 (round 2). Build turnaround: warm build 27 s to 12 s (2.3x), type check 17 s to 2 s (8x); cold build unchanged
+
+- Scope: `npm run build` in the cloud container, the same tree, run three times in a row: cold (no build info), then warm twice.
+- Observable contract: the type check passes exactly when `tsc --noEmit` passes, and when it fails it prints what `tsc --noEmit` prints (I-TSC-1); the rest of the build is unchanged.
+- Change: `tsc --noEmit` became `node tools/typecheck.mjs`: a warm `tsc --noEmit --incremental` run with its build info in `node_modules/.cache/tsc`; if that warm run fails, the build info is removed and the check runs again from nothing, and only that run decides. The build info lives under node_modules, so a clean install (`npm ci`) starts cold and pays the old cost; nothing is skipped. `skipLibCheck` (C3) was not used: it narrows the gate, this does not.
+- Why the fallback: the independent judge found that a raw warm run is not exact. Delete a global `.d.ts` that conflicted with lib.dom and the warm run keeps the error (exit 2, then exit 1 on every rerun) while a cold run passes; and a rerun on an unchanged erroring tree exits 1 where the cold run exits 2. Both are false failures, never a false pass, but the first one kept the build red until someone deleted the build info. With the fallback a warm failure costs one cold run; a warm pass is trusted (no case in 15 sequential edits, nor in the judge's 15 more, passed warm and failed cold; that is tested, not proved).
+- Hard links: a copy made with `cp -al node_modules` shares the build info file with the original, and a build in the copy can rewrite it in place. Remove `node_modules/.cache/tsc` in such a copy before building (the differential check does).
+- Measurement: build 27.0 s cold, 12.0 s and 11.6 s warm; type check alone 17.0 s cold, 1.9 to 2.1 s warm, 2.6 s after a one-file edit (one run each, shared CPU).
+- Differential oracle: `node qa/optimization/tsc-incremental-check.mjs <scratch> <out.json>`, 15 sequential edit cases including the judge's counterexample: the build's check matches the cold run on 15 of 15; the raw warm run differs on 5 (the rerun with an error, and the four steps after the global `.d.ts` is deleted) (`results/tsc-incremental.json`, measured on the PR head).
+- Not 100x: the remaining warm time is the brand assets (2.5 s), the theme build (2.3 s), vite (4.9 s plus 1.1 s SSR) and prerender (0.7 s).
+
+## C6 (round 2). Deletions
+
+| what | category | evidence it is dead | blast radius checked |
+|---|---|---|---|
+| `public/fonts/commit-mono-latin-400-normal.woff` (57,580 bytes, served) and its copy step | unused asset | troika needed it and left in round 1; `src/styles/fonts.css` names only the three `.woff2`, `index.html` preloads the 400 `.woff2`, nothing else names it (`grep -rn` over src, tests, tools, api, index.html, specs) | build, gen, lint; DESIGN 1.11.2 and S00 1.0.7 (proposed) |
+| `pixelInRect` (brandGates.ts), `entropyEnabled` (entropy.ts), `lerpPose` (camera.ts), an unused `LeaflinkEdgeData` import | dead code | no reference anywhere in src, tests, tools, api, qa, specs or the harness HTML; `tsc --noUnusedLocals --noUnusedParameters` is clean after the removal | tsc, lint, full gates |
+
+## Round 2 visitor profile (no change made)
+
+FIXTURE, SwiftShader. First load of `/` at 390x844: ready at 776 ms, 317 ms of script, the largest item shader compile (56 ms, GPU-bound). At rest: about 1.0 ms of script per frame on `/` and `/leaflink` (`qa/perf/idle.mjs`). Show on field: the 45 ms that remain (C2) are spread over React and per-frame work, no item above 6 ms. Bundles: three 517 KB and react-dom 211 KB minified are library code that does not tree-shake further; Astryx 223 KB is used components. No visitor-side change in round 2 earned its place; real-device numbers stay OPEN.

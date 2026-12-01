@@ -20,10 +20,6 @@ export interface GateRect {
   bottom: number;
 }
 
-export function pixelInRect(x: number, y: number, rect: GateRect): boolean {
-  return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
-}
-
 // sRGB channel to CIE Lab, via linear sRGB and XYZ (D65).
 export function rgbToLab(r: number, g: number, b: number): [number, number, number] {
   const lin = (c: number): number => {

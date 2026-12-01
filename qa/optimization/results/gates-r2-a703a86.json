@@ -1,0 +1,22 @@
+{
+ "sha": "a703a86abde1490480afa3a1df6b4a78dcde5001",
+ "clone": "cold clean clone, npm ci exit 0",
+ "seconds": 2212,
+ "exits": {
+  "build": 0,
+  "lint": 0,
+  "theme": 0,
+  "banned": 0,
+  "pw": 1
+ },
+ "playwright": {
+  "passed": 229,
+  "failed": 2,
+  "skipped": 1,
+  "failedTests": [
+   "T-HERO-BAND-WALK (L16, known; fix follows in its own PR)",
+   "T-LL-3 (L17, SwiftShader)"
+  ],
+  "note": "T-GB-10 (L61) passed in this run"
+ }
+}

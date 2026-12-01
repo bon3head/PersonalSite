@@ -41,16 +41,6 @@ export function poseFor(layout: LayoutId, variant: 'coarse' | 'fine' = currentVa
   };
 }
 
-export function lerpPose(a: Pose, b: Pose, t: number): Pose {
-  const mix = (x: number, y: number) => x + (y - x) * t;
-  return {
-    pos: [mix(a.pos[0], b.pos[0]), mix(a.pos[1], b.pos[1]), mix(a.pos[2], b.pos[2])],
-    target: [mix(a.target[0], b.target[0]), mix(a.target[1], b.target[1]), mix(a.target[2], b.target[2])],
-    fov: mix(a.fov, b.fov),
-    shift: [mix(a.shift[0], b.shift[0]), mix(a.shift[1], b.shift[1])],
-  };
-}
-
 // Lerp into a preallocated pose (no allocation; for the per-frame path).
 export function lerpPoseInto(a: Pose, b: Pose, t: number, out: Pose): void {
   const mix = (x: number, y: number) => x + (y - x) * t;

@@ -125,10 +125,6 @@ export function setEntropyEnabled(on: boolean): void {
   publish();
 }
 
-export function entropyEnabled(): boolean {
-  return enabled;
-}
-
 // Next draw on a channel, in [0, 1). 0.5 when entropy is disabled.
 export function unit(channel: EntropyChannel): number {
   const n = counters.get(channel) ?? 0;

@@ -33,7 +33,7 @@ The content is organized as follows:
 - Some files may have been excluded based on .gitignore rules and Repomix's configuration
 - Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
 - Only files matching these patterns are included: motion-design/**, spec/astryx/DESIGN.md, spec/astryx/specs/S09-copy-deck.md
-- Files matching these patterns are excluded: node_modules/**, dist/**, dist-server/**
+- Files matching these patterns are excluded: node_modules/**, dist/**, dist-server/**, **/vendor/**
 - Files matching patterns in .gitignore are excluded
 - Files matching default ignore patterns are excluded
 - Files are sorted by Git change count (files with more changes are at the bottom)
@@ -43,7 +43,37 @@ The content is organized as follows:
 
 <directory_structure>
 motion-design/
+  compositions/
+    guestbook-sign/
+      assets/
+        fonts/
+          commit-mono-latin-400-normal.woff2
+          commit-mono-latin-700-normal.woff2
+          OFL.txt
+        lanefield.js
+      AGENTS.md
+      frame.md
+      hyperframes.json
+      index.html
+      meta.json
+      package.json
+    server-ident/
+      assets/
+        fonts/
+          commit-mono-latin-400-normal.woff2
+          commit-mono-latin-700-normal.woff2
+          OFL.txt
+        lanefield.js
+      AGENTS.md
+      frame.md
+      hyperframes.json
+      index.html
+      meta.json
+      package.json
+    .gitignore
+    README.md
   cloud-brief.md
+  frame.md
   hyperframes-render.sh
   hyperframes-skill.md
   README.md
@@ -56,6 +86,985 @@ spec/
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="motion-design/compositions/guestbook-sign/assets/fonts/OFL.txt">
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</file>
+
+<file path="motion-design/compositions/guestbook-sign/AGENTS.md">
+# HyperFrames Composition Project
+
+This folder is a [HyperFrames](https://hyperframes.heygen.com) video: HTML, CSS and seekable
+animations (GSAP by default) that the `hyperframes` CLI previews in the browser and renders to
+MP4.
+
+## Skills — read these first
+
+**Invoke the relevant skill before writing or modifying compositions.** Skills encode framework-specific patterns (e.g., `window.__timelines` registration, `data-*` attribute semantics, shader-compatible CSS rules) that generic web docs don't cover, so compositions written without them break.
+
+**Doing anything with HyperFrames?** Start at `/hyperframes`. Make any video by asking for it; the `/hyperframes` skill carries the contract and the references (each kind of film, story, motion, look, sound, review, captions, overlays). Read it first, especially when there's no project context to orient you.
+
+- `/hyperframes` — read first for any request to make, edit, animate or render a video, motion graphic, captions or overlays. Holds the render contract and the work loop.
+- `/hyperframes-cli` — the CLI by job: scaffold, check, look at frames, edit the timeline, preview, render, publish, project history.
+- `/hyperframes-registry` — ready-made blocks and components installed as editable source. Search it before hand-building any named visual.
+- `/media-use` — get or make any media (music, sound effects, images, voiceover, avatar and generated video, transcripts, cutouts, colour grades) and mix placed audio.
+- `/figma` — bring a Figma design, frame, logo or brand into a video.
+- `/slideshow` — a presentation or pitch deck. Output is a navigable deck, not a rendered MP4.
+- `/remotion-to-hyperframes` — bring existing video code or footage into HyperFrames (Remotion first; also Motion Canvas, Lottie, Three.js, canvas, or renders from other tools) and verify it frame by frame against the original.
+- `/reverse-any-video` — rebuild any video file as an editable HyperFrames project and check it against the original frame by frame (HyperFrames Pro).
+- `/style-sampling` — make a new episode on your topic in one of five proven styles (HyperFrames Pro).
+
+**Changing how real footage or images look or reveal?** Load `/media-use` and read its `references/media-treatments.md` before editing, even when the request only says dark, flat, boring, retro, private, or “make the reveal cooler.” It governs how footage is treated, never whether media may be used. Use canonical media treatments and seek-safe motion; do not improvise equivalent CSS/SVG filters or overlays.
+
+> **Tailwind v4 projects** (`hyperframes init --tailwind`): see `hyperframes-cli/references/init-and-scaffold.md` (Tailwind).
+
+> **Using a HyperFrames plugin?** Load skills from that installed bundle and follow
+> its `hyperframes/references/plugin-installation.md` execution rules. The person updates
+> the plugin through its plugin manager; the standalone commands below do not apply.
+>
+> **Standalone skill missing or stale?** Installing and updating skills is the person's step:
+> tell them which skill is missing or stale, and do not run the install yourself. For the user:
+> `npx hyperframes skills update <name>` installs/refreshes that skill, and bare
+> `npx hyperframes skills update` refreshes the core set plus everything already installed —
+> neither pulls the full set. Newly installed skills load in a new agent session.
+
+## Commands
+
+```bash
+npm run dev          # human-operated foreground preview (blocks until stopped)
+npx hyperframes preview --background  # agent-safe persistent Studio preview
+npx hyperframes preview --status      # verify the persistent preview is listening
+npx hyperframes preview --stop        # stop it when review is finished
+npm run check        # lint + runtime + layout + motion + contrast (one command)
+npx hyperframes snapshot --at 1,3,5  # PNG frames at those seconds, to look at before rendering
+npm run render       # render to MP4
+npm run publish      # publish and get a shareable link
+npx hyperframes lint --verbose  # include info-level findings
+npx hyperframes lint --json     # machine-readable output for CI
+npx hyperframes docs <topic> # reference docs in terminal
+```
+
+> **Agents must use `npx hyperframes preview --background` for Studio handoff.** Do not rely
+> on a shell/tool `run_in_background` wrapper around `npm run dev`: that foreground process
+> remains owned by the invoking session and can disappear while the browser stays open,
+> leaving refreshes at `ERR_CONNECTION_TIMED_OUT`. Verify with `preview --status`. The desktop
+> app can't edit the project while this preview runs, so `npx hyperframes open` stops it first.
+> If you hand the project to the app another way, run `preview --stop` before you do. Otherwise keep it
+> alive through review, and stop it explicitly with `preview --stop` afterward.
+
+> **Back from the desktop app.** Once this project was opened in the HyperFrames desktop app, run `npx hyperframes catch-up` before your next change here: it lists what the person asked Framey in the app and which files changed since.
+
+> **Pinned CLI version.** These scripts pin an exact `hyperframes@X.Y.Z` so this project re-renders identically over time. Weeks later that pin lags fixes shipped since. To move up: `npx hyperframes@latest upgrade --project . --check` (shows the delta), then `npx hyperframes@latest upgrade --project .` to rewrite the pins. Always unpinned — the pinned script re-runs the old version against itself.
+
+## Documentation
+
+**For quick reference**, use the local CLI docs command (no network required):
+
+```bash
+npx hyperframes docs <topic>
+```
+
+Topics: `data-attributes`, `gsap`, `compositions`, `rendering`, `examples`, `troubleshooting`
+
+**For full documentation**, discover pages via the machine-readable index — do NOT guess URLs:
+
+```
+https://hyperframes.heygen.com/llms.txt
+```
+
+## Project Structure
+
+- `index.html` — main composition (root timeline)
+- `compositions/` — sub-compositions referenced via `data-composition-src`
+- `meta.json` — project metadata (id, name)
+- `transcript.json` — whisper word-level transcript (if generated)
+
+## Linting — ALWAYS RUN AFTER CHANGES
+
+After creating or editing any `.html` composition, **always** run the full check before considering the task complete:
+
+```bash
+npm run check
+```
+
+Fix all errors before presenting the result. Warnings should be reviewed before rendering.
+
+Then look at what you changed: `npx hyperframes snapshot --at <seconds>` (or `--range START,END`, `--composition <id>`) at the moments you edited, and read the frames before you reply. A passing check does not show how it looks.
+
+## Key Rules
+
+1. Every timed element needs `data-start` and a duration. `data-start` is what marks it as timed; `data-track-index` is an optional Studio display lane the render never reads
+2. Give timed visual elements `class="clip"`. The framework keys visibility off `data-start`, not the class, but the shared `.clip` CSS is what gives a scene its full-frame box, and `lint` warns without it
+3. Register one paused root timeline per composition on `window.__timelines`:
+   ```js
+   window.__timelines = window.__timelines || {};
+   window.__timelines["composition-id"] = gsap.timeline({ paused: true });
+   ```
+   Scene timelines manually added to this root must not be paused. A paused
+   child does not advance when the root is seeked. The runtime activates
+   registered composition siblings, not arbitrary nested scene timelines.
+4. A video with sound keeps it on the `<video>` (`data-has-audio="true"`, no `muted`). Use a separate `<audio>` for music, voiceover, replacement audio, J/L cuts, or audio detached in Studio. Silent footage and b-roll: `muted`.
+5. Sub-compositions use `data-composition-src="compositions/file.html"` to reference other HTML files
+6. Only deterministic logic — no `Date.now()`, no `Math.random()`, no network fetches
+</file>
+
+<file path="motion-design/compositions/guestbook-sign/frame.md">
+---
+version: alpha
+name: Astryx Keystone, Frame (video / frame layer)
+description: >
+  Video-first companion to spec/astryx/DESIGN.md (v1.4.0). The unit is the frame (1920x1080,
+  30fps). Atoms are identical and sacred: the void ground, the one blue in two jobs (signal on
+  dark, ink on paper), Commit Mono only, the 6,144-lane field as the only drawn material.
+  Composition, scale, pacing, dwell and motion are rewritten for a 16:9 timeline.
+unit: the frame, 1920x1080 primary at 30fps
+principle: atoms are sacred, composition is free, every number traces to DESIGN.md section 12
+source: spec/astryx/DESIGN.md 1.4.0 and spec/astryx/specs/S09-copy-deck.md 1.5.0
+translation: >
+  Written by hand in the HyperFrames FRAME.md preset format (skills/hyperframes/assets/frame-presets).
+  The hyperframes.studio/design web tool was not reachable from the cloud sandbox on 2026-11-09
+  (egress proxy refused hyperframes.studio:443). Re-run DESIGN.md through the web tool locally
+  and diff against this file before treating it as final.
+
+colors:
+  void-ground: "#0A0C0F"
+  void-raised: "#15171B"
+  void-text: "#E6E8EA"
+  void-text2: "#A7ABB0"
+  signal: "#7BB5F8"
+  signal-dim: "#4F77A5"
+  signal-hot: "#D4E7FC"
+  ink: "#0E3565"
+  field: "#10294E"
+  hairline: "rgba(230,232,234,0.13)"
+
+typography:
+  display-name: { fontFamily: "Commit Mono", cqw: 6.6, weight: 400, lineHeight: 0.95, tracking: "-0.04em" }
+  display-title: { fontFamily: "Commit Mono", cqw: 3.75, weight: 700, lineHeight: 1.0, tracking: "-0.03em" }
+  body: { fontFamily: "Commit Mono", cqw: 1.45, weight: 400, lineHeight: 1.5 }
+  supporting: { fontFamily: "Commit Mono", cqw: 1.46, weight: 400, lineHeight: 1.54 }
+  key: { fontFamily: "Commit Mono", cqw: 1.46, weight: 700, lineHeight: 1.0 }
+  scene-word: { fontFamily: "Commit Mono", cqw: 1.25, weight: 400, lineHeight: 1.0 }
+
+spacing:
+  edge: "5cqw"          # 96px action-safe inset at 1920 (inside the 90% box)
+  title-safe: "10cqw"   # load-bearing copy sits inside the 80% box
+  keymap-h: "4.2cqw"
+  gap-md: "1.6cqw"
+
+motion:
+  ease-standard: "ease"                                  # house curve: feedback, text exits
+  ease-signature: "cubic-bezier(0.23, 1, 0.32, 1)"        # camera, loom, readout entrance
+  ease-lusion-main: "cubic-bezier(0.35, 0, 0, 1)"         # guestbook only (guestbook/prompt.md)
+  ease-lusion-soft: "cubic-bezier(0.4, 0, 0.1, 1)"        # guestbook only
+  pulse: "linear"                                         # Lockstep: no easing on pulses
+  travel: "0.7s on the web; 2.1s in frame (x3 dwell factor, see Pacing)"
+  loom: "scale 0.92 to 1.00, signature curve"
+  word-life: "2.6s, cadence 1.1s, drift (-1.0, 0.5, 1.0) world units"
+
+components:
+  lanefield:
+    material: "the only drawn material; every line is one of 6,144 lanes (48 SM x 4 partitions x 32)"
+    layout: "DESIGN.md world.server: SM grid 8x6 pitch (0.95,0.85), partition 2x2 pitch (0.27,0.23), lane 8x4 pitch (0.03,0.05), straight z -24 to -2, converge z 0.4 to 2.2 into focus (0,0,2.2)"
+    camera: "world camera.server.fine: pos (-7.0, 2.4, 8.0), target (0.5, 0, -3.0), fov 48, shiftNdc (0.62, 0)"
+    alpha: "web 0.08 at 1px; frame 0.16 at 1.4px (a 5 to 8 percent line vanishes under H.264)"
+    depth-bands: "3 bands, speed x0.85 / 1.00 / 1.15, alpha x0.55 / 0.80 / 1.00"
+    fire: "warps of 32 fire together, linear time, speed 0.55 lengths per second, sigma 0.05, period 3 to 7s seeded per warp"
+  readout:
+    placement: "left column, title-safe, never over the focus"
+    content: "S09 strings only, verbatim"
+  keymap:
+    content: "1 server  2 leaflink  3 sidequests  w whoami  c contact"
+    placement: "one line on the bottom title-safe edge, keys 700 signal, labels 400 text2"
+  scene-word:
+    content: "world.server.words only"
+    color: "signal-hot at 0, signal at 0.4, void-text2 at 1.0 of life"
+---
+
+# Astryx Keystone, Frame
+
+## Overview
+
+At frame scale the site is one shot of light on black. The 6,144 lanes are the subject and the
+only drawn material; the copy is a quiet left column in one monospace face. Saturation comes from
+density and motion, never from a loud hex. One hue (the signal blue) in two jobs, plus warm and
+cool neutrals. No second hue, ever.
+
+## The Frame
+
+- **Primary:** 1920x1080 at 30fps. Display sizes in `cqw` (px / 1920 x 100).
+- **Safe areas:** content inside the 90% action-safe box; load-bearing text inside 80% title-safe.
+- **Hue budget:** at most 30% of pixels carry hue on the Server frame (DESIGN 3.3). The left
+  third and the top band stay near-empty so the readout breathes.
+- **Squint test:** the name dominates the copy at 4 to 5x its size; the lanes dominate the frame by area.
+- **Silence:** 40 to 55 percent of the frame reads as void ground.
+
+## Pacing (the inversion for video)
+
+The web values are interaction feedback; a viewer of a film cannot press a key, so every move
+gets dwell. Factor x3 on signature moves, x1 on lockstep pulses (they are the clock and must keep
+their measured speed).
+
+| Web token | Web | Frame |
+|---|---|---|
+| travel (camera, morph) | 700ms | 2.1s |
+| readout entrance | 300ms | 0.9s |
+| loom | 0.30 to 0.70 of travel | 0.9s, starts with the camera settle |
+| word life / cadence | 2600ms / 1100ms | unchanged |
+| text dwell after entrance | n/a | at least 2.5s before any exit |
+
+## Colors
+
+Tokens identical to the source. `void-ground` is the ground. `signal` is light on dark only and
+never a fill behind text. `signal-hot` lives only in pulse cores. `ink` and `field` belong to the
+LeafLink and SideQuests regimes and do not appear on Server frames. Gradients exist only inside
+lanes (head to tail, OKLab-style toward the ground). Full-frame gradients band under H.264: never.
+
+## Typography
+
+Commit Mono only (OFL 1.1, @fontsource/commit-mono 5.2.5, shipped in `assets/fonts/`). 400 for
+the name and everything else, 700 for titles and keys. No all caps, no letter-spaced eyebrows, no
+italics. Legibility floor 1.46cqw (28px, the HyperFrames phone-readable floor: 2.6% of the 1080 short side); the web 13px floor does not hold in video.
+
+## Depth and surface
+
+Flat chrome: no shadow, no glass, no blur, no glow without a source. Depth is real 3D only, from
+the lane field under a perspective camera.
+
+## Do
+
+- Draw every line as a lane. Light always has a source: a lane, a pulse, the focus.
+- Keep pulses linear and in warps of 32 on Server.
+- Move the camera on the signature curve; let it settle before text arrives.
+- Quote copy from S09 by ID.
+
+## Don't
+
+- No photos, illustrations, icons, third-party logos. Product names appear as text only.
+- No decorative particles, cursor trails, counters of fake activity, live/online words.
+- No orthogonal routing (the PCB direction is dead), no cards, no stat grids.
+- No em or en dashes. No banned words (S09 rule 3).
+
+## Pre-render self-audit
+
+- Hue budget under 30% on Server frames.
+- Every visible string has an S09 ID or is a `world.server.words` entry.
+- Camera and loom on the signature curve; pulses linear.
+- Nothing inside 5cqw of the frame edge except the lane field itself.
+</file>
+
+<file path="motion-design/compositions/guestbook-sign/hyperframes.json">
+{
+  "$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
+  "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
+  "paths": {
+    "blocks": "compositions",
+    "components": "compositions/components",
+    "assets": "assets"
+  },
+  "media": {
+    "autoProxy": true
+  }
+}
+</file>
+
+<file path="motion-design/compositions/guestbook-sign/meta.json">
+{
+  "id": "guestbook-sign",
+  "name": "guestbook-sign",
+  "createdAt": "2026-11-09T22:07:05.017Z"
+}
+</file>
+
+<file path="motion-design/compositions/guestbook-sign/package.json">
+{
+  "name": "guestbook-sign",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.26 preview",
+    "check": "npx --yes hyperframes@0.9.26 check",
+    "render": "npx --yes hyperframes@0.9.26 render",
+    "publish": "npx --yes hyperframes@0.9.26 publish"
+  }
+}
+</file>
+
+<file path="motion-design/compositions/server-ident/assets/fonts/OFL.txt">
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</file>
+
+<file path="motion-design/compositions/server-ident/AGENTS.md">
+# HyperFrames Composition Project
+
+This folder is a [HyperFrames](https://hyperframes.heygen.com) video: HTML, CSS and seekable
+animations (GSAP by default) that the `hyperframes` CLI previews in the browser and renders to
+MP4.
+
+## Skills — read these first
+
+**Invoke the relevant skill before writing or modifying compositions.** Skills encode framework-specific patterns (e.g., `window.__timelines` registration, `data-*` attribute semantics, shader-compatible CSS rules) that generic web docs don't cover, so compositions written without them break.
+
+**Doing anything with HyperFrames?** Start at `/hyperframes`. Make any video by asking for it; the `/hyperframes` skill carries the contract and the references (each kind of film, story, motion, look, sound, review, captions, overlays). Read it first, especially when there's no project context to orient you.
+
+- `/hyperframes` — read first for any request to make, edit, animate or render a video, motion graphic, captions or overlays. Holds the render contract and the work loop.
+- `/hyperframes-cli` — the CLI by job: scaffold, check, look at frames, edit the timeline, preview, render, publish, project history.
+- `/hyperframes-registry` — ready-made blocks and components installed as editable source. Search it before hand-building any named visual.
+- `/media-use` — get or make any media (music, sound effects, images, voiceover, avatar and generated video, transcripts, cutouts, colour grades) and mix placed audio.
+- `/figma` — bring a Figma design, frame, logo or brand into a video.
+- `/slideshow` — a presentation or pitch deck. Output is a navigable deck, not a rendered MP4.
+- `/remotion-to-hyperframes` — bring existing video code or footage into HyperFrames (Remotion first; also Motion Canvas, Lottie, Three.js, canvas, or renders from other tools) and verify it frame by frame against the original.
+- `/reverse-any-video` — rebuild any video file as an editable HyperFrames project and check it against the original frame by frame (HyperFrames Pro).
+- `/style-sampling` — make a new episode on your topic in one of five proven styles (HyperFrames Pro).
+
+**Changing how real footage or images look or reveal?** Load `/media-use` and read its `references/media-treatments.md` before editing, even when the request only says dark, flat, boring, retro, private, or “make the reveal cooler.” It governs how footage is treated, never whether media may be used. Use canonical media treatments and seek-safe motion; do not improvise equivalent CSS/SVG filters or overlays.
+
+> **Tailwind v4 projects** (`hyperframes init --tailwind`): see `hyperframes-cli/references/init-and-scaffold.md` (Tailwind).
+
+> **Using a HyperFrames plugin?** Load skills from that installed bundle and follow
+> its `hyperframes/references/plugin-installation.md` execution rules. The person updates
+> the plugin through its plugin manager; the standalone commands below do not apply.
+>
+> **Standalone skill missing or stale?** Installing and updating skills is the person's step:
+> tell them which skill is missing or stale, and do not run the install yourself. For the user:
+> `npx hyperframes skills update <name>` installs/refreshes that skill, and bare
+> `npx hyperframes skills update` refreshes the core set plus everything already installed —
+> neither pulls the full set. Newly installed skills load in a new agent session.
+
+## Commands
+
+```bash
+npm run dev          # human-operated foreground preview (blocks until stopped)
+npx hyperframes preview --background  # agent-safe persistent Studio preview
+npx hyperframes preview --status      # verify the persistent preview is listening
+npx hyperframes preview --stop        # stop it when review is finished
+npm run check        # lint + runtime + layout + motion + contrast (one command)
+npx hyperframes snapshot --at 1,3,5  # PNG frames at those seconds, to look at before rendering
+npm run render       # render to MP4
+npm run publish      # publish and get a shareable link
+npx hyperframes lint --verbose  # include info-level findings
+npx hyperframes lint --json     # machine-readable output for CI
+npx hyperframes docs <topic> # reference docs in terminal
+```
+
+> **Agents must use `npx hyperframes preview --background` for Studio handoff.** Do not rely
+> on a shell/tool `run_in_background` wrapper around `npm run dev`: that foreground process
+> remains owned by the invoking session and can disappear while the browser stays open,
+> leaving refreshes at `ERR_CONNECTION_TIMED_OUT`. Verify with `preview --status`. The desktop
+> app can't edit the project while this preview runs, so `npx hyperframes open` stops it first.
+> If you hand the project to the app another way, run `preview --stop` before you do. Otherwise keep it
+> alive through review, and stop it explicitly with `preview --stop` afterward.
+
+> **Back from the desktop app.** Once this project was opened in the HyperFrames desktop app, run `npx hyperframes catch-up` before your next change here: it lists what the person asked Framey in the app and which files changed since.
+
+> **Pinned CLI version.** These scripts pin an exact `hyperframes@X.Y.Z` so this project re-renders identically over time. Weeks later that pin lags fixes shipped since. To move up: `npx hyperframes@latest upgrade --project . --check` (shows the delta), then `npx hyperframes@latest upgrade --project .` to rewrite the pins. Always unpinned — the pinned script re-runs the old version against itself.
+
+## Documentation
+
+**For quick reference**, use the local CLI docs command (no network required):
+
+```bash
+npx hyperframes docs <topic>
+```
+
+Topics: `data-attributes`, `gsap`, `compositions`, `rendering`, `examples`, `troubleshooting`
+
+**For full documentation**, discover pages via the machine-readable index — do NOT guess URLs:
+
+```
+https://hyperframes.heygen.com/llms.txt
+```
+
+## Project Structure
+
+- `index.html` — main composition (root timeline)
+- `compositions/` — sub-compositions referenced via `data-composition-src`
+- `meta.json` — project metadata (id, name)
+- `transcript.json` — whisper word-level transcript (if generated)
+
+## Linting — ALWAYS RUN AFTER CHANGES
+
+After creating or editing any `.html` composition, **always** run the full check before considering the task complete:
+
+```bash
+npm run check
+```
+
+Fix all errors before presenting the result. Warnings should be reviewed before rendering.
+
+Then look at what you changed: `npx hyperframes snapshot --at <seconds>` (or `--range START,END`, `--composition <id>`) at the moments you edited, and read the frames before you reply. A passing check does not show how it looks.
+
+## Key Rules
+
+1. Every timed element needs `data-start` and a duration. `data-start` is what marks it as timed; `data-track-index` is an optional Studio display lane the render never reads
+2. Give timed visual elements `class="clip"`. The framework keys visibility off `data-start`, not the class, but the shared `.clip` CSS is what gives a scene its full-frame box, and `lint` warns without it
+3. Register one paused root timeline per composition on `window.__timelines`:
+   ```js
+   window.__timelines = window.__timelines || {};
+   window.__timelines["composition-id"] = gsap.timeline({ paused: true });
+   ```
+   Scene timelines manually added to this root must not be paused. A paused
+   child does not advance when the root is seeked. The runtime activates
+   registered composition siblings, not arbitrary nested scene timelines.
+4. A video with sound keeps it on the `<video>` (`data-has-audio="true"`, no `muted`). Use a separate `<audio>` for music, voiceover, replacement audio, J/L cuts, or audio detached in Studio. Silent footage and b-roll: `muted`.
+5. Sub-compositions use `data-composition-src="compositions/file.html"` to reference other HTML files
+6. Only deterministic logic — no `Date.now()`, no `Math.random()`, no network fetches
+</file>
+
+<file path="motion-design/compositions/server-ident/frame.md">
+---
+version: alpha
+name: Astryx Keystone, Frame (video / frame layer)
+description: >
+  Video-first companion to spec/astryx/DESIGN.md (v1.4.0). The unit is the frame (1920x1080,
+  30fps). Atoms are identical and sacred: the void ground, the one blue in two jobs (signal on
+  dark, ink on paper), Commit Mono only, the 6,144-lane field as the only drawn material.
+  Composition, scale, pacing, dwell and motion are rewritten for a 16:9 timeline.
+unit: the frame, 1920x1080 primary at 30fps
+principle: atoms are sacred, composition is free, every number traces to DESIGN.md section 12
+source: spec/astryx/DESIGN.md 1.4.0 and spec/astryx/specs/S09-copy-deck.md 1.5.0
+translation: >
+  Written by hand in the HyperFrames FRAME.md preset format (skills/hyperframes/assets/frame-presets).
+  The hyperframes.studio/design web tool was not reachable from the cloud sandbox on 2026-11-09
+  (egress proxy refused hyperframes.studio:443). Re-run DESIGN.md through the web tool locally
+  and diff against this file before treating it as final.
+
+colors:
+  void-ground: "#0A0C0F"
+  void-raised: "#15171B"
+  void-text: "#E6E8EA"
+  void-text2: "#A7ABB0"
+  signal: "#7BB5F8"
+  signal-dim: "#4F77A5"
+  signal-hot: "#D4E7FC"
+  ink: "#0E3565"
+  field: "#10294E"
+  hairline: "rgba(230,232,234,0.13)"
+
+typography:
+  display-name: { fontFamily: "Commit Mono", cqw: 6.6, weight: 400, lineHeight: 0.95, tracking: "-0.04em" }
+  display-title: { fontFamily: "Commit Mono", cqw: 3.75, weight: 700, lineHeight: 1.0, tracking: "-0.03em" }
+  body: { fontFamily: "Commit Mono", cqw: 1.45, weight: 400, lineHeight: 1.5 }
+  supporting: { fontFamily: "Commit Mono", cqw: 1.46, weight: 400, lineHeight: 1.54 }
+  key: { fontFamily: "Commit Mono", cqw: 1.46, weight: 700, lineHeight: 1.0 }
+  scene-word: { fontFamily: "Commit Mono", cqw: 1.25, weight: 400, lineHeight: 1.0 }
+
+spacing:
+  edge: "5cqw"          # 96px action-safe inset at 1920 (inside the 90% box)
+  title-safe: "10cqw"   # load-bearing copy sits inside the 80% box
+  keymap-h: "4.2cqw"
+  gap-md: "1.6cqw"
+
+motion:
+  ease-standard: "ease"                                  # house curve: feedback, text exits
+  ease-signature: "cubic-bezier(0.23, 1, 0.32, 1)"        # camera, loom, readout entrance
+  ease-lusion-main: "cubic-bezier(0.35, 0, 0, 1)"         # guestbook only (guestbook/prompt.md)
+  ease-lusion-soft: "cubic-bezier(0.4, 0, 0.1, 1)"        # guestbook only
+  pulse: "linear"                                         # Lockstep: no easing on pulses
+  travel: "0.7s on the web; 2.1s in frame (x3 dwell factor, see Pacing)"
+  loom: "scale 0.92 to 1.00, signature curve"
+  word-life: "2.6s, cadence 1.1s, drift (-1.0, 0.5, 1.0) world units"
+
+components:
+  lanefield:
+    material: "the only drawn material; every line is one of 6,144 lanes (48 SM x 4 partitions x 32)"
+    layout: "DESIGN.md world.server: SM grid 8x6 pitch (0.95,0.85), partition 2x2 pitch (0.27,0.23), lane 8x4 pitch (0.03,0.05), straight z -24 to -2, converge z 0.4 to 2.2 into focus (0,0,2.2)"
+    camera: "world camera.server.fine: pos (-7.0, 2.4, 8.0), target (0.5, 0, -3.0), fov 48, shiftNdc (0.62, 0)"
+    alpha: "web 0.08 at 1px; frame 0.16 at 1.4px (a 5 to 8 percent line vanishes under H.264)"
+    depth-bands: "3 bands, speed x0.85 / 1.00 / 1.15, alpha x0.55 / 0.80 / 1.00"
+    fire: "warps of 32 fire together, linear time, speed 0.55 lengths per second, sigma 0.05, period 3 to 7s seeded per warp"
+  readout:
+    placement: "left column, title-safe, never over the focus"
+    content: "S09 strings only, verbatim"
+  keymap:
+    content: "1 server  2 leaflink  3 sidequests  w whoami  c contact"
+    placement: "one line on the bottom title-safe edge, keys 700 signal, labels 400 text2"
+  scene-word:
+    content: "world.server.words only"
+    color: "signal-hot at 0, signal at 0.4, void-text2 at 1.0 of life"
+---
+
+# Astryx Keystone, Frame
+
+## Overview
+
+At frame scale the site is one shot of light on black. The 6,144 lanes are the subject and the
+only drawn material; the copy is a quiet left column in one monospace face. Saturation comes from
+density and motion, never from a loud hex. One hue (the signal blue) in two jobs, plus warm and
+cool neutrals. No second hue, ever.
+
+## The Frame
+
+- **Primary:** 1920x1080 at 30fps. Display sizes in `cqw` (px / 1920 x 100).
+- **Safe areas:** content inside the 90% action-safe box; load-bearing text inside 80% title-safe.
+- **Hue budget:** at most 30% of pixels carry hue on the Server frame (DESIGN 3.3). The left
+  third and the top band stay near-empty so the readout breathes.
+- **Squint test:** the name dominates the copy at 4 to 5x its size; the lanes dominate the frame by area.
+- **Silence:** 40 to 55 percent of the frame reads as void ground.
+
+## Pacing (the inversion for video)
+
+The web values are interaction feedback; a viewer of a film cannot press a key, so every move
+gets dwell. Factor x3 on signature moves, x1 on lockstep pulses (they are the clock and must keep
+their measured speed).
+
+| Web token | Web | Frame |
+|---|---|---|
+| travel (camera, morph) | 700ms | 2.1s |
+| readout entrance | 300ms | 0.9s |
+| loom | 0.30 to 0.70 of travel | 0.9s, starts with the camera settle |
+| word life / cadence | 2600ms / 1100ms | unchanged |
+| text dwell after entrance | n/a | at least 2.5s before any exit |
+
+## Colors
+
+Tokens identical to the source. `void-ground` is the ground. `signal` is light on dark only and
+never a fill behind text. `signal-hot` lives only in pulse cores. `ink` and `field` belong to the
+LeafLink and SideQuests regimes and do not appear on Server frames. Gradients exist only inside
+lanes (head to tail, OKLab-style toward the ground). Full-frame gradients band under H.264: never.
+
+## Typography
+
+Commit Mono only (OFL 1.1, @fontsource/commit-mono 5.2.5, shipped in `assets/fonts/`). 400 for
+the name and everything else, 700 for titles and keys. No all caps, no letter-spaced eyebrows, no
+italics. Legibility floor 1.46cqw (28px, the HyperFrames phone-readable floor: 2.6% of the 1080 short side); the web 13px floor does not hold in video.
+
+## Depth and surface
+
+Flat chrome: no shadow, no glass, no blur, no glow without a source. Depth is real 3D only, from
+the lane field under a perspective camera.
+
+## Do
+
+- Draw every line as a lane. Light always has a source: a lane, a pulse, the focus.
+- Keep pulses linear and in warps of 32 on Server.
+- Move the camera on the signature curve; let it settle before text arrives.
+- Quote copy from S09 by ID.
+
+## Don't
+
+- No photos, illustrations, icons, third-party logos. Product names appear as text only.
+- No decorative particles, cursor trails, counters of fake activity, live/online words.
+- No orthogonal routing (the PCB direction is dead), no cards, no stat grids.
+- No em or en dashes. No banned words (S09 rule 3).
+
+## Pre-render self-audit
+
+- Hue budget under 30% on Server frames.
+- Every visible string has an S09 ID or is a `world.server.words` entry.
+- Camera and loom on the signature curve; pulses linear.
+- Nothing inside 5cqw of the frame edge except the lane field itself.
+</file>
+
+<file path="motion-design/compositions/server-ident/hyperframes.json">
+{
+  "$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
+  "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
+  "paths": {
+    "blocks": "compositions",
+    "components": "compositions/components",
+    "assets": "assets"
+  },
+  "media": {
+    "autoProxy": true
+  }
+}
+</file>
+
+<file path="motion-design/compositions/server-ident/index.html">
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"seed","type":"number","label":"Entropy seed (uint32)","default":2718281828,"min":0,"max":4294967295,"step":1}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/lanefield.js"></script>
+    <style>
+      @font-face {
+        font-family: "Commit Mono";
+        src: url("assets/fonts/commit-mono-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Commit Mono";
+        src: url("assets/fonts/commit-mono-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+      }
+      /* frame.md colors, verbatim from spec/astryx/DESIGN.md */
+      :root {
+        --void-ground: #0a0c0f;
+        --void-text: #e6e8ea;
+        --void-text2: #a7abb0;
+        --signal: #7bb5f8;
+        --hairline: rgba(230, 232, 234, 0.13);
+        --font: "Commit Mono", ui-monospace, monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--void-ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font);
+        color: var(--void-text);
+        font-variant-numeric: tabular-nums;
+      }
+      #field {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #readout {
+        position: absolute;
+        left: 192px;
+        top: 300px;
+        width: 700px;
+      }
+      #srv-h1 {
+        font-size: 127px; /* display-name 6.6cqw */
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+        margin-bottom: 44px;
+      }
+      .srv-p {
+        font-size: 28px; /* body 1.45cqw */
+        line-height: 1.5;
+        color: var(--void-text);
+        margin-bottom: 20px;
+      }
+      #srv-p2 {
+        color: var(--void-text2);
+      }
+      #keymap {
+        position: absolute;
+        left: 192px;
+        right: 192px;
+        bottom: 108px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        gap: 56px;
+        font-size: 28px; /* key 1.46cqw, video floor */
+        box-shadow: inset 0 1px 0 0 var(--hairline);
+      }
+      .km {
+        display: inline-block;
+        color: var(--void-text2);
+      }
+      .km b {
+        color: var(--signal);
+        font-weight: 700;
+        margin-right: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="12"
+      data-width="1920"
+      data-height="1080"
+    >
+      <canvas id="field" width="1920" height="1080" data-layout-ignore></canvas>
+
+      <div id="readout">
+        <h1 id="srv-h1" class="clip" data-start="2.0" data-duration="10" data-track-index="1">
+          <span id="srv-h1-in" style="display: inline-block">Justin Poli</span>
+        </h1>
+        <p id="srv-p1" class="srv-p clip" data-start="3.0" data-duration="9" data-track-index="2">
+          <span id="srv-p1-in" style="display: inline-block">Computer science senior at SUNY New Paltz. I like to build my own tools.</span>
+        </p>
+        <p id="srv-p2" class="srv-p clip" data-start="3.5" data-duration="8.5" data-track-index="3">
+          <span id="srv-p2-in" style="display: inline-block">LeafLink and SideQuests both took 2nd place at their hackathons, and I run my own LLM inference server at home.</span>
+        </p>
+      </div>
+
+      <nav id="keymap" class="clip" data-start="4.4" data-duration="7.6" data-track-index="4">
+        <span class="km" id="km-1"><b>1</b>server</span>
+        <span class="km" id="km-2"><b>2</b>leaflink</span>
+        <span class="km" id="km-3"><b>3</b>sidequests</span>
+        <span class="km" id="km-w"><b>w</b>whoami</span>
+        <span class="km" id="km-c"><b>c</b>contact</span>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        const LF = window.Lanefield;
+        const E = LF.EASE;
+        const ctx = document.getElementById("field").getContext("2d");
+        const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+        const seed = (Number(vars.seed) >>> 0) || 2718281828;
+
+        // camera: DESIGN camera.server.fine is the rest pose; the film opens wider and dollies in
+        // DESIGN camera.server.fine (pos -7.0 2.4 8.0, shiftNdc 0.62) clips the focus at 16:9 video framing;
+        // frame.md re-fits it: same target and fov, camera backed off along the same line, focus inside action-safe
+        const REST = { pos: [-9.6, 3.3, 11.6], target: [0.5, 0.0, -3.0], fov: 48, shift: [0.56, 0.02] };
+        // server arrives rigid: bow 0 (DESIGN 6.11), so the seed only picks the idle drift sign
+        const driftSign = LF.draw(seed, 0, 0) < 0.5 ? -1 : 1;
+        const WIDE = { pos: [-15.0, 5.2, 19.0], target: [0.5, 0.0, -3.0], fov: 48 };
+        const DOLLY_T0 = 0.2, DOLLY_D = 2.1; // web travel 0.7s x3 (frame.md pacing)
+
+        function camAt(t) {
+          const u = E.signature(LF.clamp01((t - DOLLY_T0) / DOLLY_D));
+          const pos = LF.lerp3(WIDE.pos, REST.pos, u);
+          const idle = Math.max(0, t - (DOLLY_T0 + DOLLY_D)); // linear idle drift, no easing
+          pos[0] += driftSign * 0.03 * idle;
+          pos[2] -= 0.04 * idle;
+          return { pos, target: REST.target, fov: LF.lerp(WIDE.fov, REST.fov, u), shift: REST.shift };
+        }
+
+        function renderAt(t) {
+          LF.render(ctx, t, { cam: camAt(t), seed, alpha: 0.16, width: 1.4, words: true, wordsFrom: 1.2 });
+        }
+
+        // readout: loom on the signature curve after the camera settles, transform led
+        const tl = gsap.timeline({ paused: true });
+        const sig = (x) => E.signature(x);
+        tl.fromTo("#srv-h1-in", { opacity: 0, scale: 0.92, y: 24, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, y: 0, duration: 0.9, ease: sig }, 2.0);
+        tl.fromTo("#srv-p1-in", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, ease: sig }, 3.0);
+        tl.fromTo("#srv-p2-in", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, ease: sig }, 3.5);
+        ["#km-1", "#km-2", "#km-3", "#km-w", "#km-c"].forEach((id, n) => {
+          tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: sig }, 4.4 + n * 0.08);
+        });
+        // the active key turns signal (feedback 150ms on the web, 0.45s in frame)
+        tl.fromTo("#km-1", { color: "#a7abb0" }, { color: "#7bb5f8", duration: 0.45, ease: E.standard }, 5.6);
+        // hold: canvas drives the rest; a no-op tween pins the timeline to the full length
+        tl.to({}, { duration: 0.01 }, 11.99);
+
+        window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        window.__hf.buildReady["server-ident-fonts"] = document.fonts.load('400 32px "Commit Mono"').then(() => renderAt(0));
+        renderAt(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
+</file>
+
+<file path="motion-design/compositions/server-ident/meta.json">
+{
+  "id": "server-ident",
+  "name": "server-ident",
+  "createdAt": "2026-11-09T22:06:58.823Z"
+}
+</file>
+
+<file path="motion-design/compositions/server-ident/package.json">
+{
+  "name": "server-ident",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.26 preview",
+    "check": "npx --yes hyperframes@0.9.26 check",
+    "render": "npx --yes hyperframes@0.9.26 render",
+    "publish": "npx --yes hyperframes@0.9.26 publish"
+  }
+}
+</file>
 
 <file path="motion-design/cloud-brief.md">
 # HyperFrames — cloud brief (paste into browser Claude)
@@ -82,6 +1091,151 @@ Install, author, and render:
 Do NOT use HeyGen-hosted cloud rendering (`hyperframes cloud render`) without the user's explicit approval; it connects to HeyGen's hosted infrastructure with its own pricing and availability. The default path is install-and-render in the sandbox, with the local render as fallback.
 
 Limits: HyperFrames produces motion graphics and screen-capture video, not talking-head/avatar video. It requires HTML/CSS authoring; it is not a drag-and-drop editor. Keep compositions modest (heavy compositions can stall on software rendering).
+</file>
+
+<file path="motion-design/frame.md">
+---
+version: alpha
+name: Astryx Keystone, Frame (video / frame layer)
+description: >
+  Video-first companion to spec/astryx/DESIGN.md (v1.4.0). The unit is the frame (1920x1080,
+  30fps). Atoms are identical and sacred: the void ground, the one blue in two jobs (signal on
+  dark, ink on paper), Commit Mono only, the 6,144-lane field as the only drawn material.
+  Composition, scale, pacing, dwell and motion are rewritten for a 16:9 timeline.
+unit: the frame, 1920x1080 primary at 30fps
+principle: atoms are sacred, composition is free, every number traces to DESIGN.md section 12
+source: spec/astryx/DESIGN.md 1.4.0 and spec/astryx/specs/S09-copy-deck.md 1.5.0
+translation: >
+  Written by hand in the HyperFrames FRAME.md preset format (skills/hyperframes/assets/frame-presets).
+  The hyperframes.studio/design web tool was not reachable from the cloud sandbox on 2026-11-09
+  (egress proxy refused hyperframes.studio:443). Re-run DESIGN.md through the web tool locally
+  and diff against this file before treating it as final.
+
+colors:
+  void-ground: "#0A0C0F"
+  void-raised: "#15171B"
+  void-text: "#E6E8EA"
+  void-text2: "#A7ABB0"
+  signal: "#7BB5F8"
+  signal-dim: "#4F77A5"
+  signal-hot: "#D4E7FC"
+  ink: "#0E3565"
+  field: "#10294E"
+  hairline: "rgba(230,232,234,0.13)"
+
+typography:
+  display-name: { fontFamily: "Commit Mono", cqw: 6.6, weight: 400, lineHeight: 0.95, tracking: "-0.04em" }
+  display-title: { fontFamily: "Commit Mono", cqw: 3.75, weight: 700, lineHeight: 1.0, tracking: "-0.03em" }
+  body: { fontFamily: "Commit Mono", cqw: 1.45, weight: 400, lineHeight: 1.5 }
+  supporting: { fontFamily: "Commit Mono", cqw: 1.46, weight: 400, lineHeight: 1.54 }
+  key: { fontFamily: "Commit Mono", cqw: 1.46, weight: 700, lineHeight: 1.0 }
+  scene-word: { fontFamily: "Commit Mono", cqw: 1.25, weight: 400, lineHeight: 1.0 }
+
+spacing:
+  edge: "5cqw"          # 96px action-safe inset at 1920 (inside the 90% box)
+  title-safe: "10cqw"   # load-bearing copy sits inside the 80% box
+  keymap-h: "4.2cqw"
+  gap-md: "1.6cqw"
+
+motion:
+  ease-standard: "ease"                                  # house curve: feedback, text exits
+  ease-signature: "cubic-bezier(0.23, 1, 0.32, 1)"        # camera, loom, readout entrance
+  ease-lusion-main: "cubic-bezier(0.35, 0, 0, 1)"         # guestbook only (guestbook/prompt.md)
+  ease-lusion-soft: "cubic-bezier(0.4, 0, 0.1, 1)"        # guestbook only
+  pulse: "linear"                                         # Lockstep: no easing on pulses
+  travel: "0.7s on the web; 2.1s in frame (x3 dwell factor, see Pacing)"
+  loom: "scale 0.92 to 1.00, signature curve"
+  word-life: "2.6s, cadence 1.1s, drift (-1.0, 0.5, 1.0) world units"
+
+components:
+  lanefield:
+    material: "the only drawn material; every line is one of 6,144 lanes (48 SM x 4 partitions x 32)"
+    layout: "DESIGN.md world.server: SM grid 8x6 pitch (0.95,0.85), partition 2x2 pitch (0.27,0.23), lane 8x4 pitch (0.03,0.05), straight z -24 to -2, converge z 0.4 to 2.2 into focus (0,0,2.2)"
+    camera: "world camera.server.fine: pos (-7.0, 2.4, 8.0), target (0.5, 0, -3.0), fov 48, shiftNdc (0.62, 0)"
+    alpha: "web 0.08 at 1px; frame 0.16 at 1.4px (a 5 to 8 percent line vanishes under H.264)"
+    depth-bands: "3 bands, speed x0.85 / 1.00 / 1.15, alpha x0.55 / 0.80 / 1.00"
+    fire: "warps of 32 fire together, linear time, speed 0.55 lengths per second, sigma 0.05, period 3 to 7s seeded per warp"
+  readout:
+    placement: "left column, title-safe, never over the focus"
+    content: "S09 strings only, verbatim"
+  keymap:
+    content: "1 server  2 leaflink  3 sidequests  w whoami  c contact"
+    placement: "one line on the bottom title-safe edge, keys 700 signal, labels 400 text2"
+  scene-word:
+    content: "world.server.words only"
+    color: "signal-hot at 0, signal at 0.4, void-text2 at 1.0 of life"
+---
+
+# Astryx Keystone, Frame
+
+## Overview
+
+At frame scale the site is one shot of light on black. The 6,144 lanes are the subject and the
+only drawn material; the copy is a quiet left column in one monospace face. Saturation comes from
+density and motion, never from a loud hex. One hue (the signal blue) in two jobs, plus warm and
+cool neutrals. No second hue, ever.
+
+## The Frame
+
+- **Primary:** 1920x1080 at 30fps. Display sizes in `cqw` (px / 1920 x 100).
+- **Safe areas:** content inside the 90% action-safe box; load-bearing text inside 80% title-safe.
+- **Hue budget:** at most 30% of pixels carry hue on the Server frame (DESIGN 3.3). The left
+  third and the top band stay near-empty so the readout breathes.
+- **Squint test:** the name dominates the copy at 4 to 5x its size; the lanes dominate the frame by area.
+- **Silence:** 40 to 55 percent of the frame reads as void ground.
+
+## Pacing (the inversion for video)
+
+The web values are interaction feedback; a viewer of a film cannot press a key, so every move
+gets dwell. Factor x3 on signature moves, x1 on lockstep pulses (they are the clock and must keep
+their measured speed).
+
+| Web token | Web | Frame |
+|---|---|---|
+| travel (camera, morph) | 700ms | 2.1s |
+| readout entrance | 300ms | 0.9s |
+| loom | 0.30 to 0.70 of travel | 0.9s, starts with the camera settle |
+| word life / cadence | 2600ms / 1100ms | unchanged |
+| text dwell after entrance | n/a | at least 2.5s before any exit |
+
+## Colors
+
+Tokens identical to the source. `void-ground` is the ground. `signal` is light on dark only and
+never a fill behind text. `signal-hot` lives only in pulse cores. `ink` and `field` belong to the
+LeafLink and SideQuests regimes and do not appear on Server frames. Gradients exist only inside
+lanes (head to tail, OKLab-style toward the ground). Full-frame gradients band under H.264: never.
+
+## Typography
+
+Commit Mono only (OFL 1.1, @fontsource/commit-mono 5.2.5, shipped in `assets/fonts/`). 400 for
+the name and everything else, 700 for titles and keys. No all caps, no letter-spaced eyebrows, no
+italics. Legibility floor 1.46cqw (28px, the HyperFrames phone-readable floor: 2.6% of the 1080 short side); the web 13px floor does not hold in video.
+
+## Depth and surface
+
+Flat chrome: no shadow, no glass, no blur, no glow without a source. Depth is real 3D only, from
+the lane field under a perspective camera.
+
+## Do
+
+- Draw every line as a lane. Light always has a source: a lane, a pulse, the focus.
+- Keep pulses linear and in warps of 32 on Server.
+- Move the camera on the signature curve; let it settle before text arrives.
+- Quote copy from S09 by ID.
+
+## Don't
+
+- No photos, illustrations, icons, third-party logos. Product names appear as text only.
+- No decorative particles, cursor trails, counters of fake activity, live/online words.
+- No orthogonal routing (the PCB direction is dead), no cards, no stat grids.
+- No em or en dashes. No banned words (S09 rule 3).
+
+## Pre-render self-audit
+
+- Hue budget under 30% on Server frames.
+- Every visible string has an S09 ID or is a `world.server.words` entry.
+- Camera and loom on the signature curve; pulses linear.
+- Nothing inside 5cqw of the frame edge except the lane field itself.
 </file>
 
 <file path="motion-design/hyperframes-render.sh">
@@ -225,6 +1379,984 @@ A cloud agent CAN install things in its cloud environment (Justin's direction, 2
 - Heavy compositions can stall on software GL (the smoke render noted "Screenshot capture (slower): BeginFrame did not run. Needs chrome-headless-shell and no --resolution upscale"). Prefer the default capture path and keep compositions modest until a GPU path is verified.
 </file>
 
+<file path="motion-design/compositions/guestbook-sign/assets/lanefield.js">
+/*
+ * Lanefield for video: the 6,144-lane Server layout from spec/astryx/DESIGN.md section 12
+ * (world.server), drawn on a 2D canvas through a real perspective camera.
+ * Every frame is a pure function of (t, camera, params): no clock, no rAF, no Math.random.
+ * Shared by motion-design/compositions/* (keep the copies identical).
+ */
+(function () {
+  "use strict";
+
+  // ---- tokens (DESIGN.md 1.4.0 section 12, world.server and colors) ----
+  const T = {
+    sm: { cols: 8, rows: 6, pitch: [0.95, 0.85] },
+    part: { cols: 2, rows: 2, pitch: [0.27, 0.23] },
+    lane: { cols: 8, rows: 4, pitch: [0.03, 0.05] },
+    zStraight: [-24.0, -2.0],
+    convergeZ: [0.4, 2.2],
+    convergeMix: [0.5, 0.92],
+    focus: [0.0, 0.0, 2.2],
+    fire: { warpSize: 32, speed: 0.55, sigma: 0.05, duty: 0.6, period: [3.0, 7.0] },
+    bands: { speed: [0.85, 1.0, 1.15], alpha: [0.55, 0.8, 1.0] },
+    fog: [7.0, 30.0],
+    words: ["Go TUI", "Ollama", "Tailscale", "Docker", "Open WebUI", "WSL2 Ubuntu", "Windows 11", "RTX 3070 Ti", "Smithtown, NY"],
+    wordSize: 0.22,
+    wordDrift: [-1.0, 0.5, 1.0],
+    wordCadence: 1.1,
+    wordLife: 2.6,
+    wordFadeFrom: 0.55,
+  };
+  const C = {
+    ground: "#0A0C0F",
+    text2: [167, 171, 176],
+    signal: [123, 181, 248],
+    signalDim: [79, 119, 165],
+    hot: [212, 231, 252],
+  };
+  const LANES = 6144;
+  const PTS = 8;
+
+  // ---- seeded entropy (DESIGN 6.11): counter-based splitmix32 draw(seed, channel, n) ----
+  function mix32(x) {
+    x = (x + 0x9e3779b9) | 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+    return (x ^ (x >>> 16)) >>> 0;
+  }
+  function draw(seed, channel, n) {
+    return mix32(mix32(mix32(seed >>> 0) ^ Math.imul(channel + 1, 0x27d4eb2d)) ^ n) / 4294967296;
+  }
+  const WORLD_SEED = 0x5eed; // layout seed, fixed (world.seed never changes)
+
+  // ---- layout: lane cross-section and 8 control points ----
+  const base = new Float32Array(LANES * PTS * 3);
+  const band = new Uint8Array(LANES);
+  const zs = [-24, -16, -8, -2, 0.4, 1.0, 1.6, 2.2];
+  for (let i = 0; i < LANES; i++) {
+    const sm = i >> 7, p = (i >> 5) & 3, l = i & 31;
+    const x = ((sm % 8) - 3.5) * T.sm.pitch[0] + ((p % 2) - 0.5) * T.part.pitch[0] + ((l % 8) - 3.5) * T.lane.pitch[0];
+    const y = (Math.floor(sm / 8) - 2.5) * T.sm.pitch[1] + ((p >> 1) - 0.5) * T.part.pitch[1] + ((l >> 3) - 1.5) * T.lane.pitch[1];
+    band[i] = Math.floor(draw(WORLD_SEED, 1, i) * 3);
+    for (let k = 0; k < PTS; k++) {
+      const z = zs[k];
+      let m = 0;
+      if (z >= T.convergeZ[0]) {
+        const u = (z - T.convergeZ[0]) / (T.convergeZ[1] - T.convergeZ[0]);
+        m = T.convergeMix[0] + (T.convergeMix[1] - T.convergeMix[0]) * u;
+      }
+      const o = (i * PTS + k) * 3;
+      base[o] = x + (T.focus[0] - x) * m;
+      base[o + 1] = y + (T.focus[1] - y) * m;
+      base[o + 2] = z;
+    }
+  }
+
+  // ---- camera ----
+  function camera(pos, target, fovDeg, shift, W, H) {
+    const f = [target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]];
+    let fl = Math.hypot(f[0], f[1], f[2]);
+    f[0] /= fl; f[1] /= fl; f[2] /= fl;
+    // right = f x up(0,1,0)
+    let r = [-f[2], 0, f[0]];
+    const rl = Math.hypot(r[0], r[2]) || 1;
+    r[0] /= rl; r[2] /= rl;
+    const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    const focal = (H / 2) / Math.tan((fovDeg * Math.PI) / 360);
+    const cx = W / 2 + shift[0] * (W / 2);
+    const cy = H / 2 - shift[1] * (H / 2);
+    return { pos, f, r, u, focal, cx, cy };
+  }
+  // returns [sx, sy, depth] or null when behind the near plane
+  function project(cam, x, y, z, out) {
+    const dx = x - cam.pos[0], dy = y - cam.pos[1], dz = z - cam.pos[2];
+    const d = dx * cam.f[0] + dy * cam.f[1] + dz * cam.f[2];
+    if (d < 0.15) return false;
+    const sx = dx * cam.r[0] + dy * cam.r[1] + dz * cam.r[2];
+    const sy = dx * cam.u[0] + dy * cam.u[1] + dz * cam.u[2];
+    out[0] = cam.cx + (sx / d) * cam.focal;
+    out[1] = cam.cy - (sy / d) * cam.focal;
+    out[2] = d;
+    return true;
+  }
+
+  // ---- easing: cubic-bezier solver (exact CSS semantics) ----
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dsx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const e = sx(t) - x;
+        if (Math.abs(e) < 1e-6) break;
+        const d = dsx(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 30 && Math.abs(sx(t) - x) > 1e-6; i++) {
+        if (sx(t) < x) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return sy(t);
+    };
+  }
+  const EASE = {
+    standard: bezier(0.25, 0.1, 0.25, 1), // CSS "ease"
+    signature: bezier(0.23, 1, 0.32, 1),
+    lusionMain: bezier(0.35, 0, 0, 1),
+    lusionSoft: bezier(0.4, 0, 0.1, 1),
+  };
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+  const rgba = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a.toFixed(3) + ")";
+  const mixc = (a, b, u) => [Math.round(lerp(a[0], b[0], u)), Math.round(lerp(a[1], b[1], u)), Math.round(lerp(a[2], b[2], u))];
+
+  /*
+   * render(ctx, t, opts)
+   *   opts.cam      {pos, target, fov, shift}
+   *   opts.seed     uint32 session seed (motion entropy)
+   *   opts.alpha    base lane alpha (frame.md: 0.16)
+   *   opts.width    lane width px (frame.md: 1.4)
+   *   opts.deform   optional fn(i, k, p) mutating p=[x,y,z] (parting ring, 3D offsets)
+   *   opts.fireAll  optional {t0} : every warp fires one lockstep front at t0
+ *   opts.skip     optional Uint8Array(LANES): lanes the caller draws itself (S, V exported)
+   *   opts.words    boolean, draw world.server.words at the focus
+   *   opts.wordsFrom seconds when the word cadence starts
+   */
+  const P = new Float32Array(LANES * PTS * 3);
+  const S = new Float32Array(LANES * PTS * 3); // screen x, y, depth
+  const V = new Uint8Array(LANES * PTS);
+  const tmp = [0, 0, 0];
+  const pt = [0, 0, 0];
+
+  function render(ctx, t, o) {
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    const cam = camera(o.cam.pos, o.cam.target, o.cam.fov, o.cam.shift || [0, 0], W, H);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = C.ground;
+    ctx.fillRect(0, 0, W, H);
+
+    // world positions (optionally deformed) and projection
+    for (let i = 0; i < LANES; i++) {
+      for (let k = 0; k < PTS; k++) {
+        const o3 = (i * PTS + k) * 3;
+        pt[0] = base[o3]; pt[1] = base[o3 + 1]; pt[2] = base[o3 + 2];
+        if (o.deform) o.deform(i, k, pt);
+        P[o3] = pt[0]; P[o3 + 1] = pt[1]; P[o3 + 2] = pt[2];
+        const ok = project(cam, pt[0], pt[1], pt[2], tmp);
+        V[i * PTS + k] = ok ? 1 : 0;
+        S[o3] = tmp[0]; S[o3 + 1] = tmp[1]; S[o3 + 2] = tmp[2];
+      }
+    }
+
+    // base lanes: 3 depth bands x 4 fog buckets, one stroke each
+    const baseA = o.alpha == null ? 0.16 : o.alpha;
+    ctx.lineWidth = o.width || 1.4;
+    ctx.lineCap = "round";
+    for (let b = 0; b < 3; b++) {
+      for (let fb = 0; fb < 4; fb++) {
+        ctx.beginPath();
+        let any = false;
+        for (let i = 0; i < LANES; i++) {
+          if (band[i] !== b) continue;
+          if (o.skip && o.skip[i]) continue;
+          for (let k = 0; k < PTS - 1; k++) {
+            const a = i * PTS + k;
+            if (!V[a] || !V[a + 1]) continue;
+            const d = (S[a * 3 + 2] + S[a * 3 + 5]) / 2;
+            const fog = clamp01((d - T.fog[0]) / (T.fog[1] - T.fog[0]));
+            if (Math.min(3, Math.floor(fog * 4)) !== fb) continue;
+            ctx.moveTo(S[a * 3], S[a * 3 + 1]);
+            ctx.lineTo(S[a * 3 + 3], S[a * 3 + 4]);
+            any = true;
+          }
+        }
+        if (any) {
+          ctx.strokeStyle = rgba(C.signalDim, baseA * T.bands.alpha[b] * (1 - (fb + 0.5) / 4.6));
+          ctx.stroke();
+        }
+      }
+    }
+
+    // pulses: warps of 32 fire together, linear in time (Lockstep)
+    ctx.globalCompositeOperation = "lighter";
+    const sig = T.fire.sigma;
+    const warps = LANES / T.fire.warpSize;
+    for (let w = 0; w < warps; w++) {
+      const fronts = [];
+      if (draw(WORLD_SEED, 2, w) < T.fire.duty) {
+        const per = lerp(T.fire.period[0], T.fire.period[1], draw(WORLD_SEED, 3, w));
+        const ph = draw(WORLD_SEED, 4, w) * per;
+        const sp = T.fire.speed * T.bands.speed[band[w * 32]];
+        const s = (((t + ph) % per) + per) % per * sp;
+        if (s < 1 + 3 * sig) fronts.push([s, 1]);
+      }
+      if (o.fireAll && t >= o.fireAll.t0) {
+        const s = (t - o.fireAll.t0) * (o.fireAll.speed || 0.7);
+        if (s < 1 + 3 * sig) fronts.push([s, o.fireAll.gain || 0.55]);
+      }
+      for (const [s, gain] of fronts) {
+        for (let j = 0; j < 32; j++) {
+          const i = w * 32 + j;
+          drawPulse(ctx, i, s, sig, gain * T.bands.alpha[band[i]]);
+        }
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    if (o.words) drawWords(ctx, cam, t - (o.wordsFrom || 0));
+    return cam;
+  }
+
+  // a gaussian bright head along lane i at arc parameter s in [0,1] (z param)
+  function drawPulse(ctx, i, s, sig, gain) {
+    const z0 = T.zStraight[0], z1 = T.focus[2];
+    const zc = z0 + (z1 - z0) * s;
+    const zw = (z1 - z0) * sig;
+    const lo = zc - zw * 1.2, hi = zc + zw * 0.25;
+    let prev = null;
+    for (let k = 0; k < PTS - 1; k++) {
+      const a = i * PTS + k;
+      const za = zs[k], zb = zs[k + 1];
+      if (zb < lo || za > hi) continue;
+      if (!V[a] || !V[a + 1]) continue;
+      const ua = clamp01((lo - za) / (zb - za)), ub = clamp01((hi - za) / (zb - za));
+      const x0 = lerp(S[a * 3], S[a * 3 + 3], ua), y0 = lerp(S[a * 3 + 1], S[a * 3 + 4], ua);
+      const x1 = lerp(S[a * 3], S[a * 3 + 3], ub), y1 = lerp(S[a * 3 + 1], S[a * 3 + 4], ub);
+      const d = lerp(S[a * 3 + 2], S[a * 3 + 5], 0.5);
+      const fog = clamp01((d - T.fog[0]) / (T.fog[1] - T.fog[0]));
+      const al = gain * (1 - fog) * 0.42;
+      if (al < 0.01) continue;
+      ctx.strokeStyle = rgba(C.signal, al * 0.6);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = rgba(C.hot, al);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      prev = a;
+    }
+    return prev;
+  }
+
+  function drawWords(ctx, cam, t) {
+    if (t < 0) return;
+    const n0 = Math.max(0, Math.floor((t - T.wordLife) / T.wordCadence));
+    const n1 = Math.floor(t / T.wordCadence);
+    for (let n = n0; n <= n1; n++) {
+      const u = (t - n * T.wordCadence) / T.wordLife;
+      if (u < 0 || u >= 1) continue;
+      const word = T.words[n % T.words.length];
+      const ys = n % 2 === 0 ? 1 : -1;
+      const x = T.focus[0] + T.wordDrift[0] * u;
+      const y = T.focus[1] + T.wordDrift[1] * u * ys;
+      const z = T.focus[2] + 0.2 + T.wordDrift[2] * u;
+      if (!project(cam, x, y, z, tmp)) continue;
+      const px = Math.max(28, (T.wordSize * cam.focal) / tmp[2]); // frame.md 28px floor
+      let col;
+      if (u < 0.4) col = mixc(C.hot, C.signal, u / 0.4);
+      else col = mixc(C.signal, C.text2, (u - 0.4) / 0.6);
+      const op = u < T.wordFadeFrom ? 1 : 1 - EASE.standard((u - T.wordFadeFrom) / (1 - T.wordFadeFrom));
+      ctx.font = "400 " + px.toFixed(1) + 'px "Commit Mono"';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = rgba(col, op);
+      ctx.fillText(word, tmp[0], tmp[1]);
+    }
+  }
+
+  window.Lanefield = { S, V, P, zs, render, project, camera, draw, EASE, lerp, lerp3, clamp01, rgba, mixc, C, T, LANES, PTS, base, band };
+})();
+</file>
+
+<file path="motion-design/compositions/guestbook-sign/index.html">
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"signer","type":"string","label":"Typed name (approved copy only until S09 1.6.0 is approved)","default":"Justin Poli","maxLength":24},
+    {"id":"openSeed","type":"number","label":"Open seed (uint32): part heights, camera yaw and rise, wobble, typing noise","default":2718281828,"min":0,"max":4294967295,"step":1},
+    {"id":"signSeed","type":"number","label":"Sign seed (uint32): lock-in heights, settle, pull-back drift, hex readout","default":3141592653,"min":0,"max":4294967295,"step":1}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/lanefield.js"></script>
+    <style>
+      @font-face {
+        font-family: "Commit Mono";
+        src: url("assets/fonts/commit-mono-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
+      :root {
+        --void-ground: #0a0c0f;
+        --void-text2: #a7abb0;
+        --signal: #7bb5f8;
+        --font: "Commit Mono", ui-monospace, monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--void-ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font);
+        font-variant-numeric: tabular-nums;
+      }
+      #field {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      /* DESIGN 6.14: the DOM panel moves on translateZ under perspective (guestbook.perspectivePx 900,
+         panelDepthPx 600), never on opacity */
+      #panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 108px;
+        height: 80px;
+        perspective: 900px;
+        perspective-origin: 50% 0%;
+      }
+      #seed-hex {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        margin-left: -96px;
+        width: 192px;
+        text-align: center;
+        font-size: 32px;
+        letter-spacing: 0.02em;
+        color: var(--void-text2);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="11"
+      data-width="1920"
+      data-height="1080"
+    >
+      <canvas id="field" width="1920" height="1080" data-layout-ignore></canvas>
+      <div id="panel">
+        <div id="seed-line" class="clip" data-start="0.6" data-duration="10.4" data-track-index="1" data-hold>
+          <span id="seed-hex" style="display: block">00000000</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const LF = window.Lanefield;
+        const { lerp, clamp01 } = LF;
+        const easeMain = LF.EASE.lusionMain; // guestbook.easeMain 0.35, 0, 0, 1
+        const easeSoft = LF.EASE.lusionSoft; // guestbook.easeSoft 0.4, 0, 0.1, 1
+        const ctx = document.getElementById("field").getContext("2d");
+        const hexEl = document.getElementById("seed-hex");
+        const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+        const signer = Array.from(String(vars.signer || "Justin Poli")).slice(0, 24); // guestbook.nameMaxChars
+        const openSeed = (Number(vars.openSeed) >>> 0) || 2718281828;
+        const signSeed = (Number(vars.signSeed) >>> 0) || 3141592653;
+
+        // ---- DESIGN 1.5.0 section 12, guestbook tokens (verbatim) ----
+        const G = {
+          camera: { dollyIn: 0.26, pushIn: 0.1, pullBack: -0.24, yawDeg: 9, riseFrac: 0.06, driftYawDeg: 14 },
+          part: { radiusFrac: 0.6, pushFrac: 0.12, depthFrac: 0.07, residual: 0.4 },
+          mark: {
+            spacingFrac: 0.05, heightFrac: [0.075, 0.095], wobbleFrac: 0.012, glyphFrac: 0.055,
+            noiseFrac: 0.02, bendPower: 2, settleRadiusFrac: [0.05, 0.15], settleScale: [0.55, 0.85],
+            glyphPx: [28, 96], // web 14 to 96; frame.md video floor 28
+          },
+          shiftNdc: [0.0, 0.02],
+          fitWidthFrac: 0.8,
+          panelDepthPx: 600,
+        };
+        // Film beats. DESIGN 6.14 web timings x2 dwell for the camera and lock-in (frame.md pacing);
+        // typing is one keystroke every 0.2s.
+        const B = {
+          open: 0.6, openDur: 1.4, bandStagger: 0.15,  // travel 700ms x2, bandStagger 75ms x2
+          type0: 2.2, keyEvery: 0.2, letterDur: 0.8,     // letter 400ms x2
+          lock: 0, lockDur: 0.8,                          // lockIn 400ms x2
+          holdDur: 0.6,                                   // hold 300ms x2
+          pullDur: 3.2,                                   // wordCadence 1600ms x2
+          noiseStep: 0.06,                                // noiseStep 60ms (unchanged: it is the noise rate)
+        };
+        B.lock = B.type0 + signer.length * B.keyEvery + 0.7;
+        B.pull = B.lock + B.lockDur + B.holdDur;
+
+        // ---- entropy: counter-based draws, hash(seed, PARAM, index) as in src/motion/guestbook.ts ----
+        const PRM = { yaw: 1, rise: 2, wobblePhase: 3, wobbleFreq: 4, wobbleJitter: 5, height: 6, noise: 7, scramble: 8,
+          settleAngle: 9, settleRadius: 10, settleScale: 11, drift: 12, partSeed: 13, readout: 14, laneHeight: 15 };
+        const u = (seed, p, i) => LF.draw(seed, p, i || 0);
+        const sg = (seed, p, i) => u(seed, p, i) * 2 - 1;
+        const hex8 = (n) => (n >>> 0).toString(16).toUpperCase().padStart(8, "0");
+        const NOISE_GLYPHS = "0123456789ABCDEF";
+
+        // ---- rest framing: frame.md server camera ----
+        const REST = { pos: [-9.6, 3.3, 11.6], target: [0.5, 0.0, -3.0], fov: 48, shift: [0.56, 0.02] };
+        const well = REST.target.slice(); // the scene camera's ground target
+        const dist = Math.hypot(REST.pos[0] - well[0], REST.pos[1] - well[1], REST.pos[2] - well[2]);
+        const fwd2 = (() => { const x = well[0] - REST.pos[0], z = well[2] - REST.pos[2], l = Math.hypot(x, z); return [x / l, z / l]; })();
+        const right2 = [-fwd2[1], fwd2[0]];
+
+        // letter layout: spacing shrinks so n letters fit fitWidthFrac of the width at the dollied camera
+        const n = signer.length;
+        const focal = 540 / Math.tan((REST.fov * Math.PI) / 360);
+        const pxPerUnitIn = focal / (dist * (1 - G.camera.dollyIn));
+        const spacing = Math.min(dist * G.mark.spacingFrac, (1920 * G.fitWidthFrac) / pxPerUnitIn / Math.max(1, n));
+        const glyphWorld = Math.min(dist * G.mark.glyphFrac, spacing * 1.1);
+        function slot(i) {
+          const along = (i - (n - 1) / 2) * spacing;
+          const ph = u(openSeed, PRM.wobblePhase) * Math.PI * 2;
+          const fr = lerp(0.35, 0.9, u(openSeed, PRM.wobbleFreq));
+          const wob = dist * G.mark.wobbleFrac * (Math.sin(ph + i * fr) + 0.5 * sg(openSeed, PRM.wobbleJitter, i));
+          return [well[0] + right2[0] * along + fwd2[0] * wob, well[2] + right2[1] * along + fwd2[1] * wob];
+        }
+        const heightFor = (seed, i) => dist * lerp(G.mark.heightFrac[0], G.mark.heightFrac[1], u(seed, PRM.height, i));
+
+        // one lane per non-space character: the lane whose tip is nearest its slot
+        const tipOf = (lane) => { const o = (lane * LF.PTS + LF.PTS - 1) * 3; return [LF.base[o], LF.base[o + 1], LF.base[o + 2]]; };
+        const used = new Set();
+        const letters = signer.map((ch, i) => {
+          const [sx, sz] = slot(i);
+          let lane = -1;
+          if (ch !== " ") {
+            let best = Infinity;
+            for (let L = 0; L < LF.LANES; L++) {
+              if (used.has(L)) continue;
+              const t = tipOf(L);
+              const d = (t[0] - sx) * (t[0] - sx) + (t[2] - sz) * (t[2] - sz);
+              if (d < best) { best = d; lane = L; }
+            }
+            used.add(lane);
+          }
+          return { ch, i, lane, sx, sz, t0: B.type0 + i * B.keyEvery, resolveAt: B.lock + (B.lockDur * (i + 1)) / n };
+        });
+        const letterOf = new Int16Array(LF.LANES).fill(-1);
+        const skip = new Uint8Array(LF.LANES);
+        letters.forEach((l, k) => { if (l.lane >= 0) { letterOf[l.lane] = k; skip[l.lane] = 1; } });
+
+        // settle (sign seed)
+        const settleAng = u(signSeed, PRM.settleAngle) * Math.PI * 2;
+        const settleR = dist * G.part.radiusFrac * lerp(G.mark.settleRadiusFrac[0], G.mark.settleRadiusFrac[1], u(signSeed, PRM.settleRadius));
+        const settleOff = [Math.cos(settleAng) * settleR, Math.sin(settleAng) * settleR];
+        const settleScale = lerp(G.mark.settleScale[0], G.mark.settleScale[1], u(signSeed, PRM.settleScale));
+
+        const win = (t, a, d) => clamp01((t - a) / d);
+
+        function state(t) {
+          const open = easeMain(win(t, B.open, B.openDur));
+          const lock = easeSoft(win(t, B.lock, B.lockDur));
+          const pull = easeSoft(win(t, B.pull, B.pullDur));
+          const bands = [0, 1, 2].map((b) => easeMain(win(t, B.open + b * B.bandStagger, B.openDur)));
+          const dolly = G.camera.dollyIn * open + G.camera.pushIn * lock + (G.camera.pullBack - G.camera.dollyIn - G.camera.pushIn) * pull;
+          const yaw = (G.camera.yawDeg * sg(openSeed, PRM.yaw) * open * (1 - pull) + G.camera.driftYawDeg * sg(signSeed, PRM.drift) * pull) * (Math.PI / 180);
+          const rise = G.camera.riseFrac * sg(openSeed, PRM.rise) * open * (1 - pull);
+          const partK = 1 - (1 - G.part.residual) * pull;
+          const noise = dist * G.mark.noiseFrac * (1 - lock);
+          return { open, lock, pull, bands, dolly, yaw, rise, partK, noise, shiftMix: open * (1 - pull) };
+        }
+
+        function camAt(st) {
+          const off = [REST.pos[0] - well[0], REST.pos[1] - well[1], REST.pos[2] - well[2]];
+          const c = Math.cos(st.yaw), s = Math.sin(st.yaw);
+          const ox = off[0] * c - off[2] * s, oz = off[0] * s + off[2] * c;
+          const k = 1 - st.dolly;
+          const pos = [well[0] + ox * k, well[1] + off[1] * k + st.rise * dist, well[2] + oz * k];
+          const shift = [lerp(REST.shift[0], G.shiftNdc[0], st.shiftMix), lerp(REST.shift[1], G.shiftNdc[1], st.shiftMix)];
+          return { pos, target: well, fov: REST.fov, shift };
+        }
+
+        let ST = null, T = 0;
+        const R = dist * G.part.radiusFrac;
+        function deform(i, k, p) {
+          const li = letterOf[i];
+          if (li >= 0) {
+            const l = letters[li];
+            const rise = easeMain(win(T, l.t0, B.letterDur));
+            if (rise <= 0) return;
+            const tip = tipOf(i);
+            const step = Math.floor(T / B.noiseStep);
+            const n1 = ST.noise * sg(openSeed, PRM.noise, step * 64 + l.i);
+            const n2 = ST.noise * 0.5 * sg(openSeed, PRM.noise, step * 64 + l.i + 32);
+            const h = lerp(heightFor(openSeed, l.i), heightFor(signSeed, l.i), ST.lock) * lerp(1, settleScale, ST.pull);
+            const sx = settleOff[0] * ST.pull, sz = settleOff[1] * ST.pull;
+            const ox = (l.sx + sx + right2[0] * n2 - tip[0]) * rise;
+            const oz = (l.sz + sz + right2[1] * n2 - tip[2]) * rise;
+            const oy = (h + n1 - tip[1]) * rise;
+            const w = Math.pow(k / (LF.PTS - 1), G.mark.bendPower);
+            p[0] += ox * w; p[1] += oy * w; p[2] += oz * w;
+            return;
+          }
+          const dx = p[0] - well[0], dz = p[2] - well[2];
+          const d = Math.hypot(dx, dz);
+          if (d >= R) return;
+          const b = ST.bands[LF.band[i]] * ST.partK;
+          if (b <= 0) return;
+          const q = 1 - d / R;
+          const fall = q * q * (3 - 2 * q); // smooth falloff, C1 at the part edge
+          const push = dist * G.part.pushFrac * fall * b;
+          const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0;
+          p[0] += nx * push;
+          p[2] += nz * push;
+          p[1] += dist * G.part.depthFrac * sg(openSeed, PRM.laneHeight, i) * fall * b; // seeded per-lane height
+        }
+
+        const scr = [0, 0, 0];
+        function drawLetters(cam) {
+          const S = LF.S, V = LF.V, PTS = LF.PTS;
+          ctx.globalCompositeOperation = "lighter";
+          ctx.lineCap = "round";
+          const step = Math.floor(T / B.noiseStep);
+          for (const l of letters) {
+            if (l.lane < 0) continue;
+            const rise = easeMain(win(T, l.t0, B.letterDur));
+            if (rise <= 0) continue;
+            // the letter lane: signalHot on void (DESIGN 6.14)
+            ctx.strokeStyle = LF.rgba(LF.C.hot, 0.35 + 0.5 * rise);
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            let started = false;
+            for (let k = 0; k < PTS; k++) {
+              const a = l.lane * PTS + k;
+              if (!V[a]) { started = false; continue; }
+              if (!started) { ctx.moveTo(S[a * 3], S[a * 3 + 1]); started = true; } else ctx.lineTo(S[a * 3], S[a * 3 + 1]);
+            }
+            ctx.stroke();
+            // the glyph rides the lane tip at its true depth
+            const a = l.lane * PTS + PTS - 1;
+            if (!V[a]) continue;
+            const tip = [LF.P[a * 3], LF.P[a * 3 + 1], LF.P[a * 3 + 2]];
+            const ok1 = LF.project(cam, tip[0], tip[1], tip[2], scr);
+            if (!ok1) continue;
+            const ax = scr[0], ay = scr[1];
+            LF.project(cam, tip[0] + right2[0] * glyphWorld, tip[1], tip[2] + right2[1] * glyphWorld, scr);
+            const size = Math.max(G.mark.glyphPx[0], Math.min(G.mark.glyphPx[1], Math.hypot(scr[0] - ax, scr[1] - ay)));
+            let ch = l.ch;
+            if (T >= B.lock && T < l.resolveAt) ch = NOISE_GLYPHS[Math.floor(u(signSeed, PRM.scramble, step * 64 + l.i) * 16)];
+            ctx.save();
+            ctx.translate(ax, ay);
+            ctx.scale(rise, rise); // glyph motion is translate and perspective scale, not opacity
+            ctx.font = "400 " + size.toFixed(1) + 'px "Commit Mono"';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            const resolved = T >= l.resolveAt;
+            ctx.fillStyle = LF.rgba(resolved ? LF.C.hot : LF.C.signal, 1);
+            ctx.globalCompositeOperation = "source-over";
+            ctx.fillText(ch, 0, -size * 0.12);
+            ctx.restore();
+            ctx.globalCompositeOperation = "lighter";
+          }
+          ctx.globalCompositeOperation = "source-over";
+        }
+
+        function readout(t) {
+          const step = Math.floor(t / B.noiseStep);
+          if (t < B.lock) return hex8(Math.floor(u(openSeed, PRM.readout, step) * 4294967296));
+          const fin = hex8(signSeed);
+          const roll = hex8(Math.floor(u(signSeed, PRM.readout, step) * 4294967296));
+          const k = Math.floor(clamp01((t - B.lock) / B.lockDur) * 8);
+          return fin.slice(0, k) + roll.slice(k);
+        }
+
+        function renderAt(t) {
+          T = t;
+          ST = state(t);
+          const cam = LF.render(ctx, t, { cam: camAt(ST), seed: openSeed, alpha: 0.16, width: 1.4, deform, skip });
+          drawLetters(cam);
+          hexEl.textContent = readout(t);
+          hexEl.style.color = t >= B.lock + B.lockDur ? "#7bb5f8" : "#a7abb0";
+        }
+
+        // the seed readout panel: translateZ under perspective, from panelDepthPx behind the plane
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#seed-hex", { z: -G.panelDepthPx, y: 40 }, { z: 0, y: 0, duration: B.openDur, ease: easeMain }, B.open);
+        tl.to("#seed-hex", { z: -G.panelDepthPx * 0.5, y: 24, duration: B.pullDur, ease: easeSoft }, B.pull);
+        tl.to({}, { duration: 0.01 }, 10.99);
+
+        window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        window.__hf.buildReady["guestbook-fonts"] = document.fonts.load('400 32px "Commit Mono"').then(() => renderAt(0));
+        renderAt(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
+</file>
+
+<file path="motion-design/compositions/server-ident/assets/lanefield.js">
+/*
+ * Lanefield for video: the 6,144-lane Server layout from spec/astryx/DESIGN.md section 12
+ * (world.server), drawn on a 2D canvas through a real perspective camera.
+ * Every frame is a pure function of (t, camera, params): no clock, no rAF, no Math.random.
+ * Shared by motion-design/compositions/* (keep the copies identical).
+ */
+(function () {
+  "use strict";
+
+  // ---- tokens (DESIGN.md 1.4.0 section 12, world.server and colors) ----
+  const T = {
+    sm: { cols: 8, rows: 6, pitch: [0.95, 0.85] },
+    part: { cols: 2, rows: 2, pitch: [0.27, 0.23] },
+    lane: { cols: 8, rows: 4, pitch: [0.03, 0.05] },
+    zStraight: [-24.0, -2.0],
+    convergeZ: [0.4, 2.2],
+    convergeMix: [0.5, 0.92],
+    focus: [0.0, 0.0, 2.2],
+    fire: { warpSize: 32, speed: 0.55, sigma: 0.05, duty: 0.6, period: [3.0, 7.0] },
+    bands: { speed: [0.85, 1.0, 1.15], alpha: [0.55, 0.8, 1.0] },
+    fog: [7.0, 30.0],
+    words: ["Go TUI", "Ollama", "Tailscale", "Docker", "Open WebUI", "WSL2 Ubuntu", "Windows 11", "RTX 3070 Ti", "Smithtown, NY"],
+    wordSize: 0.22,
+    wordDrift: [-1.0, 0.5, 1.0],
+    wordCadence: 1.1,
+    wordLife: 2.6,
+    wordFadeFrom: 0.55,
+  };
+  const C = {
+    ground: "#0A0C0F",
+    text2: [167, 171, 176],
+    signal: [123, 181, 248],
+    signalDim: [79, 119, 165],
+    hot: [212, 231, 252],
+  };
+  const LANES = 6144;
+  const PTS = 8;
+
+  // ---- seeded entropy (DESIGN 6.11): counter-based splitmix32 draw(seed, channel, n) ----
+  function mix32(x) {
+    x = (x + 0x9e3779b9) | 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+    return (x ^ (x >>> 16)) >>> 0;
+  }
+  function draw(seed, channel, n) {
+    return mix32(mix32(mix32(seed >>> 0) ^ Math.imul(channel + 1, 0x27d4eb2d)) ^ n) / 4294967296;
+  }
+  const WORLD_SEED = 0x5eed; // layout seed, fixed (world.seed never changes)
+
+  // ---- layout: lane cross-section and 8 control points ----
+  const base = new Float32Array(LANES * PTS * 3);
+  const band = new Uint8Array(LANES);
+  const zs = [-24, -16, -8, -2, 0.4, 1.0, 1.6, 2.2];
+  for (let i = 0; i < LANES; i++) {
+    const sm = i >> 7, p = (i >> 5) & 3, l = i & 31;
+    const x = ((sm % 8) - 3.5) * T.sm.pitch[0] + ((p % 2) - 0.5) * T.part.pitch[0] + ((l % 8) - 3.5) * T.lane.pitch[0];
+    const y = (Math.floor(sm / 8) - 2.5) * T.sm.pitch[1] + ((p >> 1) - 0.5) * T.part.pitch[1] + ((l >> 3) - 1.5) * T.lane.pitch[1];
+    band[i] = Math.floor(draw(WORLD_SEED, 1, i) * 3);
+    for (let k = 0; k < PTS; k++) {
+      const z = zs[k];
+      let m = 0;
+      if (z >= T.convergeZ[0]) {
+        const u = (z - T.convergeZ[0]) / (T.convergeZ[1] - T.convergeZ[0]);
+        m = T.convergeMix[0] + (T.convergeMix[1] - T.convergeMix[0]) * u;
+      }
+      const o = (i * PTS + k) * 3;
+      base[o] = x + (T.focus[0] - x) * m;
+      base[o + 1] = y + (T.focus[1] - y) * m;
+      base[o + 2] = z;
+    }
+  }
+
+  // ---- camera ----
+  function camera(pos, target, fovDeg, shift, W, H) {
+    const f = [target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]];
+    let fl = Math.hypot(f[0], f[1], f[2]);
+    f[0] /= fl; f[1] /= fl; f[2] /= fl;
+    // right = f x up(0,1,0)
+    let r = [-f[2], 0, f[0]];
+    const rl = Math.hypot(r[0], r[2]) || 1;
+    r[0] /= rl; r[2] /= rl;
+    const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    const focal = (H / 2) / Math.tan((fovDeg * Math.PI) / 360);
+    const cx = W / 2 + shift[0] * (W / 2);
+    const cy = H / 2 - shift[1] * (H / 2);
+    return { pos, f, r, u, focal, cx, cy };
+  }
+  // returns [sx, sy, depth] or null when behind the near plane
+  function project(cam, x, y, z, out) {
+    const dx = x - cam.pos[0], dy = y - cam.pos[1], dz = z - cam.pos[2];
+    const d = dx * cam.f[0] + dy * cam.f[1] + dz * cam.f[2];
+    if (d < 0.15) return false;
+    const sx = dx * cam.r[0] + dy * cam.r[1] + dz * cam.r[2];
+    const sy = dx * cam.u[0] + dy * cam.u[1] + dz * cam.u[2];
+    out[0] = cam.cx + (sx / d) * cam.focal;
+    out[1] = cam.cy - (sy / d) * cam.focal;
+    out[2] = d;
+    return true;
+  }
+
+  // ---- easing: cubic-bezier solver (exact CSS semantics) ----
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dsx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const e = sx(t) - x;
+        if (Math.abs(e) < 1e-6) break;
+        const d = dsx(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 30 && Math.abs(sx(t) - x) > 1e-6; i++) {
+        if (sx(t) < x) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return sy(t);
+    };
+  }
+  const EASE = {
+    standard: bezier(0.25, 0.1, 0.25, 1), // CSS "ease"
+    signature: bezier(0.23, 1, 0.32, 1),
+    lusionMain: bezier(0.35, 0, 0, 1),
+    lusionSoft: bezier(0.4, 0, 0.1, 1),
+  };
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+  const rgba = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a.toFixed(3) + ")";
+  const mixc = (a, b, u) => [Math.round(lerp(a[0], b[0], u)), Math.round(lerp(a[1], b[1], u)), Math.round(lerp(a[2], b[2], u))];
+
+  /*
+   * render(ctx, t, opts)
+   *   opts.cam      {pos, target, fov, shift}
+   *   opts.seed     uint32 session seed (motion entropy)
+   *   opts.alpha    base lane alpha (frame.md: 0.16)
+   *   opts.width    lane width px (frame.md: 1.4)
+   *   opts.deform   optional fn(i, k, p) mutating p=[x,y,z] (parting ring, 3D offsets)
+   *   opts.fireAll  optional {t0} : every warp fires one lockstep front at t0
+ *   opts.skip     optional Uint8Array(LANES): lanes the caller draws itself (S, V exported)
+   *   opts.words    boolean, draw world.server.words at the focus
+   *   opts.wordsFrom seconds when the word cadence starts
+   */
+  const P = new Float32Array(LANES * PTS * 3);
+  const S = new Float32Array(LANES * PTS * 3); // screen x, y, depth
+  const V = new Uint8Array(LANES * PTS);
+  const tmp = [0, 0, 0];
+  const pt = [0, 0, 0];
+
+  function render(ctx, t, o) {
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    const cam = camera(o.cam.pos, o.cam.target, o.cam.fov, o.cam.shift || [0, 0], W, H);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = C.ground;
+    ctx.fillRect(0, 0, W, H);
+
+    // world positions (optionally deformed) and projection
+    for (let i = 0; i < LANES; i++) {
+      for (let k = 0; k < PTS; k++) {
+        const o3 = (i * PTS + k) * 3;
+        pt[0] = base[o3]; pt[1] = base[o3 + 1]; pt[2] = base[o3 + 2];
+        if (o.deform) o.deform(i, k, pt);
+        P[o3] = pt[0]; P[o3 + 1] = pt[1]; P[o3 + 2] = pt[2];
+        const ok = project(cam, pt[0], pt[1], pt[2], tmp);
+        V[i * PTS + k] = ok ? 1 : 0;
+        S[o3] = tmp[0]; S[o3 + 1] = tmp[1]; S[o3 + 2] = tmp[2];
+      }
+    }
+
+    // base lanes: 3 depth bands x 4 fog buckets, one stroke each
+    const baseA = o.alpha == null ? 0.16 : o.alpha;
+    ctx.lineWidth = o.width || 1.4;
+    ctx.lineCap = "round";
+    for (let b = 0; b < 3; b++) {
+      for (let fb = 0; fb < 4; fb++) {
+        ctx.beginPath();
+        let any = false;
+        for (let i = 0; i < LANES; i++) {
+          if (band[i] !== b) continue;
+          if (o.skip && o.skip[i]) continue;
+          for (let k = 0; k < PTS - 1; k++) {
+            const a = i * PTS + k;
+            if (!V[a] || !V[a + 1]) continue;
+            const d = (S[a * 3 + 2] + S[a * 3 + 5]) / 2;
+            const fog = clamp01((d - T.fog[0]) / (T.fog[1] - T.fog[0]));
+            if (Math.min(3, Math.floor(fog * 4)) !== fb) continue;
+            ctx.moveTo(S[a * 3], S[a * 3 + 1]);
+            ctx.lineTo(S[a * 3 + 3], S[a * 3 + 4]);
+            any = true;
+          }
+        }
+        if (any) {
+          ctx.strokeStyle = rgba(C.signalDim, baseA * T.bands.alpha[b] * (1 - (fb + 0.5) / 4.6));
+          ctx.stroke();
+        }
+      }
+    }
+
+    // pulses: warps of 32 fire together, linear in time (Lockstep)
+    ctx.globalCompositeOperation = "lighter";
+    const sig = T.fire.sigma;
+    const warps = LANES / T.fire.warpSize;
+    for (let w = 0; w < warps; w++) {
+      const fronts = [];
+      if (draw(WORLD_SEED, 2, w) < T.fire.duty) {
+        const per = lerp(T.fire.period[0], T.fire.period[1], draw(WORLD_SEED, 3, w));
+        const ph = draw(WORLD_SEED, 4, w) * per;
+        const sp = T.fire.speed * T.bands.speed[band[w * 32]];
+        const s = (((t + ph) % per) + per) % per * sp;
+        if (s < 1 + 3 * sig) fronts.push([s, 1]);
+      }
+      if (o.fireAll && t >= o.fireAll.t0) {
+        const s = (t - o.fireAll.t0) * (o.fireAll.speed || 0.7);
+        if (s < 1 + 3 * sig) fronts.push([s, o.fireAll.gain || 0.55]);
+      }
+      for (const [s, gain] of fronts) {
+        for (let j = 0; j < 32; j++) {
+          const i = w * 32 + j;
+          drawPulse(ctx, i, s, sig, gain * T.bands.alpha[band[i]]);
+        }
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    if (o.words) drawWords(ctx, cam, t - (o.wordsFrom || 0));
+    return cam;
+  }
+
+  // a gaussian bright head along lane i at arc parameter s in [0,1] (z param)
+  function drawPulse(ctx, i, s, sig, gain) {
+    const z0 = T.zStraight[0], z1 = T.focus[2];
+    const zc = z0 + (z1 - z0) * s;
+    const zw = (z1 - z0) * sig;
+    const lo = zc - zw * 1.2, hi = zc + zw * 0.25;
+    let prev = null;
+    for (let k = 0; k < PTS - 1; k++) {
+      const a = i * PTS + k;
+      const za = zs[k], zb = zs[k + 1];
+      if (zb < lo || za > hi) continue;
+      if (!V[a] || !V[a + 1]) continue;
+      const ua = clamp01((lo - za) / (zb - za)), ub = clamp01((hi - za) / (zb - za));
+      const x0 = lerp(S[a * 3], S[a * 3 + 3], ua), y0 = lerp(S[a * 3 + 1], S[a * 3 + 4], ua);
+      const x1 = lerp(S[a * 3], S[a * 3 + 3], ub), y1 = lerp(S[a * 3 + 1], S[a * 3 + 4], ub);
+      const d = lerp(S[a * 3 + 2], S[a * 3 + 5], 0.5);
+      const fog = clamp01((d - T.fog[0]) / (T.fog[1] - T.fog[0]));
+      const al = gain * (1 - fog) * 0.42;
+      if (al < 0.01) continue;
+      ctx.strokeStyle = rgba(C.signal, al * 0.6);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = rgba(C.hot, al);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      prev = a;
+    }
+    return prev;
+  }
+
+  function drawWords(ctx, cam, t) {
+    if (t < 0) return;
+    const n0 = Math.max(0, Math.floor((t - T.wordLife) / T.wordCadence));
+    const n1 = Math.floor(t / T.wordCadence);
+    for (let n = n0; n <= n1; n++) {
+      const u = (t - n * T.wordCadence) / T.wordLife;
+      if (u < 0 || u >= 1) continue;
+      const word = T.words[n % T.words.length];
+      const ys = n % 2 === 0 ? 1 : -1;
+      const x = T.focus[0] + T.wordDrift[0] * u;
+      const y = T.focus[1] + T.wordDrift[1] * u * ys;
+      const z = T.focus[2] + 0.2 + T.wordDrift[2] * u;
+      if (!project(cam, x, y, z, tmp)) continue;
+      const px = Math.max(28, (T.wordSize * cam.focal) / tmp[2]); // frame.md 28px floor
+      let col;
+      if (u < 0.4) col = mixc(C.hot, C.signal, u / 0.4);
+      else col = mixc(C.signal, C.text2, (u - 0.4) / 0.6);
+      const op = u < T.wordFadeFrom ? 1 : 1 - EASE.standard((u - T.wordFadeFrom) / (1 - T.wordFadeFrom));
+      ctx.font = "400 " + px.toFixed(1) + 'px "Commit Mono"';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = rgba(col, op);
+      ctx.fillText(word, tmp[0], tmp[1]);
+    }
+  }
+
+  window.Lanefield = { S, V, P, zs, render, project, camera, draw, EASE, lerp, lerp3, clamp01, rgba, mixc, C, T, LANES, PTS, base, band };
+})();
+</file>
+
+<file path="motion-design/compositions/.gitignore">
+.hyperframes/
+renders/
+.hf-tmp/
+node_modules/
+qa/
+</file>
+
+<file path="motion-design/compositions/README.md">
+# HyperFrames compositions
+
+Two motion pieces authored from `motion-design/frame.md`, which translates `spec/astryx/DESIGN.md` 1.4.0 for a 1920x1080, 30fps frame. Both draw the real Server lane layout (DESIGN section 12 `world.server`: 48 SMs x 4 partitions x 32 lanes = 6,144 lanes) through a perspective camera on a 2D canvas. Every frame is a pure function of time; nothing reads a clock or `Math.random`.
+
+| Project | Length | What it shows |
+|---|---|---|
+| `server-ident/` | 12s | The camera dollies in from wide to the Server pose on the signature curve. Warps of 32 fire in lockstep (linear, no easing) and `world.server.words` come out of the focus and cool. The readout (S09 C-SRV-H1, C-SRV-P1, C-SRV-P2) looms in once the camera settles, and the keymap line follows. |
+| `guestbook-sign/` | 11s | The guestbook choreography from DESIGN 1.5.0 section 6.14 (PR #5), with its `guestbook` tokens verbatim. **Open:** the camera dollies toward the well with a seeded yaw and rise. Lanes inside the part radius push outward and move to seeded per-lane heights, with the three depth bands staggered. **Type:** each character claims the lane whose tip is nearest its slot, the lane bends toward the camera with weight (k/7)^2, and the glyph rides the lane tip at its true depth with seeded noise. **Lock in:** the camera pushes in, the noise goes to zero, the heights snap to the sign seed, and the glyphs and the hex readout resolve left to right. **Hold**, then **pull back** past rest with a seeded drift while the mark settles at a seeded offset and scale and the part relaxes to its residual. Lusion main and soft curves only. The seed readout moves on translateZ under perspective, never on opacity. |
+
+## Entropy
+
+`guestbook-sign` takes two seeds, as the site does. `openSeed` sets part heights, camera yaw and rise, baseline wobble and typing noise. `signSeed` sets lock-in heights, settle offset and scale, pull-back drift and the hex readout. Values come from counter-based splitmix32 draws, `draw(seed, PARAM, index)`, with the PARAM ids from `src/motion/guestbook.ts`. The hash is not byte-identical to the site's `hash32`, so a seed here does not replay the same mark as on the site. On the site each seed is a fresh `crypto.getRandomValues` draw. In video they are variables, so a render is exact for its seeds: `npx hyperframes render --variables '{"openSeed":N,"signSeed":M}'`. `server-ident` takes `seed`, but the Server scene arrives rigid, so the seed only picks the sign of its idle drift.
+
+**Copy.** The typed name is the `signer` variable. It defaults to `Justin Poli` (S09 C-SRV-H1, approved). No `C-GB-*` string is shown until Justin approves S09 1.6.0. The `seed` prefix is left off the readout for the same reason.
+
+## Render
+
+```
+cd motion-design/compositions/<project>
+npm run check
+../../hyperframes-render.sh . "$PWD/.hf-tmp"
+```
+
+Fonts (Commit Mono 400 and 700, OFL, from `@fontsource/commit-mono@5.2.5`) and GSAP 3.15.0 are vendored in `assets/`, so a render makes no network fetch. `assets/lanefield.js` is shared and the copies in the two projects are identical. Edit one and copy it to the other.
+
+## Deviations, stated plainly
+
+- `frame.md` was written by hand in the HyperFrames FRAME.md preset format, because the hyperframes.studio/design web tool was blocked from the cloud sandbox. Run DESIGN.md through the tool locally and diff the result.
+- Web values that do not survive video were refit, and each one is recorded in `frame.md`:
+  - Lane alpha went from 0.08 to 0.16, because thin low-alpha lines vanish under H.264.
+  - The type floor went from 13px to 28px.
+  - Signature moves get a x3 dwell factor.
+  - The server camera backs off along its own line, with shiftNdc changed from 0.62 to 0.56, so the focus stays inside action-safe.
+- Video timings are the 6.14 web timings x2 (open 1.4s, letter 0.8s, lock-in 0.8s, hold 0.6s, pull-back 3.2s), with one keystroke every 0.2s. The glyph floor is 28px, against 14px on the web.
+- No sound. Both pieces are under 15s and the brief did not ask for audio.
+</file>
+
 <file path="motion-design/README.md">
 # Motion design with HyperFrames
 
@@ -249,7 +2381,7 @@ HyperFrames turns HTML, CSS, and seekable web animations into deterministic MP4 
 | `hyperframes-skill.md` | The full HyperFrames skill (the same content as the workspace skill `local-hyperframes`). Read it first when doing motion-design work from this repo. |
 | `cloud-brief.md` | The copyable cloud brief. Paste it into browser Claude alongside a video brief. It tells Claude to install, author, and render in the cloud, with the local render as fallback. |
 | `hyperframes-render.sh` | The render wrapper. Sets TMPDIR to a directory on the large disk automatically, runs `npm run check`, renders, and prints the MP4 path. Usage: `./hyperframes-render.sh [project-dir]` (defaults to the current directory; second argument or `HF_TMPDIR` env overrides the temp dir). |
-| `repomix.xml` | The whole motion-design context packed for Claude in one XML file (repomix 1.18.1). Attach it to browser Claude alongside the brief. Regenerate with the command in the repomix section below after any file change. (6 files, ~30,000 tokens.) |
+| `repomix.xml` | The whole motion-design context packed for Claude in one XML file (repomix 1.18.1). Attach it to browser Claude alongside the brief. Regenerate with the command in the repomix section below after any file change. (25 files, about 73,000 tokens as of 2026-12-01; the compositions now ship, vendored gsap is left out.) |
 
 ## The TMPDIR quirk (smoothed)
 
@@ -270,14 +2402,16 @@ No talking-head/avatar video (motion graphics + screen capture only). No drag-an
 `repomix.xml` is the whole motion-design context in one file, packed with repomix 1.18.1 (XML style). It contains the motion-design directory, `spec/astryx/DESIGN.md`, and `spec/astryx/specs/S09-copy-deck.md` (the site's design system and copy, so video compositions can use the site's tokens). Regenerate from the repo root after any file change:
 
 ```
-~/workspace/tools/bin/repomix --style xml --output motion-design/repomix.xml --include "motion-design/**,spec/astryx/DESIGN.md,spec/astryx/specs/S09-copy-deck.md" --ignore "node_modules/**,dist/**,dist-server/**"
+~/workspace/tools/bin/repomix --style xml --output motion-design/repomix.xml --include "motion-design/**,spec/astryx/DESIGN.md,spec/astryx/specs/S09-copy-deck.md" --ignore "node_modules/**,dist/**,dist-server/**,**/vendor/**"
 ```
+
+The `**/vendor/**` ignore keeps the two vendored `gsap.min.js` copies under `compositions/` out of the pack (third-party minified code, about 290 KB).
 </file>
 
 <file path="spec/astryx/specs/S09-copy-deck.md">
 # S09 Copy deck: every visible string
 
-Version 1.5.0, 2026-11-05. Depends on: `baseline/content/CONTENT-BRIEF.md` (the factual boundary). Blocks: S04, S05, S06, S07, S08, S10.
+Version 1.9.0, 2026-12-01 (approved by Justin 2026-12-01). Depends on: `baseline/content/CONTENT-BRIEF.md` (the factual boundary). Blocks: S04, S05, S06, S07, S08, S10.
 1.5.0: C-SQ-P1 rewritten (Justin-approved 2026-11-05): the "three trails / small adventures" line described the site visual, not the app ethos. New line names the ethos (anyone can host, each community runs its own instance) and what it is built on (ActivityPub).
 
 ## 1. Purpose
@@ -320,7 +2454,7 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-SRV-H1 | Server readout heading | `Justin Poli` | BRIEF |
 | C-SRV-P1 | Server readout | `Computer science senior at SUNY New Paltz. I like to build my own tools.` | BRIEF |
 | C-SRV-P2 | Server readout | `LeafLink and SideQuests both took 2nd place at their hackathons, and I run my own LLM inference server at home.` | BRIEF |
-| C-SRV-ALT | `aria-label` of the Server canvas region | `Rendering of the inference server: 6,144 lanes, one per CUDA core on the RTX 3070 Ti, firing 32 at a time.` | BRIEF + R-GPU |
+| C-SRV-ALT | `aria-label` of the Server canvas region | `Rendering of the inference server: 6,144 lanes, one per CUDA core on its GPU, firing 32 at a time.` | BRIEF + R-GPU |
 | C-LL-H1 | LeafLink readout heading | `LeafLink` | BRIEF |
 | C-LL-P1 | LeafLink readout | `Mutual aid on a live map. When a neighbor needs what you have, the map connects you as it happens.` | BRIEF |
 | C-LL-FACTS | LeafLink readout, supporting | `Week-long hackathon build. Team of four: Justin Poli, Julian Shuster, Devin Perez, Colton A. 2nd place.` | BRIEF |
@@ -355,6 +2489,38 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-CON-COPY | Button, primary | `Copy email` | n/a |
 | C-CON-MAIL | Button, secondary, `href=mailto:justinf0829@gmail.com` | `Open mail app` | n/a |
 | C-CON-LINK-LI | ContactSheet link | label `LinkedIn`, href as C-WHO-LINK-LI | BRIEF |
+| C-CON-GB | ContactSheet control that opens the guestbook | `Leave a mark` | n/a |
+| C-GB-LABEL | Guestbook dialog `aria-label` | `Guestbook` | n/a |
+| C-GB-NAME | Guestbook name prompt, placeholder and `aria-label` | `your name` | n/a |
+| C-GB-LINE | Guestbook line prompt, placeholder and `aria-label` | `one line, optional` | n/a |
+| C-GB-LOCK | Guestbook lock-in control | `Lock in` | n/a |
+| C-GB-SEED | Guestbook seed readout prefix | `seed` | n/a |
+| C-GB-DONE | Guestbook result line after lock-in | `Your mark is in the field.` | n/a |
+| C-GB-PUBLIC | Guestbook note after lock-in when the function filed the mark and returned its issue number (DESIGN 6.14 Receipts: waiting) | `Filed. Your link shows it once the shared list includes it.` | n/a |
+| C-GB-HELD | Guestbook note when the filter refused the name or line (422 held) | `Edit your name or line. Use plain words without links or contact details.` | n/a |
+| C-GB-LIMIT | Guestbook note when a daily cap is reached (429 with reason limit) | `Today's limit is reached. Try again after midnight UTC.` | n/a |
+| C-GB-OFFLINE | Guestbook note for 503, 502, a timeout or a network failure, where filing is unknown | `Sharing could not be confirmed. If your mark does not appear later, sign again.` | n/a |
+| C-GB-EMPTY | Guestbook note when the name has no visible letters once cleaned (422 empty) | `Enter a name with visible letters.` | n/a |
+| C-GB-BURST | Guestbook note for any other 429 (the firewall rule answers without JSON) | `Too many tries. Try again later.` | n/a |
+| C-GB-UNCONFIRMED | Guestbook note for a success answer with no issue number | `Sharing could not be confirmed.` | n/a |
+| C-GB-SENDING | Guestbook note while the mark is on its way to the function | `Sending your mark.` | n/a |
+| C-GB-NOSTORE | Guestbook note when this browser refused to store the mark | `This browser could not keep a copy.` | n/a |
+| C-GB-DISCLOSE | Guestbook write stage, above Lock in | `Your name and line may appear publicly on this site and in its GitHub issues.` | n/a |
+| C-GB-LINK | Link to a filed mark's address, in the done note and under an own pin | `Link to your mark` | n/a |
+| C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `Edit mark` | n/a |
+| C-GB-LOCAL | Under an own pin's line: where this pin comes from | `From this browser` | n/a |
+| C-GB-READING | Mark receipt while the shared list loads | `Reading the shared list.` | n/a |
+| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `In the current shared list.` | n/a |
+| C-GB-ABSENT | Mark receipt when a readable shared list does not hold the number | `This mark is not in the current shared list.` | n/a |
+| C-GB-READFAIL | Mark receipt when the shared list could not be read or was not built from GitHub | `The shared list could not be read.` | n/a |
+| C-GB-CHECK | Mark receipt control: read the shared list again | `Check again` | n/a |
+| C-GB-SHOW | Mark receipt control when found and the field runs: close and reveal the pin | `Show on field` | n/a |
+| C-GB-COUNT | Guestbook count control, after the number (n other than 1) | `marks` | n/a |
+| C-GB-COUNT-ONE | Guestbook count control, after the number 1 | `mark` | n/a |
+| C-GB-ALL | Guestbook full marks list `aria-label` | `All marks` | n/a |
+| C-GB-AGAIN | Guestbook control to sign again | `Sign again` | n/a |
+| C-GB-CLOSE | Guestbook close control | `Close` | n/a |
+| C-GB-LEDGER | Guestbook ledger and pins layer `aria-label` | `Marks` | n/a |
 | C-TOAST-OK | CopyConfirm info | `Copied.` | n/a |
 | C-TOAST-FAIL | CopyConfirm error | `Copy failed. The address is selected.` | n/a |
 | C-404-H1 | 404 readout | `Nothing at this address.` | n/a |
@@ -384,6 +2550,11 @@ None open. D-SQ-VENUE (shown), D-LEAFLINK-KIND (mutual aid) and D-PHONE (hidden)
 
 ## 8. Changelog
 
+- 1.9.0, 2026-12-01: mark receipts (DESIGN 1.11.0, 6.14 Receipts). Reworded, proposed: C-GB-PUBLIC (no time promise; filing is not publication), C-GB-HELD (an edit step, the form keeps both fields), C-GB-LIMIT (says when it resets), C-GB-OFFLINE (filing unknown, says what to do). New, proposed: C-GB-EMPTY, C-GB-BURST, C-GB-UNCONFIRMED, C-GB-SENDING, C-GB-NOSTORE, C-GB-DISCLOSE, C-GB-LINK, C-GB-EDIT, C-GB-READING, C-GB-FOUND, C-GB-ABSENT, C-GB-READFAIL, C-GB-CHECK, C-GB-SHOW. C-GB-LOCAL returns with a new meaning (where an own pin comes from). Regenerated from the PR #12 review copy proposals (00-review.md section 6), edited for the observable claim only. C-GB-FOUND reworded the same day to `In the current shared list.` (true with or without a field; judge finding). Approved by Justin 2026-12-01 ("approved", covering the 1.9.0 strings and the 1.8.0 strings C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL and C-GB-LEDGER).
+- 1.8.0, 2026-11-16: shared marks (DESIGN 1.10.0, 6.14 Storage and Shared marks). New C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL. C-GB-LOCAL removed (marks are no longer browser-only). C-GB-LEDGER reworded from `Marks in this browser` to `Marks`. Proposed; Justin approves before ship.
+- 1.7.0, 2026-11-12: C-SRV-ALT no longer names the GPU model ("on the RTX 3070 Ti" becomes "on its GPU"). Justin approved in the critique thread, 2026-11-12 ("don't name the gpu"), so no stack name ships anywhere in the scene (critique brief item 3). No other string changed.
+- 1.6.0, 2026-11-09: guestbook strings (C-CON-GB, C-GB-*), for the guestbook brief on astryx-polish-r2. No existing string changed. Proposed; Justin approves before ship.
+
 - 1.0.0, 2026-10-30: initial deck from CONTENT-BRIEF.md.
 - 1.0.0, 2026-10-30 (taste pass): C-LL-P1 rewritten from a three-beat list ("Someone needs something, someone nearby has it, and the map connects them") to two clauses; the triplet was a rule-of-three flag in TASTE-GATES section 2. Source unchanged: brief "neighbors helping neighbors", "live map", "in real time".
 - 1.1.0, 2026-10-30: Justin's decisions. C-SQ-OPT-1 becomes C-SQ-VENUE and always shows (D-SQ-VENUE); the `optional` flag is removed. Mutual aid and hidden phone confirmed.
@@ -394,7 +2565,7 @@ None open. D-SQ-VENUE (shown), D-LEAFLINK-KIND (mutual aid) and D-PHONE (hidden)
 <file path="spec/astryx/DESIGN.md">
 # DESIGN.md: Justin Poli personal site, Astryx Keystone
 
-Version 1.4.0, 2026-11-05. Single token home. Owner: the spec package in `spec/astryx/`.
+Version 1.11.2, 2026-12-01 (section 4: unread .woff removed). Single token home. Owner: the spec package in `spec/astryx/`.
 
 **Rule zero.** If a value is not in this file, it does not exist. Every color, size, duration, easing, count, coordinate and camera pose the build uses is in the `design-tokens` JSON block in section 12. The build reads that block (`tools/extract-tokens.mjs`, spec S00) and generates `src/tokens.generated.ts` and `themes/lane/tokens.generated.json`. Source code imports values from the generated module. A hex literal, a `ms` literal, or a bare geometry number in `src/` outside generated files fails the token lint (S11, gate G-TOKENS). To change a value, change it here, bump the version, add a changelog line.
 
@@ -404,7 +2575,7 @@ Version 1.4.0, 2026-11-05. Single token home. Owner: the spec package in `spec/a
 
 The whole site is one field of **6,144 lanes**. That number is not chosen for looks: the RTX 3070 Ti in Justin's inference server has 48 streaming multiprocessors with 128 CUDA cores each, 6,144 in total (NVIDIA GA104 public spec; receipt R-GPU in UNKNOWNS.md). Every line drawn anywhere on the site is one of those 6,144 lanes, rearranged.
 
-- **Server** (home, `/`): the lanes run parallel and fire in lockstep, 32 at a time, the way warps do. They converge at one output point where the words of the stack come out and cool.
+- **Server** (home, `/`): the lanes run parallel and fire in lockstep, 32 at a time, the way warps do. They converge at one output point where nodes leave on the lanes and cool.
 - **LeafLink** (`/leaflink`): the same lanes fall flat and become the streets of a neighborhood drawn in ink on paper. Requests and offers land as pins; a match is a route traced along the streets between them.
 - **SideQuests** (`/sidequests`): the same lanes loosen into a chalk plan of a campus on blueprint blue: building outlines, hatching, walkways, and three dashed quest trails that light when you go to them.
 
@@ -504,7 +2675,7 @@ The build recomputes every pair from the token block (G-CONTRAST). Any pair unde
 
 - Fallback stack: `"Commit Mono", "Commit Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace`. `Commit Mono Fallback` is a local `@font-face` over `Menlo, Consolas, "DejaVu Sans Mono"` with `size-adjust: 100%`, `ascent-override: 92%`, `descent-override: 24%`, `line-gap-override: 0%` (values to be tuned in S00 until CLS from font swap is under 0.01; record the final values here).
 - Preload only the 400 woff2. 200 and 700 load on idle with `font-display: swap`.
-- In-scene text (troika SDF) uses the 400 `.woff` file (troika does not read woff2).
+- In-scene text: none since 1.8.0 (server words removed). The 400 `.woff` file that troika SDF text needed was removed in 1.11.2; the site serves only the three `.woff2` files `src/styles/fonts.css` names.
 
 Scale: Astryx `typography.scale` with base 16, ratio 1.25 (verified output of `astryx theme build`): 13, 16, 20, 25, 31, 39, 49, 61 px. Plus two local display steps outside the Astryx scale, because a name in a terminal voice needs a 3x jump to land:
 
@@ -516,7 +2687,6 @@ Scale: Astryx `typography.scale` with base 16, ratio 1.25 (verified output of `a
 | `--text-body` (Astryx) | 16px | 400 | 1.5 | 0 | Readout prose, max 52ch |
 | `--text-supporting` (Astryx) | 13px | 400 | 1.54 | 0 | Facts lines, captions |
 | `--jp-text-key` | 13px | 700 | 1 | 0 | Keymap key glyphs |
-| `--jp-text-scene` | world units, see 12 | 400 | 1 | 0 | troika in-scene words |
 
 Rules: 700 for titles and keys, 400 for the name and everything else (name thickened from 200 per Justin's critique, 2026-10-30: the hairline name did not pop). No all-caps text anywhere. No letter-spaced eyebrows. No text smaller than 13px. Numbers use `font-variant-numeric: tabular-nums`.
 
@@ -554,7 +2724,7 @@ Durations (Astryx motion config `{fast: 150, medium: 300, ratio: 0.67}`, verifie
 | `--duration-medium-max` | 450ms | Not used. Defined by Astryx; any use fails G-TOKENS. |
 | `--jp-duration-travel` | 700ms | Scene travel (geometry and camera). Engine token from the measured set. |
 | `--jp-duration-ripple` | 900ms | LeafLink pin ripple (ambient) |
-| `--jp-duration-word` | 2600ms | Server output word life (ambient) |
+| `--jp-duration-word` | 2600ms | Server output node life (ambient) |
 
 ### 6.2 How travel obeys "nothing over 250ms"
 
@@ -575,7 +2745,7 @@ Feedback is never over 250ms: the keymap item turns accent in 150ms and the lane
 | Normal | Reduced |
 |---|---|
 | Travel 700ms morph and camera | Cut: lanes and camera jump to target; DOM crossfade 150ms `ease` |
-| Server pulses and words | Frozen: one static frame, pulses drawn at fixed phases, three words placed at rest |
+| Server pulses and nodes | Frozen: one static frame, pulses drawn at fixed phases, three node groups placed at rest |
 | LeafLink event stream | Static: 6 pins and 3 completed routes placed; no new events |
 | SideQuests bob and spring | Off; tapping a marker lights its trail instantly |
 | Camera idle drift and parallax | Off |
@@ -670,6 +2840,96 @@ One interaction grammar for both project pages (src/motion/stage.ts): **subject*
 
 Press and hold the lane field for `glitter.holdMs` 500 (the LeafLink tap limit, so taps keep their meaning), or hold the g key, and the drawn layout weights blend toward the scatter layout up to `glitter.maxWeight` 0.85 while a swirled ring of `glitter.ringRadiusPx` 120 follows the pointer; release re-forms the scene over `motion.ms.travel` on the signature curve, reaching exactly zero (no exponential tail). It never changes the route, the readout, the travel weights, or any copy, and it is off under reduced motion, while a sheet is open, and during travel. Lanes stay lanes (each still one of the 6,144 cores); section 10's particle rule is met because the mode is opt-in and draws nothing but the existing lane field.
 
+### 6.14 Guestbook (1.5.0)
+
+The guestbook is a sheet in the router's sense (S03 section 2: sheets are not routes): hash `#guestbook` over the current scene, opened from one control inside the Contact sheet. No route, no tab, no keymap item. It has no card and no white surface: the lane field is the sheet. Copy is S09 `C-GB-*`.
+
+**Choreography (camera, after the oklou boot: push-in, lock-in, pull-back).**
+
+| Beat | When | Camera | Lanes | Curve |
+|---|---|---|---|---|
+| Open | `motion.ms.travel` 700 | Dolly toward the target by `guestbook.camera.dollyIn` of the target distance, seeded yaw up to `guestbook.camera.yawDeg`, seeded rise up to `guestbook.camera.riseFrac` | Lanes inside `guestbook.part.radiusFrac` part outward by `pushFrac` and move to a per-lane seeded height up to `depthFrac` (y, toward or away from the camera); the three depth bands start `guestbook.ms.bandStagger` apart | Lusion main |
+| Type | each character, `guestbook.ms.letter` 400 | Held | The signing pin (Pins, below) sits on the lane tip nearest the well; its label shows the name as typed, one straight line. No lane moves per character. The `pin.linkLanes` lanes nearest the pin bend their tips into it over `ms.letter` on open | Lusion main |
+| Lock in | `guestbook.ms.lockIn` 400 | Push in a further `pushIn` | The label resolves left to right (each character shows seeded hex noise, redrawn every `ms.noiseStep`, until its turn); pin, label and link lanes move to the mark color | Lusion soft |
+| Hold | `guestbook.ms.hold` 300 | Held | Held | none |
+| Pull back | `motion.ms.wordCadence` 1600 | Out to `pullBack` (past rest, wide), seeded drift up to `driftYawDeg` | The pin holds where it stands, its link lanes with it; the part relaxes to `part.residual` | Lusion soft |
+| Close | `motion.ms.travel` 700 | Back to rest | Every guestbook offset returns to zero; the pins layer takes the pin where it stands and glides it to its rest spot (Pins) | Lusion main |
+
+The well (part center and the signing pin's start) is the scene camera's ground target, where the lanes are. On open the camera's principal-point shift moves with the dolly from the scene value to `guestbook.shiftNdc` (the well rises to the upper middle of the viewport, above the prompt), and the dolly translates the camera along the ray to the well. The readout and hero are hidden while the sheet is open, so the mark has the field to itself. All world fractions are fractions of the camera to well distance at open (`restFrame().distance`), so the same spot reads the same on every scene. The pin and its label are DOM at fixed CSS sizes, so they read the same size at every camera distance. Two curves only, both from the Lusion extract (`guestbook.easeMain` `0.35, 0, 0, 1`; `guestbook.easeSoft` `0.4, 0, 0.1, 1`); no spring. Motion is transform: camera, lane positions, pin translate. The DOM panel moves on translateZ under perspective, never on opacity.
+
+**Part per scene (1.8.0).** The part (push and seeded height) is scaled by `guestbook.part.layoutScale` for the scene under the sheet: 1 on server, 0 on leaflink, sidequests and scatter. On the flat ground scenes the camera looks down at the plan from close, so the part read as one huge ring that swallowed the scene (the bulge in Justin's Nov 12 iPhone screenshots, critique brief item 4); there the lanes stay where they are and the pin sits on them, with the same dolly, lock-in and pull-back. Server keeps the part, where the lanes are a horn in depth and it reads as a part.
+
+**Phone frame (1.6.0). Every guestbook measurement reads the screen the visitor actually sees, so the mark and the panel land in the same place in Safari and in in-app browsers. The field's projection uses the canvas's own CSS box (it is drawn at `100vw` by `100dvh`), never `innerWidth` and `innerHeight`, which disagree with it on phones. The free region is the visual viewport (`window.visualViewport`, falling back to the layout viewport) above the panel's top edge; the well lands at the free region's center offset by `guestbook.shiftNdc` in that region's NDC, and the label flips to the left of the node when it would cross the free region's right edge. The director recomputes this on every frame while the visitor writes; from lock-in on the frame holds, so the lock-in, settle and pull-back camera is exactly as before. When it changes (the keyboard opening, a toolbar collapsing) the shift eases to the new value over `guestbook.ms.panel` on the Lusion main curve, never a jump.
+
+**Keyboard.** While the sheet is open the panel listens to visual viewport resize and scroll. When the keyboard covers the bottom of the layout viewport, the panel lifts on translateY so its bottom edge sits `--jp-gutter` above the keyboard (lift = covered height + gutter - the panel's resting gap to the layout bottom) and both prompt lines and the lock in pill stay fully visible. The lift moves on the panel transition (`guestbook.ms.panel`, Lusion main). Compact (1.9.0): while the keyboard is up (lift above zero) the panel condenses so the free region above it is as tall as it can be and the pin and its label stay in view while typing: the name line drops from display-1 to the line prompt's size (`--text-large-size`), the panel gap and the row margin drop to `--spacing-2`, and the seed readout hides; everything returns when the keyboard closes. The focused prompt line carries an inset rule of `guestbook.focusRulePx` in `accent` along its bottom edge; unfocused lines carry a 1px `hairline`. No outline box, no fill.
+
+**Contrast.** The lanes behind the panel dim while the sheet is open, so the field itself dims and no surface is drawn: the lane shader multiplies lane alpha by `1 - guestbook.dim.amount` inside the panel's box grown by `guestbook.dim.padPx`, feathering back to full over `guestbook.dim.featherPx` outside it (a rounded falloff, not an edge). Link lanes dim too where their bodies pass behind the panel; the pin itself sits above the panel in the free region, so it is never dimmed. The dim rides the panel's on-screen box every frame (it follows the lift and the depth move) and its amount moves with the panel on open and close. Floor: typed text, placeholder, seed readout and done copy each hold at least 4.5:1 against the brightest pixel behind them, measured over the densest lanes at 390px; the placeholder meets the same floor as typed text. No card, no white surface, no gradient, no shadow.
+
+**Scene nodes.** The server scene's nodes (S05, on lanes per 6.15) hide while the sheet is open (they fade out over `motion.ms.fast` like a travel pause, their lanes relaxing with them, their lanes held by nothing; under reduced motion they clear at once, since no loop carries a fade), so the signing pin has the field to itself; they resume on close. T-GB-6 covers the nodes, the dim box, the keyboard lift and the focus rule under reduced motion.
+
+**Entropy.** Two fresh 32-bit seeds per sign: an open seed at open (part heights, camera yaw and rise) and a sign seed at lock-in (the pin's rest spot, the label's resolve noise, pull-back drift, the mark color, and the hex shown in the seed readout). Source: `crypto.getRandomValues`. With `?seed` in the URL (6.11), each seed is instead `hash32(sessionSeed, channel, n)` for channels `guestbook-open` and `guestbook-sign`, so a run replays. Values derive from a seed by `hash32(seed, param, index)`.
+
+**Engine cost.** One extra RGBA32F data texture the size of the activity texture (256 by 24, 98,304 bytes): per lane xyz offset plus a bend flag, written while the guestbook or the pins layer holds link lanes (1.9.0: at most `pin.linkLanes x ledgerMax` lanes; 1.10.0: at most `pin.linkLanes x (ledgerMax + shared.pinsShown)`). Twelve uniforms (that texture, bend power, part center, radius, push, depth, seed, band progress, letter color, and from 1.6.0 the dim box, dim amount and dim feather). Same mesh, same draw call, same WebGL context. Link lanes skip the ring and silhouette so the pin and the lane tips agree. Until lock-in, link lanes, the signing pin and its label draw in `signalHot` on void and field, `ink` on paper.
+
+**Pins (1.9.0, supersede the letter lanes and glyphs).** Justin's Nov 13 QA on the PR #11 preview (iPhone): the letters rode lane tips lifted off the ground, so on the flat map scenes the name floated in the middle of nowhere; the spray of letters across the lines read badly to a hiring manager; and the mark vanished when whoami or contact closed the sheet. A mark is now a pin: a node where lines end, with the name beside it as one straight label, and it stays.
+
+- Pin. A filled disc of `guestbook.pin.radiusPx` CSS px in the mark color, centered on a lane tip projected to the screen, so it always sits on a line, at ground level on the flat scenes and on the horn on server. The label is the name in the body type (`--text-body-size`, weight 700, the mark color), on one line, `pin.gapPx` right of the disc and vertically centered on it; it flips to the left when it would cross the viewport's right edge minus `--jp-gutter`. No glyph scale, no per-letter lane, no height.
+- Link lanes. The `pin.linkLanes` lanes whose resting tips are nearest the pin (ground distance, the pin's own lane first) bend their tips exactly into the pin point through the guestbook offset texture, bend weight `(k / 7)^mark.bendPower` along each lane as before, so lines run into the node. They ease in over `ms.letter` and out over `ms.letterOut`, both on the Lusion main curve. Link lanes wear the guestbook lane color (default `signalHot` on dark, `ink` on paper; the mark color while the sheet holds a locked mark).
+- Signing pin. While the sheet is open the pin starts on the lane tip nearest the well, inside the free region (Phone frame), and its label follows the name field as typed; with no name it is the disc alone. Under reduced motion the camera does not move, so when the well's tip falls outside the free region (on server the tips converge at the output point, low on a phone, under the keyboard) the signing pin starts on the ground under the free region's center instead, and its link lanes bend into it from their tips. Under reduced motion the ground point comes first; where the ground is out of view (server) it sits on the plane through the well facing the camera. Lock-in and pull-back leave it where it stands; on close the pins layer takes it from that point and glides it to its rest spot over `motion.ms.travel` on Lusion main, and its link lanes ease in again on its rest lanes.
+- Rest spot. Each signature's spot on a scene is decided by its sign seed and the scene's rest camera: candidate k (k from 0 to `pin.tries` - 1) is the ground point at angle `2 pi u(hash32(seed, pinAngle, k))` and radius `restFrame().distance x lerp(pin.restRadiusFrac, u(hash32(seed, pinRadius, k)))` from the scene's camera target, snapped to the lane tip nearest it that no earlier pin and no server node holds. A candidate is accepted when its screen point and label sit inside `--jp-gutter`, above the keymap, off the readout, the readout slip, the wordmark and the hero, and its disc and label clear every earlier pin's disc and label by `pin.gapPx`. The first accepted candidate at least `pin.minGapFrac x distance` from every earlier pin (measured in 3D, since server tips stack in height) wins; failing that, the first accepted candidate; failing that, the last candidate. A pin is shown only once placed. Pins are placed newest first, this browser's own signatures before the shared ones, so the newest own signature takes the spot the signing pin moved to. Same ledger, same scene, same viewport, same rest camera and the same boxes kept clear: same spots.
+- Pins layer. Every signature stored in this browser (at most `ledgerMax`), plus the `shared.pinsShown` newest shared marks that are not already among them (Shared marks, below; matched by identity, Receipts below), is a pin on every scene, all the time: through whoami, contact, scene travel and reloads. The layer sits above the field and below every sheet, and hides only while the guestbook sheet is open (where the signing pin and the ledger list show). Each pin is a `button` whose text is the name; activating it toggles the signature's line under the label (`aria-expanded`); with no line it does nothing else. From 1.11.0 an own pin always expands, and its expansion ends with `C-GB-LOCAL` and, when the mark was filed, `C-GB-LINK` to its address (Receipts). The hit box is at least `pin.hitPx` square. The layer is a list labelled `C-GB-LEDGER`. Pins follow the camera every frame (idle yaw, pointer parallax, travel); during travel they ride their lanes through the morph; spots are re-picked when the rest frame or the viewport changes, once that change has held for a frame, and at rest whenever a pin that passed the accept test when picked now overlaps a kept-clear box by more than `pin.gapPx` (a readout that lays out late; the idle sway alone never moves a pin), then each moved pin glides to its new spot over `motion.ms.travel` on Lusion main and its link lanes ease in again. Under reduced motion the re-pick is immediate. On close the layer's link lanes ease in over `ms.letter`, so nothing snaps when the sheet hands its pin over.
+- Reduced motion: pins and link lanes sit at their spots, no easing; the layer re-renders on every field render. No WebGL: no pins (the marks list in the sheet still shows every signature).
+
+**Mark color (1.8.0).** Every signature gets its own color from a set pool, so no two marks look alike. At lock-in the sign seed picks one entry of `guestbook.mark.colorPool` for the current regime, `pool[hash32(signSeed, color, 0) mod pool length]` (`dark` on void and field, `paper` on paper), and the link lanes, the pin and its label move to it over `guestbook.ms.lockIn` on the Lusion soft curve. Every pool entry is a name of an existing color in section 12, so no new hue exists: the pool is the blue family and the two chalks on dark ground, the ink family on paper. Same sign seed, same color. Sign again returns to the default color; a stored pin keeps its color on every scene, picked from the pool of that scene's regime by the same rule. Reduced motion takes the color at once.
+
+**Reduced motion.** No camera move, no noise, no part motion: the field renders once per change with the pin at its spot. Same content, same pin.
+
+**No WebGL.** The sheet works without the field: the name, line, lock in, and storage are DOM; there is no pin.
+
+**Storage (1.10.0).** Decided by Justin, 2026-11-15, reversing the 2026-11-10 browser-local call ("a toy function if only one person can see it"): marks are shared and publish on their own, with no approval queue. Lock-in first stores the signature in this browser through `storeSignature` in `src/lib/guestbookStore.ts` (key `guestbook.storageKey`, at most `ledgerMax` kept), so the visitor's own pin is instant and never waits on the network. Then `publishSignature` sends it to `shared.endpoint`. The done copy says which way it went (1.11.0: the full mapping is in Receipts, below). The mark stays in this browser in every case except one: the writer chooses `C-GB-EDIT` after a refusal, and the edited mark replaces the refused one.
+
+**Shared marks (1.10.0).** Sized for a portfolio whose only real threat is ordinary spam (Justin, 2026-11-16): no database, no new service, no new dependency. Platform facts and sources: `guestbook/shared/DOCS-INGEST.md`. Setup for Justin: `guestbook/shared/SETUP.md`.
+
+- Path. Browser posts to the function `api/sign.js` (a Vercel Function). It filters the mark and files a GitHub issue on this repo with label `shared.label`, made with Justin's fine-grained token. The issue starts a GitHub Action that calls a Vercel Deploy Hook after `shared.deployWaitSec`, so a burst of marks gives one deploy. The build (`tools/pull-guestbook.mjs`, first step of `npm run build`) reads the open issues and writes `public/guestbook.json`. The site reads that file.
+- Removal. Justin closes the issue. The close starts the same Action; the next build drops the mark. GitHub's email for each new issue is the maintenance task.
+- Who can publish. The build reads only open issues that carry `shared.label` and were filed by the repo owner's account (`creator` filter). GitHub drops labels on issues filed by anyone without push access, so a hand-filed issue never reaches the site. Pull requests in the list are skipped.
+- Filter (same module, `api/_filter.js`, runs in the function and again in the build). Text is NFC-normalized; control, format (zero-width, bidi) and surrogate-lone characters are removed; whitespace runs collapse to one space; then trimmed and clamped to `nameMaxChars` and `lineMaxChars`. A name is required. Refused: anything link-shaped (a scheme, `www.`, a dotted domain with a common top-level domain, including spelled-out "dot"), `@`, the characters `<`, `>`, backtick and backslash, a run of seven or more digits (phone numbers), and any word on the block lists in `api/_words.js` (spam terms and a basic profanity list, matched on whole words after lowercasing, accent folding, common number-for-letter swaps and repeat collapsing, plus a few stems matched inside words). Plain text only; the site renders marks as text (React escapes), never as HTML.
+- Bot friction. A honeypot field the visitor never sees (any value: the function answers as if filed and files nothing) and a minimum of `shared.minFillMs` from open to lock-in (faster: same silent answer). No captcha.
+- Request rules. POST only (other methods 405). The `Origin` header must be present and match the request's own host or an origin in `GUESTBOOK_ORIGINS` (else 403). `Content-Type` must be JSON (else 415). The body is read as text and refused above `shared.bodyMaxBytes` (413). Responses are JSON with `Cache-Control: no-store`.
+- Rate limits. Edge: one Vercel WAF rate limit rule on path `shared.endpoint`, `shared.waf.requests` per `shared.waf.windowSec` per IP, action 429 (dashboard setting, in SETUP.md; Hobby allows one such rule). Daily, in the function: one list call reads today's (UTC) `shared.label` issues by the owner, open and closed; refused with 429 when the visitor already has `shared.perVisitorPerDay` of them or the day has `shared.globalPerDay`. The caps are best effort, not a hard ceiling (1.11.0; corrected 1.11.1): the check reads the list, then files, so k requests that all read the day's list before any of them files all pass. With the day at count c below the cap, overlapping requests can take it to c + k (I-ADMIT-1 in tests/invariants.test.ts enumerates every interleaving of a read-then-file model of the function; the test beside it runs api/sign.js itself with 10 overlapping requests at 28 and gets 38, the replay of review G08; T-GBR-2 shows the same with 2 overlapping requests at 29, which give 31). Once `shared.globalPerDay` issues are visible to the list, every later request is refused, so the overshoot is bounded only by how many requests are in flight at that moment; the edge rule bounds that per IP (`shared.waf.requests` per `shared.waf.windowSec`), not across many IPs, so the global cap does not bound marks or builds per day under a botnet. The count is of issues created today (UTC); the list asks `since` the day start, which GitHub applies to update time, and relies on `sort=created` so older issues updated today sort after today's (I-ADMIT-2).
+- Privacy. The function never stores or logs the raw IP. Each issue carries a visitor hash: the first 16 hex of SHA-256 over `GUESTBOOK_SALT`, the UTC date and the IP, so it changes daily and cannot be reversed without the salt. Logs carry only status codes.
+- Token. One fine-grained personal access token, this repository only, Issues read and write (Metadata read comes with it). Stored as a Sensitive Vercel environment variable `GUESTBOOK_TOKEN`, read by the function and the build. Never sent to the client, never logged, never in the repo.
+- Issue format. Title `mark: <name>`. Body: a machine line `<!-- guestbook:v1 {json} -->` (name, line, seed, at, visitor hash; `<` and `>` escaped in the JSON) and a human part as an indented code block (so nothing in it renders as a mention, link or markup), then a line telling Justin that closing the issue removes the mark.
+- `public/guestbook.json`. `{ "v": 1, "source": "github", "count": n, "marks": [{ id, name, line, seed, at }] }` (1.11.0: `id` is the issue number; `source` is `github` only in a file a successful pull wrote, `none` in the committed file), newest first, at most `shared.listMax` entries, deduplicated by issue number only (two marks may share a visual seed); the committed file is empty and the build overwrites it only when `GUESTBOOK_TOKEN` is set. If the pull fails the build keeps the file it has and logs a warning, so a GitHub outage never fails a deploy.
+- Display. Pins: the visitor's own signatures plus the `shared.pinsShown` newest shared marks (Pins layer, above), all kept clear of the readout, the readout slip (the project cards), the wordmark and the hero by the same rest spot test. Sheet: a text control showing the count, `<n> C-GB-COUNT` (`C-GB-COUNT-ONE` when n is 1), in the row beside the seed readout in both write and done stages; it toggles the full list (`C-GB-ALL`, `aria-expanded`) in place of the ledger, newest first, published rows only (1.11.0: the count and the list describe the same rows; this browser's ledger stays separate), scrolling inside the panel. With no shared file or n of 0, the control is absent and the done stage shows this browser's ledger as before.
+- Preview deployments. Set the env vars for Production only; on a preview the function answers 503 and marks stay local (`C-GB-OFFLINE`), so testing a preview never files a public mark.
+
+**Receipts (1.11.0, 2026-12-01, released under Justin's release go-ahead of 2026-12-01; review findings G02, G03, G04, G07, G09, G10, G12, G13, G14, G16).** A filed mark gets an address a writer can hand to someone, and the address shows only what a published list proves.
+
+- Address. `<scene path>?<guestbook.markParam>=<n>` plus `guestbook.hash` (so `/leaflink?mark=17#guestbook`): the done stage uses the scene the mark was signed on, an own pin uses the scene it is tapped on (the receipt reads the same on every scene); `n` is the GitHub issue number. No visitor text and no seed travel in the URL. Only a positive safe integer opens a receipt; anything else opens the form. Closing the sheet drops the query (the router writes path plus hash).
+- Function answer. `201 { ok, where, id }` only when GitHub's create answer carries a positive integer `number`; a 201 whose number cannot be read answers without `id`. The honeypot and fill-time answer (202) never carries one.
+- Waiting (writer, done stage). The note starts at `C-GB-SENDING`, then: 201 with `id`, `C-GB-PUBLIC` and `C-GB-LINK` to the address; a 2xx with no `id`, `C-GB-UNCONFIRMED`; 422 `held`, `C-GB-HELD`; 422 `empty`, `C-GB-EMPTY`; 429 with reason `limit`, `C-GB-LIMIT`; any other 429 (the firewall answers without JSON), `C-GB-BURST`; anything else (503, 502, a timeout, a network failure), `C-GB-OFFLINE`. `C-GB-NOSTORE` follows when this browser refused to store the mark. No countdown and no publication time: filing is not publication. The answer binds to its attempt: the honeypot value and fill time are read when Lock in is pressed, and a late answer for an earlier attempt adds its `id` to that attempt's stored signature but never changes a later attempt's note. After a refusal (`held`, `empty`) the primary control is `C-GB-EDIT`: the form returns with both fields as they were and the refused signature leaves this browser's ledger, so the retry leaves no second pin; the fill time keeps counting from the first open, so a quick fix is not taken for a bot. Known limits (judge 2026-12-01, logged, not fixed): an answer that arrives after `shared.timeoutMs` is lost to the browser, so a mark filed that late reads `C-GB-OFFLINE` and keeps no `id`; a refusal for an earlier attempt that arrives after Sign again changes nothing on screen, and that attempt stays as an own pin.
+- Recovery. A filed signature stores its `id` in this browser's ledger, so tomorrow the writer taps their own pin and finds `C-GB-LINK` again. With storage refused there is no copy to recover (`C-GB-NOSTORE`).
+- Reading (any browser). `guestbook.hash` with a valid `mark` opens the receipt in place of the form. It reads `shared.file` with `cache: no-store` on open and on `C-GB-CHECK`, never from this browser's storage. `C-GB-READING` while it loads; `C-GB-FOUND` under the mark's name and line when a list with `source` `github` holds `id` n (the name is the visitor's words, so the status role sits on `C-GB-FOUND`, not on the name); `C-GB-ABSENT` when such a list does not; `C-GB-READFAIL` when the read fails, the file is malformed, or it was not written by a pull (`source` not `github`: a preview, a build without the token, or a pull that failed). A list read with `source` `github` becomes the visit's list: the pins layer and the count follow it, so a mark the list dropped leaves the field without a reload. Absence names no cause: a closed issue, a mark outside the `shared.listMax` newest, a filtered row and a build that has not run yet all read the same.
+- Reveal (the treatment). On `C-GB-FOUND` the field replays the writer's lock-in with the mark's own sign seed: the signing pin at the well carries the name, the label resolves left to right through the seeded noise, the pin and link lanes take the mark's color, the camera pulls back, and the seed readout shows the mark's seed. Every value is the Lock in beat's (`guestbook.ms.lockIn`, `ms.hold`, `motion.ms.wordCadence`, Lusion soft). `C-GB-SHOW` is the primary control. It closes the sheet: the director hands the pin to the pins layer keyed by issue number, the layer puts that mark first among the `shared.pinsShown` shared slots for the rest of the visit (so five or more newer marks never push it off while it is listed), glides it from the well to its rest spot, opens its line, and moves focus to its button. Reduced motion: no noise and no camera move; the pin takes its color and rest spot at once, focus the same. No WebGL: the receipt shows the same name, line and status as text, with no seed readout, and its control is `C-GB-CLOSE` (there is no field to show it on).
+- Identity. A shared mark is its issue number. An own mark is its time and seed. An own mark and a shared mark are one pin when their issue numbers match, or, for an own mark stored before 1.11.0 with no number, when seed, name and line all match. A seed alone never merges two marks.
+- Provenance. An own pin's expansion ends with `C-GB-LOCAL`, whether or not the mark is also public, because this browser cannot know whether the issue was closed or aged out.
+- Disclosure. `C-GB-DISCLOSE` sits above Lock in in the write stage and stays while the keyboard is up (compact), so the first writer reads where the text goes before it is sent.
+- UNVERIFIED (owner smoke, SETUP 6): GitHub's live create answer carrying `number`; end to end latency from issue to a list holding the number; the Action's concurrency with job level grouping.
+
+
+### 6.15 Server nodes on the lanes (1.8.0, supersedes the 1.7.0 words; resting from 1.9.0)
+
+The server scene shows no words. Justin's pick, 2026-11-12 (critique brief item 3): nodes only, no stack names anywhere in the scene. This replaces the 1.7.0 rule, which formed the stack words from lanes.
+
+Resting nodes (1.9.0): Justin's Nov 13 QA found the cycling groups read like the old words (they came and went). The scene now holds three groups at rest, lit, at `world.server.nodes.restAt` fractions of their drift paths, and they stay: no spawn cadence, no fade with age. A group is `world.server.nodes.count` nodes (the count is seeded), each the tip of its own lane, the same lane carry as the guestbook mark (6.14): at placement each node takes the nearest free lane by tip (3D distance from the lane's resting tip to the node's start point at the focus); a lane is never shared by two nodes on screen and never taken while the guestbook holds it. Each frame that lane's offset bends its tip from rest to the node's point, `tip = rest + bend x (point - rest)`, with the guestbook bend weight `(k / 7)^guestbook.mark.bendPower` along the lane, root anchored, skipping the ring, pull and part. A node is a flat disc of radius `nodes.radius` world units, billboarded, sitting exactly on the bent tip at its true depth: a point where the line ends, never text.
+
+Entropy: each group has a seed, `hash32(sessionSeed, server-node, n)` for group n (0, 1, 2) (6.11, so `?seed` replays it). The seed decides the count, each node's offset from the group's drift point (in the camera's right and up plane, inside a disc of `nodes.spreadFrac` of the drift length, no two nodes closer than `nodes.minGap` world units, drawn by seeded rejection so the group never crowds), and the group's color: one entry of `guestbook.mark.colorPool.dark` (the server is void), the same pool and the same rule as the guestbook mark. Group n rests at `restAt[n]` of the drift path `wordDrift` from the focus toward the viewer (y sign alternates per group). Nodes are re-posed every frame against the camera (billboard and camera-plane offsets) so they hold through idle yaw.
+
+Bend is the group's opacity: 1 at rest. Groups fade in over `motion.ms.fast` when placed (scene arrival, guestbook close) and out over `motion.ms.fast` on pause, travel exit and guestbook open, the lane drawing its node back into the horn as they go, so no lane ever snaps. The lane wears the group's color, and its alpha lifts toward the tip (`max(alpha, u)`), both by the group's opacity, so lane and node fade together while the lockstep pulses keep running under them. After a fade out every node lane is released. Reduced motion: the same three groups, placed at once with no fade.
+
+Engine: node lanes share the guestbook offset texture (texel alpha 1 is a guestbook link lane; alpha 2 plus the slot index is a node lane, slot below `world.server.nodes.pool`) and one `vec4` tint per slot (color, opacity), the slot count passed to the shader as a define. One lane draw call, unchanged. Nodes are plain three.js meshes, one per node, at most `nodes.pool` times the top of `nodes.count`; no font, no glyphs.
+
 ## 7. Component signatures
 
 Named for their role on this site. Each has at least two variants or it is plain on purpose.
@@ -747,7 +3007,7 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
 
 ```json design-tokens
 {
-  "version": "1.4.0",
+  "version": "1.10.0",
   "color": {
     "void": {
       "ground": "#0A0C0F",
@@ -963,14 +3223,17 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
         "sweepPeriodSec": 6.0,
         "peakAlpha": 1.0
       },
-      "words": ["Go TUI", "Ollama", "Tailscale", "Docker", "Open WebUI", "WSL2 Ubuntu", "Windows 11", "RTX 3070 Ti", "Smithtown, NY"],
-      "wordSize": 0.22,
       "wordDrift": [-1.0, 0.5, 1.0],
-      "wordPool": 4,
       "wordSpawnOffsetZ": 0.2,
-      "wordColorStops": [0.0, 0.4, 1.0],
-      "wordFadeFrom": 0.55,
-      "reducedWordAt": [0.2, 0.5, 0.8],
+      "nodes": {
+        "pool": 4,
+        "count": [3, 6],
+        "radius": 0.035,
+        "segments": 16,
+        "spreadFrac": 0.22,
+        "minGap": 0.12,
+        "restAt": [0.2, 0.5, 0.8]
+      },
       "fog": [7.0, 30.0]
     },
     "leaflink": {
@@ -1307,6 +3570,91 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
     "ringRadiusPx": 120,
     "swirl": 0.9
   },
+  "guestbook": {
+    "hash": "#guestbook",
+    "markParam": "mark",
+    "storageKey": "jp.guestbook.v1",
+    "nameMaxChars": 24,
+    "lineMaxChars": 80,
+    "ledgerMax": 5,
+    "shared": {
+      "endpoint": "/api/sign",
+      "file": "/guestbook.json",
+      "label": "guestbook",
+      "pinsShown": 5,
+      "perVisitorPerDay": 3,
+      "globalPerDay": 30,
+      "minFillMs": 1500,
+      "bodyMaxBytes": 2048,
+      "listMax": 500,
+      "timeoutMs": 6000,
+      "deployWaitSec": 60,
+      "waf": {
+        "windowSec": 600,
+        "requests": 5
+      }
+    },
+    "easeMain": [0.35, 0, 0, 1],
+    "easeSoft": [0.4, 0, 0.1, 1],
+    "ms": {
+      "letter": 400,
+      "letterOut": 300,
+      "lockIn": 400,
+      "hold": 300,
+      "noiseStep": 60,
+      "bandStagger": 75,
+      "panel": 400
+    },
+    "camera": {
+      "dollyIn": 0.26,
+      "pushIn": 0.1,
+      "pullBack": -0.24,
+      "yawDeg": 9,
+      "riseFrac": 0.06,
+      "driftYawDeg": 14
+    },
+    "part": {
+      "radiusFrac": 0.6,
+      "pushFrac": 0.12,
+      "depthFrac": 0.07,
+      "residual": 0.4,
+      "layoutScale": {
+        "server": 1.0,
+        "leaflink": 0.0,
+        "sidequests": 0.0,
+        "scatter": 0.0
+      }
+    },
+    "mark": {
+      "bendPower": 2,
+      "colorPool": {
+        "dark": ["signalHot", "signal", "inkTint", "chalk", "chalk2"],
+        "paper": ["ink", "signalDim", "paper.text", "paper.text2"]
+      }
+    },
+    "pin": {
+      "radiusPx": 6,
+      "gapPx": 8,
+      "hitPx": 44,
+      "linkLanes": 6,
+      "restRadiusFrac": [0.06, 0.24],
+      "minGapFrac": 0.07,
+      "tries": 32
+    },
+    "shiftNdc": {
+      "fine": [0.0, 0.02],
+      "coarse": [0.0, 0.08]
+    },
+    "dim": {
+      "amount": 0.94,
+      "padPx": 24,
+      "featherPx": 64
+    },
+    "focusRulePx": 2,
+    "pillRadiusPx": 88,
+    "panelDepthPx": 600,
+    "perspectivePx": 900
+  },
   "brand": {
     "gifMaxBytes": 900000,
     "gifMaxDecoded": 48000000,
@@ -1378,6 +3726,16 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
 Scene specs restate some of these numbers inside formulas so a reviewer can check them by hand; the code always reads them from `T` (the generated module), never from the spec text.
 
 ## 13. Changelog
+
+- 1.11.2, 2026-12-01 (optimization pass round 2; proposed, needs Justin): Section 4 in-scene text line. The 400 `.woff` (57,580 bytes, for troika, which left in S00 1.0.6) is no longer copied or served; nothing referenced it (`src/styles/fonts.css` names only the three `.woff2` files, `index.html` preloads the 400 `.woff2`). No token, value or visible change.
+- 1.11.1, 2026-12-01 (optimization pass; approved by Justin 2026-12-01 when he merged PR #14 as is): 6.14 Rate limits. Removed the claim that the global cap bounds builds per day even under a botnet, which contradicted the best-effort note in the same paragraph; stated the exact overshoot (c + k for k overlapping requests) and the created-versus-updated assumption of the daily list; the overshoot is cited to the test that observes it on the function (corrected after QA 4A, which found it credited to T-GBR-2). Section 4: the in-scene text line now says there is none and that the 400 `.woff` is unread since troika left (S00 1.0.6). No token, value or behavior change.
+- 1.11.0, 2026-12-01 (copy approved and release authorized by Justin 2026-12-01): 6.14 Receipts. A filed mark gets an address by issue number; the receipt reads only the published list (`source` `github`) and never local storage; the reveal replays the lock-in with the mark's seed and hands the pin to a featured shared slot. Pull dedupes by issue number, not seed; the count list shows published rows only; own pins state provenance; a refused mark can be edited in place without a duplicate pin; disclosure before Lock in. Copy S09 1.9.0 (proposed). New token `guestbook.markParam`. No new color, dependency, service or function. Judge loops 1 and 2, same day: a fresh `github` read becomes the visit's list (pins and count), and wins over the page-load read whichever lands last; the receipt is one status region and the found name is not the status; Edit mark keeps the fill timer; legacy identity also needs the line; no seed readout without a field; two known limits written down (late answer past the timeout, late refusal after Sign again). Known: a legacy line with whitespace the server collapses can show as two pins.
+- 1.10.0, 2026-11-16: shared marks (Justin, 2026-11-15 and 2026-11-16: shared, auto-publish, sized for spam only). Section 6.14 Storage rewritten and Shared marks added: Vercel Function filter, GitHub issue per mark, Action plus Deploy Hook redeploy, build pull into `public/guestbook.json`, removal by closing the issue; WAF plus daily caps; salted daily visitor hash. Pins layer adds the `shared.pinsShown` newest shared marks. New tokens `guestbook.shared.*`. New copy (S09 1.8.0, proposed): `C-GB-PUBLIC`, `C-GB-HELD`, `C-GB-LIMIT`, `C-GB-OFFLINE`, `C-GB-COUNT`, `C-GB-COUNT-ONE`, `C-GB-ALL`; `C-GB-LOCAL` removed; `C-GB-LEDGER` reworded. Docs ingest: `guestbook/shared/DOCS-INGEST.md`. No new color, no new dependency.
+- 1.9.0, 2026-11-13: marks become pins (Justin's Nov 13 QA of the PR #11 preview on iPhone). Section 6.14 Pins supersedes the letter lanes and glyphs: a signature is a node on a lane tip with its name as one straight label, linked into the lines by `guestbook.pin.linkLanes` lanes, at a seeded rest spot per scene, and every stored signature stays on every scene as a pins layer (through whoami, contact, travel and reloads); tapping a pin shows its line. Keyboard compact: the panel condenses while the keyboard is up so the pin stays visible while typing. Section 6.15: the server node groups rest and stay instead of cycling (`nodes.reducedAt` renamed `restAt`, `nodes.fadeFrom` removed). Removed tokens: `guestbook.mark.spacingFrac`, `heightFrac`, `wobbleFrac`, `glyphFrac`, `noiseFrac`, `settleRadiusFrac`, `settleScale`, `glyphPx`, `guestbook.fitWidthFrac`. New: `guestbook.pin.*`. No new copy, no new color.
+- 1.8.0, 2026-11-12: nodes only (Justin's Nov 12 critique, brief `guestbook/critique-2026-11-12-brief.md`). Section 6.15 is rewritten and supersedes the 1.7.0 words: the server stack words are removed entirely (`world.server.words`, `wordSize`, `wordColorStops`, `wordPool`, `wordFadeFrom`, `reducedWordAt` and the `--jp-text-scene` row are gone) and seeded node groups ride the lane tips instead (`world.server.nodes.*`, new). New `guestbook.mark.colorPool`: each signature takes a color from the pool by its sign seed (6.14 Mark color); pool entries name existing colors only, no new hue. Section 1, 6.1, 6.4 and 6.14 wording follows. This deliberately reverses Justin's Nov 9 pick (words formed from lanes). New `guestbook.part.layoutScale` (6.14 Part per scene): the part is off on the flat ground scenes, which fixes the LeafLink and SideQuests bulge (critique item 4).
+- 1.7.0, 2026-11-10: server words formed from lanes (section 6.15, S05 1.3.0), Justin's pick for fix 4b of the guestbook phone brief over removing them, since C-SRV-P2 no longer carries the stack names. Each character rides its own lane tip; bend and tint follow the word's opacity so lanes never snap. Word lanes reuse the guestbook offset texture (alpha 2 plus slot) with one tint per `wordPool` slot; lane draw calls unchanged; no new tokens, no copy change.
+- 1.6.0, 2026-11-10: guestbook on real phones (Justin's iPhone demo, Safari and an in-app browser). Section 6.14 gains phone frame, keyboard, contrast and scene-word rules; tokens `guestbook.dim.*` (amount 0.94, pad 24px, feather 64px) and `guestbook.focusRulePx` 2 are new and proposed until a device run confirms them. Contrast is the lane-dim option because G-TOKENS bans gradients in CSS (a CSS radial scrim would fail the lint). The projection now reads the canvas's CSS box, which was `100dvh` tall while the camera aspect used `innerHeight`. Uniforms nine to twelve; draw calls unchanged. Lock-in choreography unchanged.
+- 1.5.0, 2026-11-09: guestbook (section 6.14, `guestbook.*` new). Brief: `guestbook/prompt.md` on astryx-polish-r2 (entropic and 3D). Two Lusion beziers enter as guestbook-only curves (`guestbook.easeMain`, `guestbook.easeSoft`, from `guestbook/references/lusion-style-brief.md`); the site curves are unchanged. Pill radius 88 from the same extract. Engine adds one RGBA32F 256 by 24 texture (98,304 bytes) and nine uniforms; draw calls unchanged. Proposed values: every `guestbook.*` number is proposed until a device run confirms it. Storage: browser-local only (Justin, 2026-11-10); a shared store, if ever wanted, is a separate change.
 
 - 1.4.0, 2026-11-05: coarse server camera refit for the S09 1.4.0 landing intro. The shorter intro left a black band between the copy (readout bottom 33.8% at 390x844) and the lane field (dense from 54%). Coarse server pose only; fine unchanged. pos y 3.0 to 5.0, fovDeg 58 to 52, shiftNdc y -0.4 to -0.3. Pitch -10.97 to -17.91, inside the SideQuests band (-75 to -5) so morph sampling stays in band; no server band exists. Verified geometrically (all 6144 lanes projected through the shifted camera at 390x844): field spans 40.0% to 83.9% (was 54.3% to 86.6%), zero segments in the readout box plus padding, so T-SRV-2 holds. Lane count, grid, and copy unchanged.
 - 1.3.0, 2026-11-03: device run 3 (morphs good, minor interactivity fixes). Every line traces to DEVICE-RUN-3.md.

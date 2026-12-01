@@ -1,0 +1,276 @@
+{
+ "head": "c4934d024b23a8289e8b07fe5b193f3f6f1c08d2",
+ "rows": [
+  {
+   "case": "no edit (first warm run builds the info file)",
+   "rawWarm": {
+    "code": 0,
+    "same": true
+   },
+   "build": {
+    "code": 0,
+    "ms": 14893,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15040,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "no edit (warm)",
+   "rawWarm": {
+    "code": 0,
+    "same": true
+   },
+   "build": {
+    "code": 0,
+    "ms": 1834,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15373,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "error in a leaf file",
+   "rawWarm": {
+    "code": 2,
+    "same": true
+   },
+   "build": {
+    "code": 2,
+    "ms": 17833,
+    "lines": 1
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15358,
+    "lines": 1
+   },
+   "same": true
+  },
+  {
+   "case": "no edit, error still there (rerun)",
+   "rawWarm": {
+    "code": 1,
+    "same": false
+   },
+   "build": {
+    "code": 2,
+    "ms": 17822,
+    "lines": 1
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15595,
+    "lines": 1
+   },
+   "same": true
+  },
+  {
+   "case": "changed export breaks importers",
+   "rawWarm": {
+    "code": 2,
+    "same": true
+   },
+   "build": {
+    "code": 2,
+    "ms": 16980,
+    "lines": 3
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15395,
+    "lines": 3
+   },
+   "same": true
+  },
+  {
+   "case": "both errors fixed",
+   "rawWarm": {
+    "code": 0,
+    "same": true
+   },
+   "build": {
+    "code": 0,
+    "ms": 2964,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15957,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "compiler option changed (noUnusedLocals)",
+   "rawWarm": {
+    "code": 0,
+    "same": true
+   },
+   "build": {
+    "code": 0,
+    "ms": 15535,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15805,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "compiler option restored",
+   "rawWarm": {
+    "code": 0,
+    "same": true
+   },
+   "build": {
+    "code": 0,
+    "ms": 16708,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 16514,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "library declaration changed (dependency upgrade)",
+   "rawWarm": {
+    "code": 2,
+    "same": true
+   },
+   "build": {
+    "code": 2,
+    "ms": 31262,
+    "lines": 1
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15662,
+    "lines": 1
+   },
+   "same": true
+  },
+  {
+   "case": "library declaration restored",
+   "rawWarm": {
+    "code": 0,
+    "same": true
+   },
+   "build": {
+    "code": 0,
+    "ms": 16058,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15800,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "global .d.ts added, conflicts with lib.dom",
+   "rawWarm": {
+    "code": 2,
+    "same": true
+   },
+   "build": {
+    "code": 2,
+    "ms": 32330,
+    "lines": 3
+   },
+   "cold": {
+    "code": 2,
+    "ms": 15954,
+    "lines": 3
+   },
+   "same": true
+  },
+  {
+   "case": "global .d.ts deleted",
+   "rawWarm": {
+    "code": 2,
+    "same": false
+   },
+   "build": {
+    "code": 0,
+    "ms": 15293,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 14452,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "no edit after the delete",
+   "rawWarm": {
+    "code": 1,
+    "same": false
+   },
+   "build": {
+    "code": 0,
+    "ms": 1957,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15003,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "no edit after the delete, again",
+   "rawWarm": {
+    "code": 1,
+    "same": false
+   },
+   "build": {
+    "code": 0,
+    "ms": 1594,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 14953,
+    "lines": 0
+   },
+   "same": true
+  },
+  {
+   "case": "unrelated file touched",
+   "rawWarm": {
+    "code": 2,
+    "same": false
+   },
+   "build": {
+    "code": 0,
+    "ms": 1953,
+    "lines": 0
+   },
+   "cold": {
+    "code": 0,
+    "ms": 15186,
+    "lines": 0
+   },
+   "same": true
+  }
+ ],
+ "fail": 0
+}
