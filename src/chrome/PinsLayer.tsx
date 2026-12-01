@@ -34,10 +34,39 @@ export interface PinsLayerProps {
   field: Lanefield | null;
 }
 
-interface Pin {
+export interface Pin {
   sig: Signature;
   key: string;
   own: boolean;
+}
+
+// Which marks are pins, in placement order, and which pin is open and
+// takes focus (DESIGN 6.14 Pins, Shared marks, Receipts). Pure, so the
+// identity rules are testable (tests/pins.property.test.ts P-PIN-2).
+// Own marks first (placed first, so the newest takes the signing pin's
+// spot), then the shared slots: the revealed mark first, then the newest
+// shared marks, none that is already an own pin. A revealed mark that is
+// also this browser's own opens as the own pin.
+export function pinList(
+  own: readonly Signature[],
+  others: readonly Signature[],
+  featured: Signature | null,
+  openAt: string | null,
+  focusKey: string | null,
+): { pins: Pin[]; openKey: string | null; focus: string | null } {
+  const ownPins: Pin[] = own.map((sig) => ({ sig, key: ownKey(sig), own: true }));
+  const candidates = featured ? [featured, ...others.filter((s) => s.id !== featured.id)] : others;
+  const sharedPins: Pin[] = candidates
+    .filter((s) => validId(s.id) && !own.some((o) => sameMark(o, s)))
+    .slice(0, T.guestbook.shared.pinsShown)
+    .map((sig) => ({ sig, key: sharedKey(sig.id as number), own: false }));
+  const ownOfFeatured = featured ? ownPins.find((p) => sameMark(p.sig, featured)) : undefined;
+  const featuredKey = sharedKey(featured?.id ?? 0);
+  return {
+    pins: [...ownPins, ...sharedPins],
+    openKey: ownOfFeatured && openAt === featuredKey ? ownOfFeatured.key : openAt,
+    focus: ownOfFeatured && focusKey === featuredKey ? ownOfFeatured.key : focusKey,
+  };
 }
 
 export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null {
@@ -106,21 +135,8 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
     };
   }, [field]);
 
-  // Own marks first (placed first, so the newest takes the signing
-  // pin's spot), then the shared slots: the revealed mark first, then
-  // the newest shared marks, none that is already an own pin.
-  const ownPins: Pin[] = own.map((sig) => ({ sig, key: ownKey(sig), own: true }));
-  const candidates = featured ? [featured, ...others.filter((s) => s.id !== featured.id)] : others;
-  const sharedPins: Pin[] = candidates
-    .filter((s) => validId(s.id) && !own.some((o) => sameMark(o, s)))
-    .slice(0, T.guestbook.shared.pinsShown)
-    .map((sig) => ({ sig, key: sharedKey(sig.id as number), own: false }));
-  // A revealed mark that is also this browser's own opens as the own pin.
-  const ownOfFeatured = featured ? ownPins.find((p) => sameMark(p.sig, featured)) : undefined;
-  const pins = [...ownPins, ...sharedPins];
+  const { pins, openKey, focus: wantFocus } = pinList(own, others, featured, openAt, focusKey);
   const keyList = pins.map((p) => p.key).join(',');
-  const openKey = ownOfFeatured && openAt === sharedKey(featured?.id ?? 0) ? ownOfFeatured.key : openAt;
-  const wantFocus = ownOfFeatured && focusKey === sharedKey(featured?.id ?? 0) ? ownOfFeatured.key : focusKey;
 
   useEffect(() => {
     ctlRef.current?.setSeeds(

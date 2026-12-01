@@ -329,17 +329,6 @@ const manifest = {
       reason: 'Unknown, excluded: closest dHash distance 104, no pulled asset match.',
     },
   ],
-  tools: {
-    gifsicle: existsSync(gifsicleBin) ? gifsicleBin : null,
-    imagemagickPrefix: join(brandTools, 'usr'),
-    imagemagickNote:
-      'Workspace-local extraction, not installed in /usr. ' +
-      'Binaries are convert-im6.q16 and identify-im6.q16; they need ' +
-      'LD_LIBRARY_PATH, MAGICK_CONFIGURE_PATH, and ' +
-      'MAGICK_CODER_MODULE_PATH pointed at the prefix. ' +
-      'Neither tool was needed for the shipped bytes: budgets pass ' +
-      'without optimization and fringe counts are zero.',
-  },
 };
 writeFileSync(
   join(brandDir, 'manifest.json'),

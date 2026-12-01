@@ -1,6 +1,6 @@
 # S00 Foundation: repo, toolchain, pins, generators, lints
 
-Version 1.0.5, 2026-10-30. Depends on: DESIGN.md, S09. Blocks: everything.
+Version 1.0.6, 2026-12-01. Depends on: DESIGN.md, S09. Blocks: everything.
 
 ## 1. Purpose
 
@@ -14,8 +14,7 @@ Create the empty, buildable, lint-gated project every other spec lands in. After
 | Language | TypeScript `5.9.3`, `strict: true` | TypeScript 6 and 7 are new major lines; 5.9.3 has the widest tool support. |
 | DOM chrome | React `19.3.1`, React DOM `19.3.1` | Astryx components require React 19. The chrome is small; React is there to use Astryx's typed, accessible components (BottomSheet, Button, Link, Kbd, Toast, useHotkeys) rather than hand-roll them. |
 | Design system | `@astryxdesign/core@0.7.1`, `@astryxdesign/cli@0.7.1`, `@stylexjs/stylex@0.19.1` | Pinned per ASTRYX-REFERENCE. Components ship precompiled (no StyleX compiler needed unless a component is swizzled; none is in v1). |
-| 3D | `three@0.186.1`, imported from `three` (WebGLRenderer, GLSL `ShaderMaterial`) | WebGL2 is universal; the lane field is stateless and needs no compute. WebGPU is skipped on purpose: `ShaderMaterial` and troika do not run on the WebGPU path, and past iPhone builds of this project hit WebGPU buffer limits. One path, one shader language. |
-| In-scene text | `troika-three-text@0.52.5` | SDF text in the scene; peer `three >=0.125`. |
+| 3D | `three@0.186.1`, imported from `three` (WebGLRenderer, GLSL `ShaderMaterial`) | WebGL2 is universal; the lane field is stateless and needs no compute. WebGPU is skipped on purpose: `ShaderMaterial` does not run on the WebGPU path (nor did troika, which left in 1.0.6), and past iPhone builds of this project hit WebGPU buffer limits. One path, one shader language. |
 | Font | `@fontsource/commit-mono@5.2.5` | OFL 1.1, Latin subset, weights 200, 400, 700. |
 | Tests | `@playwright/test@1.64.1`, `@axe-core/playwright@4.14.0`, `lighthouse@13.5.0` | |
 | Node | 22 LTS (22.12 or later) | |
@@ -29,7 +28,7 @@ No GSAP: the world uses its own 40-line tween and spring module (S02 section 7) 
   package.json             pins from section 2, exact versions (no ^ or ~)
   package-lock.json        committed
   tsconfig.json            strict, module ESNext, moduleResolution Bundler, jsx react-jsx, lib DOM, ES2022
-  vite.config.ts           react plugin; build.target es2022; assetsInlineLimit 0; manualChunks: world = three, troika-three-text, src/world/**
+  vite.config.ts           react plugin; build.target es2022; assetsInlineLimit 0; manualChunks: world = three, src/world/**
   index.html               single HTML template (S03 prerender fills routes)
   public/
     fonts/                 commit-mono-latin-{200,400,700}-normal.woff2 and commit-mono-latin-400-normal.woff (copied from the fontsource package by tools/copy-fonts.mjs)
@@ -154,3 +153,4 @@ U-S00-1: the `Commit Mono Fallback` metric overrides in DESIGN.md section 4 are 
 - 1.0.3, 2026-10-30: banned-scan allows the exact substring aria-live. The \blive\b pattern collided with the ARIA attribute S04 section 8 requires for the live region. aria-live is not visible copy, so the copy ban is unchanged.
 - 1.0.4, 2026-10-30: banned-scan allows the exact substring jp-live. The \blive\b pattern collided with the class name S04 section 8 mandates for the live region element. jp-live is not visible copy, so the copy ban is unchanged.
 - 1.0.5, 2026-10-30: dist/ scan skips JS bundles (third-party library internals false-positive on dashes, live identifiers, digit substrings); HTML visible copy still scanned, and our JS strings are covered by the src/ scan. Phone pattern 631 narrowed to \b631\b so it does not match digit substrings like 56319 in minified code. Gate intent unchanged: no banned copy ships.
+- 1.0.6, 2026-12-01 (optimization pass; proposed, needs Justin): `troika-three-text` dropped from the stack. Its last import left with the server words (d59c8db, DESIGN 1.8.0 nodes only), so it shipped no bytes; the dependency, its four transitive packages and the manualChunks entry go. Nothing in the site draws in-scene text now. The 3D row's rationale no longer names troika as a current dependency.

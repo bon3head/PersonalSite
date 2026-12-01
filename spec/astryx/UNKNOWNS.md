@@ -1,6 +1,6 @@
 # UNKNOWNS.md: register of what is not known and what Justin decides
 
-Version 1.1.0, 2026-10-30. Every UNKNOWN in the package is listed here once. Ship rule (S11 section 9): each is resolved or explicitly accepted by Justin in writing.
+Version 1.1.1, 2026-12-01. Every UNKNOWN in the package is listed here once. Ship rule (S11 section 9): each is resolved or explicitly accepted by Justin in writing.
 
 ## 1. Decisions (Justin ruled on 2026-10-30 unless noted)
 
@@ -38,7 +38,7 @@ Version 1.1.0, 2026-10-30. Every UNKNOWN in the package is listed here once. Shi
 | U-S01-1 | Exact `components` keys for button, kbd, bottom-sheet | B1 step 2 (`astryx theme targets`) |
 | U-S01-2 | JSON import attributes in the theme loader | B1 step 3 |
 | U-S02-1 | Real-device frame times | B9 G-PERF-DEVICE (start early, see BUILD-ORDER 5) |
-| U-S02-2 | troika `BatchedText` in 0.52.5 | B6a |
+| U-S02-2 | troika `BatchedText` in 0.52.5 | Moot: troika left the stack (S00 1.0.6) |
 | U-S04-1 | BottomSheet built-in animation length | B4 T-S04-7 |
 | U-S10-1 | VoiceOver with BottomSheet on iOS | B9 manual |
 
@@ -46,3 +46,4 @@ Version 1.1.0, 2026-10-30. Every UNKNOWN in the package is listed here once. Shi
 
 - 1.0.0, 2026-10-30: initial.
 - 1.1.0, 2026-10-30: Justin's decisions applied: LeafLink is mutual aid, the Hack New Paltz line shows, the phone stays hidden, R-GPU accepted without a source check.
+- 1.1.1, 2026-12-01 (optimization pass; proposed, needs Justin): U-S02-2 marked moot, troika left the stack (S00 1.0.6).

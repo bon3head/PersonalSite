@@ -8,6 +8,7 @@ import { easeSignature, easePlain, damp, cubicBezier } from './tween';
 import { CameraRig, poseFor, lerpPoseInto, clampSideQuestsPitch, type Pose } from './camera';
 import { Governor } from './governor';
 import { createDebugView } from './debug';
+import { buildTipIndex, cachedTipIndex, nearestInIndex, type TipCache, type TipIndex } from './tipIndex';
 import {
   paramsForLayout,
   cloneParams,
@@ -1120,6 +1121,26 @@ export function createLanefield(
     worker.postMessage({ seed: opts.seed });
   }
 
+  // The tip snapshot nearestLane searches (src/world/tipIndex.ts,
+  // cachedTipIndex): rebuilt when the layout data array or a weight changes.
+  let tipSnap: TipCache | null = null;
+  function tipIndex(): TipIndex {
+    const data = (layoutTex.image as { data: Float32Array }).data;
+    tipSnap = cachedTipIndex(tipSnap, data, weights, () => {
+      const n = T.world.laneCount;
+      const tips = new Float64Array(n * 3); // lit-ok: xyz per lane
+      const tip: [number, number, number] = [0, 0, 0];
+      for (let lane = 0; lane < n; lane++) {
+        field.guestbook.laneTip(lane, tip);
+        tips[lane * 3] = tip[0]; // lit-ok: xyz stride
+        tips[lane * 3 + 1] = tip[1]; // lit-ok: xyz stride
+        tips[lane * 3 + 2] = tip[2]; // lit-ok: xyz stride
+      }
+      return buildTipIndex(tips, n);
+    });
+    return tipSnap.ix;
+  }
+
   const field: Lanefield = {
     ready,
     travelTo(
@@ -1497,19 +1518,7 @@ export function createLanefield(
         return out;
       },
       nearestLane(x: number, z: number, exclude: ReadonlySet<number>): number {
-        const tip: [number, number, number] = [0, 0, 0];
-        let best = -1;
-        let bestD = Infinity;
-        for (let lane = 0; lane < T.world.laneCount; lane++) {
-          if (exclude.has(lane)) continue;
-          field.guestbook.laneTip(lane, tip);
-          const d = (tip[0] - x) * (tip[0] - x) + (tip[2] - z) * (tip[2] - z);
-          if (d < bestD) {
-            bestD = d;
-            best = lane;
-          }
-        }
-        return best;
+        return nearestInIndex(tipIndex(), x, z, exclude);
       },
       restFrame(): GuestbookFrame {
         const p = basePose;

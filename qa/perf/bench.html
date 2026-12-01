@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>pins bench</title></head>
+<body style="margin:0">
+<div id="world" style="width:100vw;height:100vh"></div>
+<script type="module">
+// Helper benchmark (optimization pass, 2026-12): times the real pin
+// placement path (pinSpots: nearestLane + laneTip on the live field)
+// with fixed seeds, so both SHAs see the same workload. ?pins=N sets
+// the pin count, ?scene= the layout, ?runs= the sample count.
+import { createLanefield } from '/src/world/lanefield.ts';
+import { T } from '/src/tokens.generated.ts';
+import { pinSpots } from '/src/motion/pins.ts';
+const q = new URLSearchParams(location.search);
+const pins = Number(q.get('pins') || 10);
+const runs = Number(q.get('runs') || 15);
+// reps: calls per sample; a sample's time is divided by it (timer resolution).
+const reps = Number(q.get('reps') || 1);
+const scene = q.get('scene') || 'server';
+const field = createLanefield(document.getElementById('world'), { seed: T.world.seed, reducedMotion: true, initial: scene });
+window.__benchField = field;
+window.__bench = (async () => {
+  await field.ready;
+  const gb = field.guestbook;
+  const seeds = Array.from({ length: pins }, (_, i) => (Math.imul(i + 1, 2654435761) >>> 0));
+  const blocked = new Set();
+  // warm
+  let out = pinSpots(gb, seeds, () => true, blocked);
+  const times = [];
+  for (let r = 0; r < runs; r++) {
+    const t0 = performance.now();
+    for (let k = 0; k < reps; k++) out = pinSpots(gb, seeds, () => true, blocked);
+    times.push((performance.now() - t0) / reps);
+  }
+  const nl = [];
+  for (let r = 0; r < 50; r++) {
+    const t0 = performance.now();
+    for (let k = 0; k < reps; k++) gb.nearestLane((r % 13) - 6, (r % 7) - 3, blocked);
+    nl.push((performance.now() - t0) / reps);
+  }
+  // build: what the first re-pick after a layout change pays on top of a
+  // warm one on the candidate (the tip index snapshot: one laneTip per
+  // lane, then the grid). Rebuilt the way lanefield.ts tipIndex() does.
+  // The baseline has no index, so this is null there.
+  let build = null;
+  try {
+    const { buildTipIndex } = await import('/src/world/tipIndex.ts');
+    const n = T.world.laneCount;
+    build = [];
+    for (let r = 0; r < runs; r++) {
+      const t0 = performance.now();
+      for (let k = 0; k < reps; k++) {
+        const tips = new Float64Array(n * 3);
+        const tip = [0, 0, 0];
+        for (let lane = 0; lane < n; lane++) { gb.laneTip(lane, tip); tips[lane * 3] = tip[0]; tips[lane * 3 + 1] = tip[1]; tips[lane * 3 + 2] = tip[2]; }
+        buildTipIndex(tips, n);
+      }
+      build.push((performance.now() - t0) / reps);
+    }
+  } catch { build = null; }
+  const spots = out.map((s) => ({ lane: s.lane, links: s.links }));
+  // Placement hash: FNV-1a over every spot's lane, point and links.
+  let h = 2166136261;
+  const mix = (v) => { for (const ch of String(v)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; };
+  for (const s of out) { mix(s.lane); s.point.forEach(mix); s.links.forEach(mix); mix('|'); }
+  return { scene, pins, runs, reps, build, times, nearest: nl, spots, hash: h.toString(16) };
+})();
+</script>
+</body>
+</html>

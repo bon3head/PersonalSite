@@ -23,6 +23,10 @@
   ]
  ],
  "nodes": [
+  "api/_filter.js",
+  "api/_github.js",
+  "api/_guestbook.generated.js",
+  "api/sign.js",
   "playwright.config.ts",
   "qa/polish-2/playwright.local.config.ts",
   "qa/polish-2/trace-interact.cjs",
@@ -30,7 +34,9 @@
   "src/App.tsx",
   "src/chrome/ContactSheet.tsx",
   "src/chrome/CopyConfirm.ts",
+  "src/chrome/GuestbookSheet.tsx",
   "src/chrome/Keymap.tsx",
+  "src/chrome/PinsLayer.tsx",
   "src/chrome/Readout.tsx",
   "src/chrome/WhoamiSheet.tsx",
   "src/chrome/Wordmark.tsx",
@@ -49,12 +55,16 @@
   "src/lib/brandPrefetch.ts",
   "src/lib/coarse.ts",
   "src/lib/copyText.ts",
+  "src/lib/guestbookStore.ts",
   "src/lib/reducedMotion.ts",
   "src/lib/safeStorage.ts",
   "src/main.tsx",
   "src/motion/entropy.ts",
+  "src/motion/guestbook.ts",
   "src/motion/hero-descriptors.ts",
+  "src/motion/markPool.ts",
   "src/motion/morph-controller.ts",
+  "src/motion/pins.ts",
   "src/motion/stage.ts",
   "src/router.ts",
   "src/scenes/leaflink.tsx",
@@ -83,6 +93,7 @@
   "src/world/sidequests.ts",
   "src/world/silhouette.ts",
   "src/world/stub.ts",
+  "src/world/tipIndex.ts",
   "src/world/tween.ts",
   "src/world/types.ts",
   "src/world/worker.ts",
@@ -101,11 +112,18 @@
   "tests/feedback-round/silhouette.spec.ts",
   "tests/feedback-round/theme.spec.ts",
   "tests/feedback-round/toast.spec.ts",
+  "tests/guestbook.receipts.spec.ts",
+  "tests/guestbook.shared.spec.ts",
+  "tests/guestbook.spec.ts",
+  "tests/invariants.test.ts",
   "tests/layouts/scatter.test.ts",
+  "tests/pins.property.test.ts",
   "tests/scenes/leaflink.spec.ts",
   "tests/scenes/notfound.spec.ts",
   "tests/scenes/server.spec.ts",
   "tests/scenes/sidequests.spec.ts",
+  "tests/tip-index.oracle.spec.ts",
+  "tests/tip-index.test.ts",
   "tests/travel-prerender.spec.ts",
   "tests/travel.spec.ts",
   "tests/world.engine.spec.ts",
@@ -123,6 +141,7 @@
   "tools/extract-tokens.mjs",
   "tools/lint-tokens.mjs",
   "tools/prerender.mjs",
+  "tools/pull-guestbook.mjs",
   "vite.config.ts"
  ],
  "edges": [
@@ -148,7 +167,19 @@
   ],
   [
    "src/App.tsx",
+   "src/chrome/GuestbookSheet.tsx"
+  ],
+  [
+   "src/App.tsx",
+   "src/chrome/GuestbookSheet.tsx"
+  ],
+  [
+   "src/App.tsx",
    "src/chrome/Keymap.tsx"
+  ],
+  [
+   "src/App.tsx",
+   "src/chrome/PinsLayer.tsx"
   ],
   [
    "src/App.tsx",
@@ -267,12 +298,52 @@
    "src/world/types.ts"
   ],
   [
+   "src/chrome/GuestbookSheet.tsx",
+   "src/copy.ts"
+  ],
+  [
+   "src/chrome/GuestbookSheet.tsx",
+   "src/lib/guestbookStore.ts"
+  ],
+  [
+   "src/chrome/GuestbookSheet.tsx",
+   "src/motion/guestbook.ts"
+  ],
+  [
+   "src/chrome/GuestbookSheet.tsx",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "src/chrome/GuestbookSheet.tsx",
+   "src/world/types.ts"
+  ],
+  [
    "src/chrome/Keymap.tsx",
    "src/copy.ts"
   ],
   [
    "src/chrome/Keymap.tsx",
    "src/router.ts"
+  ],
+  [
+   "src/chrome/PinsLayer.tsx",
+   "src/copy.ts"
+  ],
+  [
+   "src/chrome/PinsLayer.tsx",
+   "src/lib/guestbookStore.ts"
+  ],
+  [
+   "src/chrome/PinsLayer.tsx",
+   "src/motion/pins.ts"
+  ],
+  [
+   "src/chrome/PinsLayer.tsx",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "src/chrome/PinsLayer.tsx",
+   "src/world/types.ts"
   ],
   [
    "src/chrome/Readout.tsx",
@@ -391,6 +462,14 @@
    "src/tokens.generated.ts"
   ],
   [
+   "src/lib/guestbookStore.ts",
+   "src/lib/safeStorage.ts"
+  ],
+  [
+   "src/lib/guestbookStore.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
    "src/main.tsx",
    "src/App.tsx"
   ],
@@ -431,6 +510,38 @@
    "src/world/types.ts"
   ],
   [
+   "src/motion/guestbook.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/motion/markPool.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/motion/pins.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/router.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/world/camera.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/world/tween.ts"
+  ],
+  [
+   "src/motion/guestbook.ts",
+   "src/world/types.ts"
+  ],
+  [
    "src/motion/hero-descriptors.ts",
    "src/tokens.generated.ts"
   ],
@@ -445,6 +556,14 @@
   [
    "src/motion/hero-descriptors.ts",
    "src/world/types.ts"
+  ],
+  [
+   "src/motion/markPool.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "src/motion/markPool.ts",
+   "src/tokens.generated.ts"
   ],
   [
    "src/motion/morph-controller.ts",
@@ -467,12 +586,36 @@
    "src/world/types.ts"
   ],
   [
+   "src/motion/pins.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "src/motion/pins.ts",
+   "src/motion/markPool.ts"
+  ],
+  [
+   "src/motion/pins.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "src/motion/pins.ts",
+   "src/world/tween.ts"
+  ],
+  [
+   "src/motion/pins.ts",
+   "src/world/types.ts"
+  ],
+  [
    "src/motion/stage.ts",
    "src/world/types.ts"
   ],
   [
    "src/router.ts",
    "src/copy.ts"
+  ],
+  [
+   "src/router.ts",
+   "src/tokens.generated.ts"
   ],
   [
    "src/router.ts",
@@ -600,6 +743,10 @@
   ],
   [
    "src/world/lanefield.ts",
+   "src/world/tipIndex.ts"
+  ],
+  [
+   "src/world/lanefield.ts",
    "src/world/tween.ts"
   ],
   [
@@ -672,6 +819,14 @@
   ],
   [
    "src/world/server.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "src/world/server.ts",
+   "src/motion/markPool.ts"
+  ],
+  [
+   "src/world/server.ts",
    "src/tokens.generated.ts"
   ],
   [
@@ -680,7 +835,7 @@
   ],
   [
    "src/world/server.ts",
-   "src/world/tween.ts"
+   "src/world/camera.ts"
   ],
   [
    "src/world/server.ts",
@@ -851,12 +1006,116 @@
    "src/world/laneParams.ts"
   ],
   [
+   "tests/guestbook.receipts.spec.ts",
+   "api/_guestbook.generated.js"
+  ],
+  [
+   "tests/guestbook.receipts.spec.ts",
+   "api/sign.js"
+  ],
+  [
+   "tests/guestbook.receipts.spec.ts",
+   "src/copy.ts"
+  ],
+  [
+   "tests/guestbook.receipts.spec.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "tests/guestbook.receipts.spec.ts",
+   "tools/pull-guestbook.mjs"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "api/_filter.js"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "api/_github.js"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "api/_guestbook.generated.js"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "api/sign.js"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "src/copy.ts"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "tests/guestbook.shared.spec.ts",
+   "tools/pull-guestbook.mjs"
+  ],
+  [
+   "tests/guestbook.spec.ts",
+   "src/copy.ts"
+  ],
+  [
+   "tests/guestbook.spec.ts",
+   "src/motion/markPool.ts"
+  ],
+  [
+   "tests/guestbook.spec.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "tests/invariants.test.ts",
+   "api/_github.js"
+  ],
+  [
+   "tests/invariants.test.ts",
+   "api/_guestbook.generated.js"
+  ],
+  [
+   "tests/invariants.test.ts",
+   "api/sign.js"
+  ],
+  [
+   "tests/invariants.test.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "tests/invariants.test.ts",
+   "tools/pull-guestbook.mjs"
+  ],
+  [
    "tests/layouts/scatter.test.ts",
    "src/tokens.generated.ts"
   ],
   [
    "tests/layouts/scatter.test.ts",
    "src/world/layouts/scatter.ts"
+  ],
+  [
+   "tests/pins.property.test.ts",
+   "src/chrome/PinsLayer.tsx"
+  ],
+  [
+   "tests/pins.property.test.ts",
+   "src/lib/guestbookStore.ts"
+  ],
+  [
+   "tests/pins.property.test.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "tests/pins.property.test.ts",
+   "src/motion/pins.ts"
+  ],
+  [
+   "tests/pins.property.test.ts",
+   "src/tokens.generated.ts"
+  ],
+  [
+   "tests/pins.property.test.ts",
+   "src/world/types.ts"
   ],
   [
    "tests/scenes/server.spec.ts",
@@ -869,6 +1128,14 @@
   [
    "tests/scenes/server.spec.ts",
    "src/world/layouts/server.ts"
+  ],
+  [
+   "tests/tip-index.test.ts",
+   "src/motion/entropy.ts"
+  ],
+  [
+   "tests/tip-index.test.ts",
+   "src/world/tipIndex.ts"
   ],
   [
    "tests/world.layouts.server.spec.ts",
@@ -885,6 +1152,18 @@
   [
    "themes/lane/laneTheme.mjs",
    "themes/lane/tokens.generated.json"
+  ],
+  [
+   "tools/pull-guestbook.mjs",
+   "api/_filter.js"
+  ],
+  [
+   "tools/pull-guestbook.mjs",
+   "api/_github.js"
+  ],
+  [
+   "tools/pull-guestbook.mjs",
+   "api/_guestbook.generated.js"
   ]
  ],
  "external": {
@@ -903,8 +1182,14 @@
   "src/chrome/CopyConfirm.ts": [
    "@astryxdesign/core"
   ],
+  "src/chrome/GuestbookSheet.tsx": [
+   "react"
+  ],
   "src/chrome/Keymap.tsx": [
    "@astryxdesign/core/Kbd",
+   "react"
+  ],
+  "src/chrome/PinsLayer.tsx": [
    "react"
   ],
   "src/chrome/Readout.tsx": [
@@ -972,8 +1257,7 @@
    "three"
   ],
   "src/world/server.ts": [
-   "three",
-   "troika-three-text"
+   "three"
   ],
   "src/world/sidequests.ts": [
    "three"
@@ -1029,6 +1313,11 @@
    "node:url"
   ],
   "tools/prerender.mjs": [
+   "node:fs",
+   "node:path",
+   "node:url"
+  ],
+  "tools/pull-guestbook.mjs": [
    "node:fs",
    "node:path",
    "node:url"
@@ -1103,7 +1392,29 @@
   "tests/feedback-round/toast.spec.ts": [
    "@playwright/test"
   ],
+  "tests/guestbook.receipts.spec.ts": [
+   "@playwright/test",
+   "node:child_process",
+   "node:fs",
+   "node:http",
+   "node:net",
+   "node:path",
+   "node:util"
+  ],
+  "tests/guestbook.shared.spec.ts": [
+   "@playwright/test"
+  ],
+  "tests/guestbook.spec.ts": [
+   "@axe-core/playwright",
+   "@playwright/test"
+  ],
+  "tests/invariants.test.ts": [
+   "@playwright/test"
+  ],
   "tests/layouts/scatter.test.ts": [
+   "@playwright/test"
+  ],
+  "tests/pins.property.test.ts": [
    "@playwright/test"
   ],
   "tests/scenes/leaflink.spec.ts": [
@@ -1128,6 +1439,14 @@
   "tests/scenes/sidequests.spec.ts": [
    "@playwright/test",
    "node:zlib"
+  ],
+  "tests/tip-index.oracle.spec.ts": [
+   "/src/motion/pins.ts",
+   "@playwright/test",
+   "child_process"
+  ],
+  "tests/tip-index.test.ts": [
+   "@playwright/test"
   ],
   "tests/travel-prerender.spec.ts": [
    "@playwright/test",
