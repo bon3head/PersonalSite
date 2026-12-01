@@ -5,7 +5,8 @@
 //
 // Runs only when GUESTBOOK_TOKEN is set (Vercel production). Anywhere
 // else, and on any GitHub failure, it leaves public/guestbook.json as it
-// is (the committed file is empty), so a build never fails on GitHub.
+// is (the committed file is empty, source "none"), so a build never fails
+// on GitHub and a receipt reads that list as unread, not as empty.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,20 +18,25 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'public', G.file.replace(/^\//, ''));
 
 /** Pure: issues -> the published file. Exported for tests. */
+// Identity is the issue number (DESIGN 6.14 Receipts, 1.11.0): two marks
+// that share a visual seed both list; only a repeated number is dropped.
+// source "github" marks a file a successful pull wrote; the committed
+// file says "none", so a receipt can tell an unread list from an empty one.
 export function marksFromIssues(issues) {
   const marks = [];
   const seen = new Set();
   for (const it of issues) {
+    if (!Number.isSafeInteger(it.number) || it.number <= 0 || seen.has(it.number)) continue;
     const meta = decodeMeta(it.body);
     if (!meta) continue;
     const c = checkMark({ ...meta, at: it.created_at });
-    if (!c.ok || seen.has(c.mark.seed)) continue;
-    seen.add(c.mark.seed);
-    marks.push(c.mark);
+    if (!c.ok) continue;
+    seen.add(it.number);
+    marks.push({ id: it.number, ...c.mark });
   }
-  marks.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  marks.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.id - a.id));
   const kept = marks.slice(0, G.listMax);
-  return { v: 1, count: kept.length, marks: kept };
+  return { v: 1, source: 'github', count: kept.length, marks: kept };
 }
 
 async function main() {

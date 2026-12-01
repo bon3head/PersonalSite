@@ -2,7 +2,10 @@
 // S09 C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT*,
 // C-GB-ALL). T-GBS-1..3 run the function, filter and build pull in Node
 // with GitHub faked; T-GBS-4..5 run the sheet with the network routed;
-// T-GBS-6 counts pins on the preview build.
+// T-GBS-6 counts pins on the preview build. 1.11.0 (DESIGN 6.14
+// Receipts): a 201 carries the issue number, the pull keys marks by
+// issue number, the count list is published rows only, and pins match
+// by identity; receipts have their own file, guestbook.receipts.spec.ts.
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { checkMark } from '../api/_filter.js';
 import { G } from '../api/_guestbook.generated.js';
@@ -97,7 +100,7 @@ test('T-GBS-2 the function checks the request, rate limits by day and files a la
     const ok = await handle(req(good));
     expect(ok.status).toBe(201);
     expect(ok.headers.get('cache-control')).toBe('no-store');
-    expect(await ok.json()).toEqual({ ok: true, where: 'shared' });
+    expect(await ok.json()).toEqual({ ok: true, where: 'shared', id: 1 });
     expect(f.calls[0]).toContain('labels=guestbook');
     expect(f.calls[0]).toContain('creator=bon3head');
     expect(f.calls[0]).toContain('state=all');
@@ -146,32 +149,42 @@ test('T-GBS-2 the function checks the request, rate limits by day and files a la
   }
 });
 
-test('T-GBS-3 the build pull re-filters, dedupes by seed and sorts newest first', () => {
-  const mk = (name: string, seed: number, at: string, extra = '') => ({
+test('T-GBS-3 the build pull re-filters, dedupes by issue number and sorts newest first', () => {
+  let n = 0;
+  const mk = (name: string, seed: number, at: string, extra = '', number = ++n) => ({
+    number,
     created_at: at,
     body: `<!-- guestbook:v1 ${JSON.stringify({ name, line: extra, seed, at: '1999-01-01T00:00:00Z' })} -->`,
   });
   const file = marksFromIssues([
     mk('Old', 1, '2026-11-01T00:00:00Z'),
     mk('New', 2, '2026-11-15T00:00:00Z'),
-    mk('Dupe', 2, '2026-11-14T00:00:00Z'),
+    mk('Dupe', 9, '2026-11-14T00:00:00Z', '', 2),
+    mk('Twin', 2, '2026-11-13T00:00:00Z'),
     mk('Spam', 3, '2026-11-15T00:00:00Z', 'go to spam.com'),
-    { created_at: '2026-11-15T00:00:00Z', body: 'hand written, no marker' },
-    { created_at: '2026-11-15T00:00:00Z', body: '<!-- guestbook:v1 {broken -->' },
+    { number: 90, created_at: '2026-11-15T00:00:00Z', body: 'hand written, no marker' },
+    { number: 91, created_at: '2026-11-15T00:00:00Z', body: '<!-- guestbook:v1 {broken -->' },
   ]);
   expect(file.v).toBe(1);
-  expect(file.count).toBe(2);
-  expect(file.marks.map((m: { name: string }) => m.name)).toEqual(['New', 'Old']);
+  expect(file.source).toBe('github');
+  expect(file.count).toBe(3);
+  // A repeated number is dropped; a shared seed is not (G10).
+  expect(file.marks.map((m: { name: string; id: number }) => [m.name, m.id])).toEqual([
+    ['New', 2],
+    ['Twin', 3],
+    ['Old', 1],
+  ]);
   // The issue's own time wins over the time in the body.
   expect(file.marks[0].at).toBe('2026-11-15T00:00:00.000Z');
 });
 
 const SHARED = {
   v: 1,
+  source: 'github',
   count: 2,
   marks: [
-    { name: 'Grace', line: 'hello', seed: 7, at: '2026-11-15T00:00:00.000Z' },
-    { name: 'Linus', line: '', seed: 8, at: '2026-11-14T00:00:00.000Z' },
+    { id: 7, name: 'Grace', line: 'hello', seed: 7, at: '2026-11-15T00:00:00.000Z' },
+    { id: 8, name: 'Linus', line: '', seed: 8, at: '2026-11-14T00:00:00.000Z' },
   ],
 };
 
@@ -197,11 +210,11 @@ async function openAndSign(page: Page, name: string): Promise<void> {
 }
 
 test('T-GBS-4 sign publishes, says so, and the count opens every mark', async ({ page }) => {
-  const bodies = await routeShared(page, SHARED, (r) => r.fulfill({ status: 201, json: { ok: true, where: 'shared' } }));
+  const bodies = await routeShared(page, SHARED, (r) => r.fulfill({ status: 201, json: { ok: true, where: 'shared', id: 17 } }));
   await page.goto(DEV + '/leaflink?world=0', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.jp-keymap', { timeout: 30000 });
   await openAndSign(page, 'Ada');
-  await expect(page.locator('.jp-gb-note')).toHaveText(C['C-GB-PUBLIC']);
+  await expect(page.locator('.jp-gb-note')).toContainText(C['C-GB-PUBLIC']);
   // Own mark stays local at once.
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('jp.guestbook.v1') ?? '[]'));
   expect(stored[0].name).toBe('Ada');
@@ -215,7 +228,8 @@ test('T-GBS-4 sign publishes, says so, and the count opens every mark', async ({
   await count.click();
   await expect(count).toHaveAttribute('aria-expanded', 'true');
   const all = page.locator(`ul[aria-label="${C['C-GB-ALL']}"] li .jp-gb-ledger-name`);
-  await expect(all).toHaveText(['Ada', 'Grace', 'Linus']);
+  // Published rows only (G14): this browser's Ada is not in the list yet.
+  await expect(all).toHaveText(['Grace', 'Linus']);
   // Honeypot is off screen and out of the tab order.
   const trap = await page.locator('.jp-gb-trap').count();
   expect(trap).toBe(0); // only in the write stage
@@ -267,14 +281,15 @@ test('T-GBS-5b no shared file: no count, the ledger shows as before, network fai
   await expect(page.locator(`ul[aria-label="${C['C-GB-LEDGER']}"] li .jp-gb-ledger-name`)).toHaveText(['Ada']);
 });
 
-test('T-GBS-6 pins: own marks plus the newest shared ones, capped at pinsShown, deduped by seed', async ({ page }) => {
+test('T-GBS-6 pins: own marks plus the newest shared ones, capped at pinsShown, deduped by identity', async ({ page }) => {
   const marks = Array.from({ length: 8 }, (_, i) => ({
-    name: `S${i}`,
+    id: 200 + i,
+    name: i === 0 ? 'Mine' : `S${i}`,
     line: '',
     seed: 100 + i,
     at: `2026-11-${String(15 - i).padStart(2, '0')}T00:00:00.000Z`,
   }));
-  await page.route('**/guestbook.json', (r) => r.fulfill({ json: { v: 1, count: marks.length, marks } }));
+  await page.route('**/guestbook.json', (r) => r.fulfill({ json: { v: 1, source: 'github', count: marks.length, marks } }));
   await page.addInitScript((seed) => {
     if (!sessionStorage.getItem('seeded')) {
       localStorage.setItem(
@@ -287,6 +302,7 @@ test('T-GBS-6 pins: own marks plus the newest shared ones, capped at pinsShown, 
   await page.goto(PREVIEW + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelectorAll('.jp-pins [data-pin]').length > 0, null, { timeout: 60000 });
   const names = await page.locator('.jp-pins [data-pin] .jp-pin-label').allTextContents();
-  // Seed 100 is both own and shared: shows once, as own.
+  // Seed 100 and name Mine, own with no number (stored before 1.11.0)
+  // and shared: one mark, shows once, as own.
   expect(names).toEqual(['Mine', 'S1', 'S2', 'S3', 'S4', 'S5'].slice(0, 1 + T.guestbook.shared.pinsShown));
 });

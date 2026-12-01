@@ -1,0 +1,43 @@
+{
+  "keyboardPx": 336,
+  "visibleHeight": 508,
+  "boxes": {
+    "disclose": {
+      "top": 392,
+      "bottom": 432,
+      "left": 16,
+      "right": 374
+    },
+    "name": {
+      "top": 312,
+      "bottom": 344,
+      "left": 16,
+      "right": 374
+    },
+    "line": {
+      "top": 352,
+      "bottom": 384,
+      "left": 16,
+      "right": 374
+    },
+    "lock": {
+      "top": 448,
+      "bottom": 492,
+      "left": 16,
+      "right": 141.203125
+    },
+    "pin": {
+      "top": 77.9000015258789,
+      "bottom": 89.9000015258789,
+      "left": 115.4000015258789,
+      "right": 127.4000015258789
+    },
+    "label": {
+      "top": 71.9000015258789,
+      "bottom": 95.9000015258789,
+      "left": 135.39999389648438,
+      "right": 164.21249389648438
+    },
+    "panelTop": 312
+  }
+}

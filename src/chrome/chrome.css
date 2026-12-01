@@ -642,6 +642,25 @@
     display: none;
   }
 
+  /* Own pins (DESIGN 6.14 Receipts, 1.11.0): the line, where the pin
+   * comes from, and the link to a filed mark's address, one per row. */
+  .jp-pin-text,
+  .jp-pin-from,
+  .jp-pin-link {
+    display: block;
+  }
+
+  .jp-pin-link,
+  .jp-gb-link {
+    color: var(--jp-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .jp-pin-link {
+    pointer-events: auto;
+  }
+
   .jp-gb-panel {
     position: absolute;
     left: var(--jp-gutter);
@@ -819,6 +838,14 @@
     font-size: var(--text-supporting-size);
     line-height: var(--text-supporting-leading);
     color: var(--jp-text-2);
+  }
+
+  /* Receipt (DESIGN 6.14 Receipts): the mark's line under its name. */
+  .jp-gb-receipt-line {
+    margin: 0;
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+    color: var(--jp-text);
   }
 
   .jp-gb-ledger {

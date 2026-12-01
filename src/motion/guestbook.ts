@@ -137,7 +137,9 @@ export interface GuestbookDirector {
   // under reduced motion, where no loop runs).
   reframe(): void;
   setText(name: string): void;
-  lock(): Promise<number>;
+  // replay (DESIGN 6.14 Receipts: reveal): lock with a published mark's
+  // own seed instead of a fresh one, and hand its pin over by key.
+  lock(replay?: { seed: number; key: string }): Promise<number>;
   again(): void;
   close(): Promise<void>;
   // Seed readout: rolling hex before lock-in, the sign seed after.
@@ -175,6 +177,7 @@ export function createGuestbookDirector(
   let phase: GuestbookPhase = 'closed';
   let openSeed = 0;
   let signSeed: number | null = null;
+  let handoffKey: string | undefined;
   const signs: number[] = [];
   let text = '';
   let readoutCb: ((hex: string) => void) | null = null;
@@ -484,6 +487,7 @@ export function createGuestbookDirector(
   function openFresh(t: number): void {
     openSeed = freshSeed('guestbook-open');
     signSeed = null;
+    handoffKey = undefined;
     lastReadout = '';
     measureWell(t);
     const yawTo = s(openSeed, P.yaw) * g.camera.yawDeg * DEG;
@@ -524,11 +528,16 @@ export function createGuestbookDirector(
       if (phase === 'open' && reduced()) measureSpot(nowMs());
       kick();
     },
-    lock(): Promise<number> {
+    lock(replay?: { seed: number; key: string }): Promise<number> {
       if (phase !== 'open') return Promise.resolve(signSeed ?? 0);
       const t = nowMs();
-      signSeed = freshSeed('guestbook-sign');
-      signs.push(signSeed);
+      if (replay) {
+        signSeed = replay.seed >>> 0;
+        handoffKey = replay.key;
+      } else {
+        signSeed = freshSeed('guestbook-sign');
+        signs.push(signSeed);
+      }
       const seed = signSeed;
       lockStart = t;
       phase = 'locking';
@@ -593,8 +602,9 @@ export function createGuestbookDirector(
 
   function finishClose(): void {
     // Hand the signed pin to the pins layer where it stands.
-    if (signSeed !== null && spot) setHandoff(signSeed, [pinX.value(nowMs()), pinY.value(nowMs()), pinZ.value(nowMs())]);
+    if (signSeed !== null && spot) setHandoff(signSeed, [pinX.value(nowMs()), pinY.value(nowMs()), pinZ.value(nowMs())], handoffKey);
     signSeed = null;
+    handoffKey = undefined;
     phase = 'closed';
     unsubscribe?.();
     unsubscribe = null;

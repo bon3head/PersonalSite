@@ -119,12 +119,13 @@ export function pinSpots(
   return out;
 }
 
-// Handoff: the pin the sheet signed last, and where it stood when the
-// sheet closed. The layer glides it from there to its rest spot.
-// It waits for the seed to reach the ledger, at most motion.ms.wordCadence.
-let handoff: { seed: number; point: Vec3; at: number } | null = null;
-export function setHandoff(seed: number, point: Vec3): void {
-  handoff = { seed, point: [...point], at: performance.now() };
+// Handoff: the pin the sheet signed last (or the mark a receipt
+// replayed, by its key: DESIGN 6.14 Receipts), and where it stood when
+// the sheet closed. The layer glides it from there to its rest spot.
+// It waits for the pin to reach the layer, at most motion.ms.wordCadence.
+let handoff: { seed: number; key?: string; point: Vec3; at: number } | null = null;
+export function setHandoff(seed: number, point: Vec3, key?: string): void {
+  handoff = { seed, key, point: [...point], at: performance.now() };
 }
 
 // Link offsets: each link lane's tip bends into the pin point by amount.
@@ -202,9 +203,27 @@ export interface PinsDebug {
   pins: PinDebug[];
 }
 
+// The rows of an open pin's line (.jp-pin-line not hidden), unwrapped:
+// the widest row and the total height. null when the pin is closed.
+let measure: CanvasRenderingContext2D | null = null;
+function openLine(li: HTMLElement | null): { w: number; h: number } | null {
+  const line = li?.querySelector<HTMLElement>('.jp-pin-line:not([hidden])');
+  if (!line) return null;
+  const css = getComputedStyle(line);
+  measure ??= document.createElement('canvas').getContext('2d');
+  if (!measure) return null;
+  measure.font = css.font;
+  const rows = Array.from(line.children).map((c) => c.textContent ?? '').filter(Boolean);
+  const lh = parseFloat(css.lineHeight) || line.offsetHeight / Math.max(1, rows.length);
+  const w = Math.ceil(Math.max(0, ...rows.map((r) => measure!.measureText(r).width)));
+  return { w, h: Math.ceil(lh * rows.length) };
+}
+
 export interface PinsLayer {
   // Seeds newest first, in the same order as the layer's [data-pin] items.
-  setSeeds(seeds: readonly number[]): void;
+  // keys name each pin (1.11.0: two marks may share a visual seed, so a
+  // seed is not an identity); without keys the seeds are the keys.
+  setSeeds(seeds: readonly number[], keys?: readonly string[]): void;
   dispose(): void;
 }
 
@@ -214,6 +233,7 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
   const gb = field.guestbook ?? null;
   const words = field.words ?? null;
   let seeds: number[] = [];
+  let keys: string[] = [];
   let spots: PinSpot[] = [];
   // key: the frame the spots were picked for; seen: last frame's key.
   // A changed key is re-picked only once it holds for a frame, so a
@@ -267,15 +287,20 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
     const half = PN.hitPx / 2;
     // The pin's box: disc plus name, label on the side that fits; tall is
     // the hit box, short is what shows (disc and label line).
+    // An open pin (the mark a receipt revealed, DESIGN 6.14 Receipts)
+    // also needs room for its line, unwrapped, under the label: its rows
+    // measured once per pick, and the box grows to hold them.
+    const lines = Array.from(items).map((label) => openLine(label.closest<HTMLElement>('[data-pin]')));
     const box = (point: Vec3, index: number, tall: boolean): [number, number, number, number] => {
       const [x, y] = field.worldToScreen(point);
-      const w = items[index]?.offsetWidth ?? 0;
+      const line = tall && !loose ? lines[index] : null;
+      const w = Math.max(items[index]?.offsetWidth ?? 0, line?.w ?? 0);
       const right = x + PN.radiusPx + PN.gapPx + w;
       const flip = right > vw - m;
       const x0 = flip ? x - PN.radiusPx - PN.gapPx - w : x - PN.radiusPx;
       const x1 = flip ? x + PN.radiusPx : right;
       const h = tall ? half : Math.max(PN.radiusPx, (items[index]?.offsetHeight ?? 0) / 2);
-      return [x0, y - h, x1, y + h];
+      return [x0, y - h, x1, line ? Math.max(y + h, y + half + line.h) : y + h];
     };
     return (point, index, earlier = []) => {
       const [x0, y0, x1, y1] = box(point, index, true);
@@ -306,8 +331,8 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
   function recompute(t: number): void {
     if (!gb) return;
     gutter = gutterPx();
-    const before = new Map<number, Vec3>();
-    spots.forEach((s, i) => before.set(seeds[i] ?? -1, [...s.point]));
+    const before = new Map<string, Vec3>();
+    spots.forEach((s, i) => before.set(keys[i] ?? '', [...s.point]));
     const prevLanes = spots.map((s) => s.links.join(','));
     const acc = accepter();
     spots = pinSpots(gb, seeds, acc, nodeLanes());
@@ -316,7 +341,7 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
     // ease in again, so nothing snaps.
     let relinked = false;
     spots.forEach((s, i) => {
-      const from = before.get(seeds[i]);
+      const from = before.get(keys[i]);
       if (from && Math.hypot(from[0] - s.point[0], from[1] - s.point[1], from[2] - s.point[2]) > 0) {
         glides.set(i, { from, start: t });
       }
@@ -332,7 +357,7 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
     if (!gb) return '';
     const f = gb.restFrame();
     const [vw, vh] = field.viewportCss();
-    return `${f.target.map((v) => v.toFixed(3)).join(',')}|${f.distance.toFixed(3)}|${vw}x${vh}|${seeds.join(',')}`;
+    return `${f.target.map((v) => v.toFixed(3)).join(',')}|${f.distance.toFixed(3)}|${vw}x${vh}|${keys.join(',')}`;
   }
 
   function publish(link: number, screens: [number, number][]): void {
@@ -393,7 +418,7 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
     }
     // The pin the sheet just signed glides from where it stood.
     if (handoff) {
-      const i = seeds.indexOf(handoff.seed);
+      const i = handoff.key !== undefined ? keys.indexOf(handoff.key) : seeds.indexOf(handoff.seed);
       if (i >= 0) {
         glides.set(i, { from: handoff.point, start: t });
         handoff = null;
@@ -452,8 +477,9 @@ export function createPinsLayer(field: Lanefield, list: HTMLElement): PinsLayer 
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-gb'] });
 
   return {
-    setSeeds(next: readonly number[]): void {
+    setSeeds(next: readonly number[], names?: readonly string[]): void {
       seeds = [...next];
+      keys = names ? [...names] : next.map(String);
       if (reduced()) gb?.render();
     },
     dispose(): void {

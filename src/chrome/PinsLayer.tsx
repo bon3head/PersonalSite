@@ -1,8 +1,12 @@
-// PinsLayer (DESIGN 6.14 Pins, 1.9.0; shared marks 1.10.0). Every
-// signature stored in this browser, plus the guestbook.shared.pinsShown
-// newest shared marks it does not already hold, is a pin on every
-// scene: a disc on a lane tip with the name beside it. Each pin is a button whose text is the name; activating it
+// PinsLayer (DESIGN 6.14 Pins, 1.9.0; shared marks 1.10.0; receipts
+// 1.11.0). Every signature stored in this browser, plus the
+// guestbook.shared.pinsShown newest shared marks it does not already
+// hold, is a pin on every scene: a disc on a lane tip with the name
+// beside it. Each pin is a button whose text is the name; activating it
 // shows the signature's line under it (aria-expanded, aria-controls).
+// An own pin also says where it comes from (C-GB-LOCAL) and, once filed,
+// links to its address. A mark revealed from a receipt takes the first
+// shared slot for the rest of the visit, opens, and takes focus.
 // The layer sits above the field and below every sheet, and hides only
 // while the guestbook sheet is open. Positions, colors and link lanes
 // come from the controller in src/motion/pins.ts.
@@ -11,11 +15,28 @@ import { useEffect, useRef, useState } from 'react';
 import { C } from '../copy';
 import type { Lanefield } from '../world/types';
 import { createPinsLayer, type PinsLayer as PinsController } from '../motion/pins';
-import { readShared, readSignatures, SIGNATURES_EVENT, type Signature } from '../lib/guestbookStore';
+import {
+  REVEAL_MARK,
+  markAddress,
+  ownKey,
+  readShared,
+  readSignatures,
+  sameMark,
+  sharedKey,
+  SIGNATURES_EVENT,
+  validId,
+  type Signature,
+} from '../lib/guestbookStore';
 import { T } from '../tokens.generated';
 
 export interface PinsLayerProps {
   field: Lanefield | null;
+}
+
+interface Pin {
+  sig: Signature;
+  key: string;
+  own: boolean;
 }
 
 export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null {
@@ -23,7 +44,9 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
   // client render must match it (hydration), then the pins arrive.
   const [own, setOwn] = useState<Signature[]>([]);
   const [others, setOthers] = useState<Signature[]>([]);
+  const [featured, setFeatured] = useState<Signature | null>(null);
   const [openAt, setOpenAt] = useState<string | null>(null);
+  const [focusKey, setFocusKey] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const ctlRef = useRef<PinsController | null>(null);
 
@@ -38,12 +61,22 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
     const onStorage = (e: StorageEvent): void => {
       if (e.key === null || e.key === T.guestbook.storageKey) reload();
     };
+    // Show on field (DESIGN 6.14 Receipts: reveal).
+    const onReveal = (e: Event): void => {
+      const mark = (e as CustomEvent<Signature>).detail;
+      if (!mark || !validId(mark.id)) return;
+      setFeatured(mark);
+      setOpenAt(sharedKey(mark.id));
+      setFocusKey(sharedKey(mark.id));
+    };
     window.addEventListener(SIGNATURES_EVENT, reload);
     window.addEventListener('storage', onStorage);
+    window.addEventListener(REVEAL_MARK, onReveal);
     return () => {
       alive = false;
       window.removeEventListener(SIGNATURES_EVENT, reload);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener(REVEAL_MARK, onReveal);
     };
   }, []);
 
@@ -59,39 +92,83 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
   }, [field]);
 
   // Own marks first (placed first, so the newest takes the signing
-  // pin's spot), then the newest shared marks not already here.
-  const ownSeeds = new Set(own.map((s) => s.seed));
-  const sigs = [...own, ...others.filter((s) => !ownSeeds.has(s.seed)).slice(0, T.guestbook.shared.pinsShown)];
-  const seedKey = sigs.map((s) => s.seed).join(',');
+  // pin's spot), then the shared slots: the revealed mark first, then
+  // the newest shared marks, none that is already an own pin.
+  const ownPins: Pin[] = own.map((sig) => ({ sig, key: ownKey(sig), own: true }));
+  const candidates = featured ? [featured, ...others.filter((s) => s.id !== featured.id)] : others;
+  const sharedPins: Pin[] = candidates
+    .filter((s) => validId(s.id) && !own.some((o) => sameMark(o, s)))
+    .slice(0, T.guestbook.shared.pinsShown)
+    .map((sig) => ({ sig, key: sharedKey(sig.id as number), own: false }));
+  // A revealed mark that is also this browser's own opens as the own pin.
+  const ownOfFeatured = featured ? ownPins.find((p) => sameMark(p.sig, featured)) : undefined;
+  const pins = [...ownPins, ...sharedPins];
+  const keyList = pins.map((p) => p.key).join(',');
+  const openKey = ownOfFeatured && openAt === sharedKey(featured?.id ?? 0) ? ownOfFeatured.key : openAt;
+  const wantFocus = ownOfFeatured && focusKey === sharedKey(featured?.id ?? 0) ? ownOfFeatured.key : focusKey;
 
   useEffect(() => {
-    ctlRef.current?.setSeeds(sigs.map((s) => s.seed));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seedKey, field]);
+    ctlRef.current?.setSeeds(
+      pins.map((p) => p.sig.seed),
+      pins.map((p) => p.key),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyList, field]);
 
-  if (!field?.guestbook || sigs.length === 0) return <ul className="jp-pins" ref={listRef} hidden />;
+  // Focus follows the reveal once the sheet is gone and the pin is placed
+  // (DESIGN 6.14 Receipts). Gives up after the travel and cadence beats.
+  useEffect(() => {
+    if (!wantFocus) return;
+    let raf = 0;
+    const start = performance.now();
+    const limit = T.motion.ms.travel + T.motion.ms.wordCadence;
+    const tick = (): void => {
+      const li = listRef.current?.querySelector<HTMLElement>(`[data-pin-key="${wantFocus}"]`);
+      const open = document.documentElement.dataset.gb === 'open';
+      if (li && !open && li.dataset.placed === 'true') {
+        li.querySelector<HTMLButtonElement>('.jp-pin-hit')?.focus();
+        setFocusKey(null);
+        return;
+      }
+      if (performance.now() - start > limit) {
+        setFocusKey(null);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [wantFocus]);
+
+  if (!field?.guestbook || pins.length === 0) return <ul className="jp-pins" ref={listRef} hidden />;
 
   return (
     <ul className="jp-pins" ref={listRef} aria-label={C['C-GB-LEDGER']}>
-      {sigs.map((sig) => {
-        const id = `${sig.at}-${sig.seed}`;
-        const lineId = `jp-pin-line-${sig.seed.toString(16)}`;
-        const expanded = openAt === id;
+      {pins.map(({ sig, key, own: mine }) => {
+        const lineId = `jp-pin-line-${key.replace(/[^a-z0-9]/gi, '-')}`;
+        const expanded = openKey === key;
+        const expands = !!sig.line || mine;
         return (
-          <li key={id} className="jp-pin" data-pin>
+          <li key={key} className="jp-pin" data-pin data-pin-key={key} data-own={mine ? 'true' : 'false'}>
             <span className="jp-pin-dot" aria-hidden="true" />
             <button
               type="button"
               className="jp-pin-hit"
-              aria-expanded={sig.line ? expanded : undefined}
-              aria-controls={sig.line ? lineId : undefined}
-              onClick={() => setOpenAt(expanded ? null : id)}
+              aria-expanded={expands ? expanded : undefined}
+              aria-controls={expands ? lineId : undefined}
+              onClick={() => setOpenAt(expanded ? null : key)}
             >
               <span className="jp-pin-label">{sig.name}</span>
             </button>
-            {sig.line && (
+            {expands && (
               <p className="jp-pin-line" id={lineId} hidden={!expanded}>
-                {sig.line}
+                {sig.line && <span className="jp-pin-text">{sig.line}</span>}
+                {mine && <span className="jp-pin-from">{C['C-GB-LOCAL']}</span>}
+                {mine && validId(sig.id) && (
+                  <a className="jp-pin-link" href={markAddress(sig.id)}>
+                    {C['C-GB-LINK']}
+                  </a>
+                )}
               </p>
             )}
           </li>

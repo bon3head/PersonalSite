@@ -960,6 +960,7 @@ export const T = {
   },
   "guestbook": {
     "hash": "#guestbook",
+    "markParam": "mark",
     "storageKey": "jp.guestbook.v1",
     "nameMaxChars": 24,
     "lineMaxChars": 80,

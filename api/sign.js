@@ -149,8 +149,13 @@ export async function handle(request) {
       log(502, `github ${res.status}`);
       return reply(502, { ok: false, reason: 'offline' });
     }
-    log(201, 'filed');
-    return reply(201, { ok: true, where: 'shared' });
+    // The issue number is the mark's address (DESIGN 6.14 Receipts). A
+    // create answer whose number cannot be read still filed the issue, so
+    // it answers 201 without an id and the browser says it is unconfirmed.
+    const created = await res.json().catch(() => null);
+    const id = Number.isSafeInteger(created?.number) && created.number > 0 ? created.number : undefined;
+    log(201, id ? 'filed' : 'filed no-number');
+    return reply(201, id ? { ok: true, where: 'shared', id } : { ok: true, where: 'shared' });
   } catch (err) {
     log(502, err instanceof Error && err.name === 'TimeoutError' ? 'timeout' : 'github');
     return reply(502, { ok: false, reason: 'offline' });

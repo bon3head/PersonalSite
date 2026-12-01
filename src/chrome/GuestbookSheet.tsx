@@ -8,6 +8,12 @@
 // Storage (DESIGN 6.14, 1.10.0): lock-in keeps the mark in this browser
 // at once, then publishes it; the done note says how that went. The
 // count control opens every shared mark in place of the ledger.
+//
+// Receipts (DESIGN 6.14, 1.11.0): a filed mark's address is the scene
+// path with the issue number and the guestbook hash. Opened with one, the
+// sheet is a receipt: it reads the published list fresh, replays the
+// lock-in with the mark's own seed when the list holds that number, and
+// Show on field hands the pin to the pins layer.
 import type { FormEvent, JSX, KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { C } from '../copy';
@@ -15,23 +21,49 @@ import { T } from '../tokens.generated';
 import type { Lanefield } from '../world/types';
 import { createGuestbookDirector, type GuestbookDirector, type GuestbookPanelSource } from '../motion/guestbook';
 import {
+  REVEAL_MARK,
   makeSignature,
-  mergeMarks,
+  markAddress,
+  markFromSearch,
   publishSignature,
   readShared,
   readSignatures,
+  readSnapshot,
+  removeSignature,
+  setSignatureId,
+  sharedKey,
   storeSignature,
   type PublishResult,
   type SharedMarks,
   type Signature,
 } from '../lib/guestbookStore';
 
-const NOTE: Record<PublishResult, 'C-GB-PUBLIC' | 'C-GB-HELD' | 'C-GB-LIMIT' | 'C-GB-OFFLINE'> = {
+type NoteId =
+  | 'C-GB-PUBLIC'
+  | 'C-GB-UNCONFIRMED'
+  | 'C-GB-HELD'
+  | 'C-GB-EMPTY'
+  | 'C-GB-LIMIT'
+  | 'C-GB-BURST'
+  | 'C-GB-OFFLINE';
+
+// DESIGN 6.14 Receipts: waiting.
+const NOTE: Record<PublishResult, NoteId> = {
   public: 'C-GB-PUBLIC',
+  unconfirmed: 'C-GB-UNCONFIRMED',
   held: 'C-GB-HELD',
+  empty: 'C-GB-EMPTY',
   limit: 'C-GB-LIMIT',
+  burst: 'C-GB-BURST',
   offline: 'C-GB-OFFLINE',
 };
+
+// A refusal the writer can fix by editing (Edit mark keeps both fields).
+const EDITABLE: ReadonlySet<PublishResult> = new Set(['held', 'empty']);
+
+// DESIGN 6.14 Receipts: reading.
+type Receipt = { state: 'reading' } | { state: 'absent' } | { state: 'readfail' } | { state: 'found'; mark: Signature };
+const RECEIPT_NOTE = { reading: 'C-GB-READING', absent: 'C-GB-ABSENT', readfail: 'C-GB-READFAIL' } as const;
 
 export interface GuestbookSheetProps {
   isOpen: boolean;
@@ -53,9 +85,24 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
   const [line, setLine] = useState('');
   const [seedHex, setSeedHex] = useState('');
   const [ledger, setLedger] = useState<Signature[]>([]);
-  const [shared, setShared] = useState<SharedMarks>({ count: 0, marks: [] });
+  const [shared, setShared] = useState<SharedMarks>({ source: 'none', count: 0, marks: [] });
   const [listOpen, setListOpen] = useState(false);
   const [note, setNote] = useState<PublishResult | null>(null);
+  const [filedId, setFiledId] = useState<number | null>(null);
+  const [stored, setStored] = useState(true);
+  // The signature the done stage shows, for Edit mark to replace.
+  const lastSig = useRef<Signature | null>(null);
+  // Each Lock in is an attempt; a late answer for an older one never
+  // changes the note of a newer one (review G16).
+  const attempt = useRef(0);
+  // Receipt mode: the mark number this open asked for, or null.
+  const [receiptId, setReceiptId] = useState<number | null>(null);
+  const [receipt, setReceipt] = useState<Receipt>({ state: 'reading' });
+  // The mark the well shows now: a re-read passes through reading, so
+  // the receipt state alone cannot say what is on screen.
+  const shownRef = useRef<Signature | null>(null);
+  const [readNo, setReadNo] = useState(0);
+  const revealed = useRef(false);
   const openedAt = useRef(0);
   const trapRef = useRef<HTMLInputElement | null>(null);
   const glyphRef = useRef<HTMLDivElement | null>(null);
@@ -129,7 +176,9 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
       director.dispose();
       if (directorRef.current === director) directorRef.current = null;
       setMounted(false);
-      props.finalFocusRef.current?.focus();
+      // After Show on field the pins layer moves focus to the pin.
+      if (revealed.current) revealed.current = false;
+      else props.finalFocusRef.current?.focus();
     });
     return () => {
       alive = false;
@@ -150,34 +199,75 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
       directorFieldRef.current = field;
       director.onReadout(setSeedHex);
       director.open();
-      if (stage === 'write') director.setText(name);
-      if (!panelRef.current?.contains(document.activeElement)) nameRef.current?.focus();
+      if (receiptId === null && stage === 'write') director.setText(name);
+      if (receiptId !== null && receipt.state === 'found') replay(director, receipt.mark);
+      if (!panelRef.current?.contains(document.activeElement)) (nameRef.current ?? doneRef.current)?.focus();
       return;
     }
     const director = createGuestbookDirector(field, glyphRef.current, panelSrc());
     directorRef.current = director;
     directorFieldRef.current = field;
     director.onReadout(setSeedHex);
+    attempt.current++;
+    revealed.current = false;
+    setReceiptId(markFromSearch(window.location.search));
+    setReceipt({ state: 'reading' });
     setStage('write');
     setName('');
     setLine('');
     setLedger(readSignatures());
     setNote(null);
+    setFiledId(null);
+    setStored(true);
+    lastSig.current = null;
     setListOpen(false);
     openedAt.current = performance.now();
     void readShared().then(setShared);
     document.documentElement.setAttribute('data-gb', 'open');
+    shownRef.current = null;
     director.open();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, isOpen, field]);
+
+  // Receipt (DESIGN 6.14 Receipts: reading): read the published list
+  // fresh on open and on Check again; never this browser's storage.
+  useEffect(() => {
+    if (!mounted || !isOpen || receiptId === null) return;
+    const ctl = new AbortController();
+    setReceipt({ state: 'reading' });
+    void readSnapshot(ctl.signal).then((snap) => {
+      if (ctl.signal.aborted) return;
+      const director = directorRef.current;
+      if (!snap || snap.source !== 'github') {
+        forget(director);
+        setReceipt({ state: 'readfail' });
+        return;
+      }
+      const mark = snap.marks.find((m) => m.id === receiptId);
+      if (!mark) {
+        forget(director);
+        setReceipt({ state: 'absent' });
+        return;
+      }
+      // Already shown: a re-read that still holds it replays nothing.
+      const prev = shownRef.current;
+      if (!prev || prev.seed !== mark.seed || prev.name !== mark.name) {
+        if (director && prev) director.again();
+        if (director) replay(director, mark);
+      }
+      setReceipt({ state: 'found', mark });
+    });
+    return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, isOpen, receiptId, readNo]);
 
   // The panel's height changes with the stage, and it reaches its
   // resting box once shown: re-frame the well and the dim (reduced
   // motion has no loop, so this is its only render of the final box).
   useEffect(() => {
     directorRef.current?.reframe();
-  }, [stage, ledger, shown, note, listOpen, shared]);
+  }, [stage, ledger, shown, note, listOpen, shared, receipt]);
 
   // One frame after mount the panel moves from depth to 0.
   useEffect(() => {
@@ -237,39 +327,89 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
   async function lockIn(e: FormEvent): Promise<void> {
     e.preventDefault();
     const director = directorRef.current;
-    if (!director || stage !== 'write') return;
+    if (receiptId !== null || !director || stage !== 'write') return;
     if (!name.trim()) {
       nameRef.current?.focus();
       return;
     }
+    // Read the bot friction now, while the form is still there (G16).
+    const ticket = ++attempt.current;
+    const extra = { hp: trapRef.current?.value ?? '', fillMs: performance.now() - openedAt.current };
     setStage('locking');
     const seed = await director.lock();
+    if (ticket !== attempt.current) return;
     const sig = makeSignature(name, line, seed);
-    await storeSignature(sig);
+    const keep = await storeSignature(sig);
+    lastSig.current = sig;
+    setStored(keep.ok);
     setLedger(readSignatures());
     setNote(null);
+    setFiledId(null);
     setStage('done');
     setTimeout(() => doneRef.current?.focus(), 0);
-    // The shared copy never holds up the done stage (6.14 Storage).
-    const fillMs = performance.now() - openedAt.current;
-    void publishSignature(sig, { hp: trapRef.current?.value ?? '', fillMs }).then(setNote);
+    // The shared copy never holds up the done stage (6.14 Storage). A
+    // filed mark keeps its number in the ledger even when the answer
+    // arrives after a newer attempt (Receipts: recovery).
+    void publishSignature(sig, extra).then(({ result, id }) => {
+      if (id !== undefined) setSignatureId(sig, id);
+      if (ticket !== attempt.current) return;
+      setLedger(readSignatures());
+      setNote(result);
+      setFiledId(id ?? null);
+    });
   }
 
   function again(): void {
-    setName('');
-    setLine('');
+    attempt.current++;
+    // Edit mark (Receipts: waiting): both fields stay, and the refused
+    // signature leaves the ledger so the retry leaves no second pin.
+    const edit = note !== null && EDITABLE.has(note);
+    if (edit && lastSig.current) removeSignature(lastSig.current);
+    lastSig.current = null;
+    if (!edit) {
+      setName('');
+      setLine('');
+    }
     setNote(null);
+    setFiledId(null);
+    setStored(true);
+    setLedger(readSignatures());
     openedAt.current = performance.now();
     setStage('write');
     directorRef.current?.again();
+    if (edit) directorRef.current?.setText(name);
     setTimeout(() => nameRef.current?.focus(), 0);
+  }
+
+  // Receipt: the field replays the writer's lock-in with the mark's own
+  // seed (DESIGN 6.14 Receipts: reveal).
+  function replay(director: GuestbookDirector, mark: Signature): void {
+    shownRef.current = mark;
+    director.setText(mark.name);
+    void director.lock({ seed: mark.seed, key: sharedKey(mark.id as number) });
+  }
+
+  // A receipt that no longer finds its mark clears the name from the
+  // well: nothing the list stopped holding stays on screen.
+  function forget(director: GuestbookDirector | null): void {
+    if (!director || !shownRef.current) return;
+    shownRef.current = null;
+    director.again();
+    director.setText('');
+  }
+
+  function showOnField(): void {
+    if (receipt.state !== 'found') return;
+    revealed.current = true;
+    window.dispatchEvent(new CustomEvent(REVEAL_MARK, { detail: receipt.mark }));
+    props.onRequestClose();
   }
 
   // Tab stays inside the sheet (aria-modal).
   function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>): void {
     if (e.key !== 'Tab' || !panelRef.current) return;
     const items = Array.from(
-      panelRef.current.querySelectorAll<HTMLElement>('input:not([readonly]), button:not([disabled]), [tabindex="-1"][data-gb-focus]'),
+      panelRef.current.querySelectorAll<HTMLElement>('a[href], input:not([readonly]), button:not([disabled]), [tabindex="-1"][data-gb-focus]'),
     ).filter((el) => el.tabIndex >= 0);
     if (items.length === 0) return;
     const first = items[0];
@@ -284,7 +424,8 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
   }
 
   const locked = stage !== 'write';
-  const all = mergeMarks(ledger, shared.marks);
+  // The count and the list describe the same published rows (G14).
+  const all = shared.marks;
   const countLabel = `${shared.count} ${shared.count === 1 ? C['C-GB-COUNT-ONE'] : C['C-GB-COUNT']}`;
   const countControl =
     shared.count > 0 ? (
@@ -309,6 +450,53 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
     </ul>
   ) : null;
 
+  function receiptView(): JSX.Element {
+    const found = receipt.state === 'found' ? receipt.mark : null;
+    const canShow = !!found && !!field?.guestbook;
+    return (
+      <>
+        <p className="jp-gb-done" role="status" tabIndex={-1} data-gb-focus ref={doneRef}>
+          {found ? found.name : C[RECEIPT_NOTE[receipt.state as keyof typeof RECEIPT_NOTE]]}
+        </p>
+        {found?.line && <p className="jp-gb-receipt-line">{found.line}</p>}
+        {found && <p className="jp-gb-note">{C['C-GB-FOUND']}</p>}
+        <div className="jp-gb-row">
+          {found && (
+            <button
+              type="button"
+              className="jp-gb-pill jp-gb-pill--primary"
+              onClick={canShow ? showOnField : props.onRequestClose}
+            >
+              <span className="jp-gb-dot" aria-hidden="true" />
+              <span>{C[canShow ? 'C-GB-SHOW' : 'C-GB-CLOSE']}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={found ? 'jp-gb-pill' : 'jp-gb-pill jp-gb-pill--primary'}
+            aria-disabled={receipt.state === 'reading'}
+            onClick={() => {
+              if (receipt.state !== 'reading') setReadNo((n) => n + 1);
+            }}
+          >
+            {!found && <span className="jp-gb-dot" aria-hidden="true" />}
+            <span>{C['C-GB-CHECK']}</span>
+          </button>
+          {!found && (
+            <button type="button" className="jp-gb-pill" onClick={props.onRequestClose}>
+              <span>{C['C-GB-CLOSE']}</span>
+            </button>
+          )}
+          {found && (
+            <span className="jp-gb-seed">
+              <span>{C['C-GB-SEED']}</span> <span className="jp-gb-seed-hex">{seedHex}</span>
+            </span>
+          )}
+        </div>
+      </>
+    );
+  }
+
   return (
     <div
       className="jp-gb"
@@ -322,7 +510,8 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
       <div className="jp-gb-catch" aria-hidden="true" onClick={props.onRequestClose} />
       <div className="jp-gb-signing" aria-hidden="true" ref={glyphRef} />
       <form className="jp-gb-panel" ref={panelRef} onSubmit={(e) => void lockIn(e)} noValidate>
-        {stage !== 'done' && (
+        {receiptId !== null && receiptView()}
+        {receiptId === null && stage !== 'done' && (
           <>
             <div className="jp-gb-prompt jp-gb-prompt--name">
               <span className="jp-gb-caret" aria-hidden="true" />
@@ -372,6 +561,7 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
               aria-hidden="true"
             />
             {allList}
+            <p className="jp-gb-note jp-gb-disclose">{C['C-GB-DISCLOSE']}</p>
             <div className="jp-gb-row">
               <button
                 type="submit"
@@ -388,13 +578,22 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
             </div>
           </>
         )}
-        {stage === 'done' && (
+        {receiptId === null && stage === 'done' && (
           <>
             <p className="jp-gb-done" role="status" tabIndex={-1} data-gb-focus ref={doneRef}>
               {C['C-GB-DONE']}
             </p>
             <p className="jp-gb-note" aria-live="polite">
-              {note ? C[NOTE[note]] : ''}
+              {note ? C[NOTE[note]] : C['C-GB-SENDING']}
+              {note === 'public' && filedId !== null && (
+                <>
+                  {' '}
+                  <a className="jp-gb-link" href={markAddress(filedId)}>
+                    {C['C-GB-LINK']}
+                  </a>
+                </>
+              )}
+              {!stored && <> {C['C-GB-NOSTORE']}</>}
             </p>
             {allList ?? (
               <ul className="jp-gb-ledger" aria-label={C['C-GB-LEDGER']}>
@@ -409,7 +608,7 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
             <div className="jp-gb-row">
               <button type="button" className="jp-gb-pill jp-gb-pill--primary" onClick={again}>
                 <span className="jp-gb-dot" aria-hidden="true" />
-                <span>{C['C-GB-AGAIN']}</span>
+                <span>{C[note !== null && EDITABLE.has(note) ? 'C-GB-EDIT' : 'C-GB-AGAIN']}</span>
               </button>
               <button type="button" className="jp-gb-pill" onClick={props.onRequestClose}>
                 <span>{C['C-GB-CLOSE']}</span>
