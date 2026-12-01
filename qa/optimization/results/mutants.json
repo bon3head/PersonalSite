@@ -1,0 +1,172 @@
+[
+ {
+  "id": "M1-tie",
+  "why": "tip index drops the lowest-index tie rule",
+  "mutation": "src/world/tipIndex.ts: 'if (d < bestD || (d === bestD && lane < best)) {' -> 'if (d < bestD) {'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: lattice n=2 seed=1 q=(-3.5,-3) exclude#0: want 0 got 1"
+ },
+ {
+  "id": "M2-stale",
+  "why": "tip snapshot ignores the layout weights (stale after travel)",
+  "mutation": "src/world/tipIndex.ts: 'if (prev && prev.data === data && prev.w.length === weights.length && prev.w.every((w, i) => w === weights[i])) return prev;' -> 'if (prev && prev.data === data) return prev;'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts -g T-OPT-3",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: seq 0 step 1: key 1|0,0,0.75,0.25 prev 1|0.2,0.3,0.4,0.1 rebuilt false"
+ },
+ {
+  "id": "M3-bound",
+  "why": "ring search stops one ring early (bound not conservative)",
+  "mutation": "src/world/tipIndex.ts: 'if (safe > 0 && bestD < safe * safe) break;' -> 'if (best >= 0) break;'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: uniform n=2 seed=2654435769 q=(2.568446506164917,2.0637081790491427) exclude#0: want 0 got 1"
+ },
+ {
+  "id": "M4-outside",
+  "why": "bound ignores the query lying outside the grid box",
+  "mutation": "src/world/tipIndex.ts: 'const outX = Math.max(0, x0 - x, x - (x0 + nx * cell));' -> 'const outX = Math.max(0, x0 - x, x - (x0 + nx * cell)) * 4;'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: uniform n=3 seed=1 q=(5.293699764571317,-1.3821755875535255) exclude#0: want 1 got 2"
+ },
+ {
+  "id": "M5-nan",
+  "why": "NaN tip miscounted into the grid (first T-OPT-1 failure, fixed in development)",
+  "mutation": "src/world/tipIndex.ts: 'return !(c >= 0) ? 0 : c >= n ? n - 1 : c;' -> 'return c < 0 ? 0 : c >= n ? n - 1 : c;'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: nan n=2 seed=1 q=(1.7034049099311233,2.918378947302699) exclude#0: want 1 got -1"
+ },
+ {
+  "id": "M6-zeroed",
+  "why": "laneTip reads the zeroed initial layout array (defect fixed in 1044b9b, 2026-11-13)",
+  "mutation": "src/world/lanefield.ts: 'const layoutNow = (layoutTex.image as { data: Float32Array }).data;' -> 'const layoutNow = layoutData;'",
+  "check": "-c mut.config.ts tests/tip-index.oracle.spec.ts -g server at rest",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: expect(received).toBe(expected) // Object.is equality"
+ },
+ {
+  "id": "M7-created",
+  "why": "admission counts every listed issue, not only those created today",
+  "mutation": "api/sign.js: \").filter((it) => typeof it.created_at === 'string' && it.created_at >= dayStart);\" -> ');'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g I-ADMIT-2",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: mark 1"
+ },
+ {
+  "id": "M8-dedupe",
+  "why": "pull keeps a repeated issue number",
+  "mutation": "tools/pull-guestbook.mjs: 'if (!Number.isSafeInteger(it.number) || it.number <= 0 || seen.has(it.number)) continue;' -> 'if (!Number.isSafeInteger(it.number) || it.number <= 0) continue;'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g I-PULL-1",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: seed=2440370610 n=40: duplicate id"
+ },
+ {
+  "id": "M9-order",
+  "why": "pull breaks equal-time ties by ascending number",
+  "mutation": "tools/pull-guestbook.mjs: 'a.at > b.at ? -1 : b.id - a.id' -> 'a.at > b.at ? -1 : a.id - b.id'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g I-PULL-1",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: seed=2440370610 n=40: ids differ: want 25,6,8,28,22,1 got 25,6,8,28,22,1"
+ },
+ {
+  "id": "M10-cap",
+  "why": "pull lists one past listMax",
+  "mutation": "tools/pull-guestbook.mjs: 'const kept = marks.slice(0, G.listMax);' -> 'const kept = marks.slice(0, G.listMax + 1);'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g I-PULL-1",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: seed=2440370610 n=1500: over listMax"
+ },
+ {
+  "id": "M11-seedmerge",
+  "why": "pull dedupes by seed instead of issue number (defect fixed in 45b7706, 1.11.0)",
+  "mutation": "tools/pull-guestbook.mjs: 'seen.add(it.number);' -> 'seen.add(it.number); if (marks.some((m) => m.seed === c.mark.seed)) continue;'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g I-PULL-1",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: seed=2440370610 n=40: ids differ: want 25,6,8,28,22,1 got 6,8,22,21,32"
+ },
+ {
+  "id": "M12-gap2d",
+  "why": "pin gap measured on the ground only (defect fixed in 76f6bb5)",
+  "mutation": "src/motion/pins.ts: 'Math.hypot(o.point[0] - p[0], o.point[1] - p[1], o.point[2] - p[2]) >= gap' -> 'Math.hypot(o.point[0] - p[0], o.point[2] - p[2]) >= gap'",
+  "check": "-c mut.config.ts tests/pins.property.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: case 20 seed=2775459268 lanes=300 accept=1: pin 3: lane 80, rule says 106"
+ },
+ {
+  "id": "M13-nodelanes",
+  "why": "pins may take lanes the server nodes hold (defect fixed in 6190790)",
+  "mutation": "src/motion/pins.ts: 'const taken = new Set<number>(blocked);' -> 'const taken = new Set<number>();'",
+  "check": "-c mut.config.ts tests/pins.property.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: case 1 seed=3365303305 lanes=40 accept=0.5: blocked lane 23 taken"
+ },
+ {
+  "id": "M14-legacyid",
+  "why": "own/published identity ignores the issue number (pre-1.11.0 seed identity, fixed in 45b7706)",
+  "mutation": "src/lib/guestbookStore.ts: '  if (own.id !== undefined) return own.id === pub.id;\\n' -> ''",
+  "check": "-c mut.config.ts tests/pins.property.test.ts -g P-PIN-2",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: case 47 (seed 102659395): own pin #104 opened for #17 | own [{\"id\":100,\"name\":\"Bo\",\"line\":\"y\",\"seed\":1,\"at\":\"2026-11-20T00:00:00.000Z\"},{\"name\":\"Ada\",\"line\":\"\",\"seed\":1,\"at\":\"2026-11-20T00:00:00.001Z\"},{\"id\":104,\"name\":\"Ada\",\"line\":\""
+ },
+ {
+  "id": "M15-featseed",
+  "why": "the revealed mark is found by seed, so a same-seed twin can take its slot",
+  "mutation": "src/chrome/PinsLayer.tsx: 'const candidates = featured ? [featured, ...others.filter((s) => s.id !== featured.id)] : others;' -> 'const twin = featured ? others.find((s) => s.seed === featured.seed) ?? featured : null; const candidates = twin ? [twin, ...others.filter((s) => s.id !== twin.id)] : others;'",
+  "check": "-c mut.config.ts tests/pins.property.test.ts -g P-PIN-2",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: case 2 (seed 848053767): revealed #104 not first shared (got mark:100) | own [] featured 104"
+ },
+ {
+  "id": "M16-anyid",
+  "why": "the 201 copies whatever number GitHub sent",
+  "mutation": "api/sign.js: 'const id = Number.isSafeInteger(created?.number) && created.number > 0 ? created.number : undefined;' -> 'const id = created?.number ?? undefined;'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g P-SIGN-1",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: max safe + 1: 201 {\"ok\":true,\"where\":\"shared\",\"id\":9007199254740992}"
+ },
+ {
+  "id": "M17-noid",
+  "why": "the 201 never carries the issue number (parent of 45b7706)",
+  "mutation": "api/sign.js: \"return reply(201, id ? { ok: true, where: 'shared', id } : { ok: true, where: 'shared' });\" -> \"return reply(201, { ok: true, where: 'shared' });\"",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g P-SIGN-1",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: 1: 201 {\"ok\":true,\"where\":\"shared\"}"
+ }
+]

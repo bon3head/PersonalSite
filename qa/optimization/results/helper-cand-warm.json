@@ -1,0 +1,54 @@
+[
+ {
+  "label": "cand",
+  "q": "pins=10&runs=20&reps=10&scene=server",
+  "n": 20,
+  "median": 0.5199999999953434,
+  "p90": 1.3800000000046566,
+  "max": 1.5299999999930152,
+  "min": 0.3799999999930151,
+  "nearestMedian": 0.009999999997671694,
+  "nearestP90": 0.059999999997671694,
+  "hash": "75b31150",
+  "reps": 10
+ },
+ {
+  "label": "cand",
+  "q": "pins=10&runs=20&reps=10&scene=leaflink",
+  "n": 20,
+  "median": 0.059999999997671694,
+  "p90": 0.3099999999976717,
+  "max": 0.3100000000093132,
+  "min": 0.040000000002328305,
+  "nearestMedian": 0,
+  "nearestP90": 0,
+  "hash": "1666ec63",
+  "reps": 10
+ },
+ {
+  "label": "cand",
+  "q": "pins=10&runs=20&reps=10&scene=sidequests",
+  "n": 20,
+  "median": 0.0900000000023283,
+  "p90": 0.1599999999976717,
+  "max": 2.079999999993015,
+  "min": 0.05,
+  "nearestMedian": 0,
+  "nearestP90": 0,
+  "hash": "93c0f721",
+  "reps": 10
+ },
+ {
+  "label": "cand",
+  "q": "pins=10&runs=20&reps=10&scene=scatter",
+  "n": 20,
+  "median": 0.08000000000465661,
+  "p90": 0.2099999999976717,
+  "max": 0.7300000000046566,
+  "min": 0.059999999997671694,
+  "nearestMedian": 0,
+  "nearestP90": 0.009999999997671694,
+  "hash": "3b45ccce",
+  "reps": 10
+ }
+]

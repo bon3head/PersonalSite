@@ -10,7 +10,7 @@ for (const q of qs) {
   const s = [...r.times].sort((a, b) => a - b);
   const n = [...r.nearest].sort((a, b) => a - b);
   const pct = (a, p) => a[Math.min(a.length - 1, Math.floor(p * a.length))];
-  res.push({ label, q, n: s.length, median: pct(s, 0.5), p90: pct(s, 0.9), max: s.at(-1), min: s[0], nearestMedian: pct(n, 0.5), nearestP90: pct(n, 0.9), hash: r.hash, reps: r.reps });
+  res.push({ label, q, n: s.length, median: pct(s, 0.5), p90: pct(s, 0.9), max: s.at(-1), min: s[0], nearestMedian: pct(n, 0.5), nearestP90: pct(n, 0.9), hash: r.hash, reps: r.reps, buildMedian: r.build ? [...r.build].sort((a, b) => a - b)[Math.floor(r.build.length / 2)] : null, buildMax: r.build ? Math.max(...r.build) : null });
 }
 console.log(JSON.stringify(res, null, 1));
 await browser.close();
