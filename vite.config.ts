@@ -28,7 +28,6 @@ export default defineConfig({
         manualChunks: (id) => {
           if (
             id.includes('node_modules/three') ||
-            id.includes('node_modules/troika-three-text') ||
             id.includes('/src/world/')
           ) {
             return 'world';
