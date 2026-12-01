@@ -188,5 +188,25 @@
   "red": true,
   "timeout": false,
   "first_failure": "Error: case 35 (seed 204489126): openAt null became own:2026-11-20T00:00:00.001Z:2 | own [{\"id\":102,\"name\":\"Ada\",\"line\":\"\",\"seed\":2,\"at\":\"2026-11-20T00:00:00.000Z\"},{\"id\":99,\"name\":\"Bo\",\"line\":\"x\",\"seed\":2,\"at\":\"2026-11-20T00:00:00.001Z\"},{"
+ },
+ {
+  "id": "M3b-earlystop",
+  "why": "stop the ring walk as soon as any lane is found (QA 4A; final-SHA form of M3)",
+  "mutation": "src/world/tipIndex.ts: 'if (safe > 0 && bestD < safe * safe * (1 - slackFactor)) break;' -> 'if (best >= 0) break;'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: uniform n=2 seed=2654435769 q=(2.568446506164917,2.0637081790491427) exclude#0: want 0 got 1"
+ },
+ {
+  "id": "M20-nocap",
+  "why": "daily global cap check removed (overlap replay must then see the late burst file)",
+  "mutation": "api/sign.js: 'if (today.length >= G.globalPerDay || mine >= G.perVisitorPerDay) {' -> 'if (mine >= G.perVisitorPerDay) {'",
+  "check": "-c mut.config.ts tests/invariants.test.ts -g I-ADMIT-1 on the function",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: expect(received).toEqual(expected) // deep equality"
  }
 ]
