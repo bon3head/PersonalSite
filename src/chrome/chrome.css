@@ -840,6 +840,13 @@
     color: var(--jp-text-2);
   }
 
+  /* Receipt (DESIGN 6.14 Receipts): one status region, laid out like the panel. */
+  .jp-gb-receipt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
   /* Receipt (DESIGN 6.14 Receipts): the mark's line under its name. */
   .jp-gb-receipt-line {
     margin: 0;

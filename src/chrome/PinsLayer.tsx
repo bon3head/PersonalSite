@@ -56,8 +56,11 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
     const reload = (): void => setOwn(readSignatures());
     reload();
     let alive = true;
+    // A receipt's fresh read (onShared) wins over this page-load read,
+    // whichever lands last (DESIGN 6.14 Receipts: reading).
+    let fresh = false;
     void readShared().then((s) => {
-      if (alive) setOthers(s.marks);
+      if (alive && !fresh) setOthers(s.marks);
     });
     const onStorage = (e: StorageEvent): void => {
       if (e.key === null || e.key === T.guestbook.storageKey) reload();
@@ -75,6 +78,7 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
     const onShared = (e: Event): void => {
       const marks = (e as CustomEvent<{ marks: Signature[] }>).detail?.marks;
       if (!Array.isArray(marks)) return;
+      fresh = true;
       setOthers(marks);
       setFeatured((f) => (f && marks.some((m) => m.id === f.id) ? f : null));
     };

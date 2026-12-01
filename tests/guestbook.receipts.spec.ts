@@ -309,7 +309,7 @@ test('T-GBR-5 waiting: sending, then filed with a link; the link reads absent un
   await expect(page.locator('.jp-gb-note')).toHaveText(C['C-GB-FOUND']);
   // The name is the visitor's words, never the status (judge finding 2).
   await expect(done).not.toHaveAttribute('role', 'status');
-  await expect(page.locator('.jp-gb-note')).toHaveAttribute('role', 'status');
+  await expect(page.locator('.jp-gb-receipt')).toHaveAttribute('role', 'status');
   // No field (world=0): no seed readout (judge finding 8).
   await expect(page.locator('.jp-gb-seed')).toHaveCount(0);
   // No field (world=0): same information, the control reads Close.
@@ -574,6 +574,39 @@ test('T-GBR-15 removed in the same visit: after Check again reads absent, the dr
   await expect(page.locator('.jp-pins [data-pin-key="mark:100"]')).toHaveCount(1, { timeout: 60000 });
   await expect(page.locator('.jp-pins [data-pin-key="mark:17"]')).toHaveCount(0);
   await expect(page.locator('.jp-pins')).not.toContainText('Ada');
+  // The count follows the fresh list: one published mark, not two.
+  await page.evaluate(() => {
+    history.pushState(null, '', '/leaflink#guestbook');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.locator('.jp-gb')).toContainText(`1 ${C['C-GB-COUNT-ONE']}`, { timeout: 60000 });
+  await ctx.close();
+});
+
+test('T-GBR-16 removed after a reveal: a revealed mark the next read drops leaves the first slot and the field', async ({ browser }) => {
+  test.setTimeout(300000);
+  let list: Snap = snap([...newer(5), ADA]);
+  const ctx = await phone(browser);
+  const page = await ctx.newPage();
+  await routeList(page, () => list);
+  await page.goto(PREVIEW + '/leaflink?mark=17#guestbook', { waitUntil: 'domcontentloaded' });
+  await waitPins(page);
+  await expect(page.locator('.jp-gb-done')).toHaveText('Ada', { timeout: 60000 });
+  await page.click('.jp-gb-pill--primary');
+  await page.waitForSelector('.jp-gb', { state: 'detached', timeout: 60000 });
+  await expect(page.locator('.jp-pins [data-pin-key="mark:17"]')).toHaveCount(1, { timeout: 60000 });
+  // The issue closes; the same visit opens the address again.
+  list = snap(newer(5));
+  await page.evaluate(() => {
+    history.pushState(null, '', '/leaflink?mark=17#guestbook');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.locator('.jp-gb-done')).toHaveText(C['C-GB-ABSENT'], { timeout: 60000 });
+  await page.click(`text=${C['C-GB-CLOSE']}`);
+  await page.waitForSelector('.jp-gb', { state: 'detached', timeout: 60000 });
+  await expect(page.locator('.jp-pins [data-pin-key="mark:17"]')).toHaveCount(0, { timeout: 60000 });
+  const keys = await page.locator('.jp-pins [data-pin]').evaluateAll((els) => els.map((e) => e.getAttribute('data-pin-key')));
+  expect(keys).toEqual(['mark:100', 'mark:101', 'mark:102', 'mark:103', 'mark:104'].slice(0, T.guestbook.shared.pinsShown));
   await ctx.close();
 });
 

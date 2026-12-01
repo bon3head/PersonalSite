@@ -222,7 +222,9 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
     lastSig.current = null;
     setListOpen(false);
     openedAt.current = performance.now();
-    void readShared().then(setShared);
+    // A receipt's fresh read wins over the page-load read, whichever
+    // lands last (DESIGN 6.14 Receipts: reading).
+    void readShared().then((s) => setShared((cur) => (cur.source === 'github' && s.source !== 'github' ? cur : s)));
     document.documentElement.setAttribute('data-gb', 'open');
     shownRef.current = null;
     director.open();
@@ -460,17 +462,17 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
     const canShow = !!found && !!field?.guestbook;
     return (
       <>
-        {/* A found mark's name is the visitor's words, never a status:
-            the status is C-GB-FOUND under it (DESIGN 6.14 Receipts). */}
-        <p className="jp-gb-done" role={found ? undefined : 'status'} tabIndex={-1} data-gb-focus ref={doneRef}>
-          {found ? found.name : C[RECEIPT_NOTE[receipt.state as keyof typeof RECEIPT_NOTE]]}
-        </p>
-        {found?.line && <p className="jp-gb-receipt-line">{found.line}</p>}
-        {found && (
-          <p className="jp-gb-note" role="status">
-            {C['C-GB-FOUND']}
+        {/* One status region for every receipt state, mounted once, so the
+            found result is announced like the others. A found mark's name
+            is the visitor's words: C-GB-FOUND under it is the status
+            (DESIGN 6.14 Receipts). */}
+        <div className="jp-gb-receipt" role="status">
+          <p className="jp-gb-done" tabIndex={-1} data-gb-focus ref={doneRef}>
+            {found ? found.name : C[RECEIPT_NOTE[receipt.state as keyof typeof RECEIPT_NOTE]]}
           </p>
-        )}
+          {found?.line && <p className="jp-gb-receipt-line">{found.line}</p>}
+          {found && <p className="jp-gb-note">{C['C-GB-FOUND']}</p>}
+        </div>
         <div className="jp-gb-row">
           {found && (
             <button
