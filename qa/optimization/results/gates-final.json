@@ -1,0 +1,16 @@
+{
+ "build": 0,
+ "lint": 0,
+ "theme": 0,
+ "banned": 0,
+ "pw": 1,
+ "sha": "95a4493c58b5d18e03f85fff011b6f7c9f77b569",
+ "clone": "cold clean clone, npm ci exit 0",
+ "seconds": 2059,
+ "playwright": "221 passed, 2 failed, 1 skipped (1 worker, local config, SwiftShader)",
+ "failures": [
+  "T-HERO-BAND-WALK (camera.spec.ts:596)",
+  "T-LL-3 tap responds within 300ms (leaflink.spec.ts:210)"
+ ],
+ "failures_note": "both fail on f202102 too (QA 4A, gates-base/pw-failing.log); not introduced by this PR"
+}
