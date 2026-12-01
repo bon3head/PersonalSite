@@ -6,7 +6,7 @@ Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on
 
 - Scope: `pinSpots` over the live field, 10 pins (the full 5 own + 5 shared ledger), accept always true, no blocked lanes, one layout at rest per run.
 - Observable contract: the spots placed (lane, point, links for every pin) are identical. Placement hash (FNV-1a over all of them) per layout, base and candidate: server 75b31150 = 75b31150, leaflink 1666ec63 = 1666ec63, sidequests 93c0f721 = 93c0f721, scatter 3b45ccce = 3b45ccce.
-- Differential oracle: T-OPT-1 (135,315 queries over 8 tip shapes against the shipped linear scan, in Node) and T-OPT-2 (11,187 queries x 3 exclude sets per layout against the f202102 loop over laneTip, on the real field). I-TIP-1 in INVARIANTS.md has the argument for why it holds beyond the tested points.
+- Differential oracle: T-OPT-1 (135,315 queries over 8 tip shapes against the shipped linear scan, in Node) and T-OPT-2 (11,187 queries x 3 exclude sets per layout against the f202102 loop over laneTip, on the real field). I-TIP-1 in INVARIANTS.md has the argument for why it holds beyond the tested points. The independent judge broke the first version with exact ties seen from far outside the grid (no strictly nearer lane was ever missed); the stop rule's slack was fixed in 0a41592 and T-OPT-1b replays the case. The timings in the table were taken before that fix; the fix only makes the loop stop later in the far-outside case, and QA re-measures on the final SHA.
 - Change: `nearestLane` searched every lane on every call (6,144 laneTip blends per call; a re-pick makes hundreds of calls). It now searches a grid index of the tips, built once per layout state (`src/world/tipIndex.ts`) and rebuilt when the layout data or any weight changes.
 - Measurement (median per re-pick, n = 20 samples of 10 calls each):
 
@@ -46,7 +46,7 @@ Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on
 
 | what | category | evidence it is dead | blast radius checked |
 |---|---|---|---|
-| `troika-three-text` dependency (package.json, lock, vite manualChunks, S00 row) | unused dependency | its last import went away with the server words (d59c8db); `grep -r troika src tests tools api` empty; dist on f202102 carried 0 bytes of it | build, lint, tsc, cold clean-clone `npm ci && npm run build` |
+| `troika-three-text` dependency (package.json, lock, vite manualChunks, S00 row) | unused dependency | its last import went away with the server words (d59c8db); `grep -r troika src tests tools api` empty; dist on f202102 carried 0 bytes of it | build, tsc, cold clean-clone `npm ci && npm run build`; lint was red at 6d4820e for an unrelated reason (a banned word in a new comment, judge F1), fixed in 0a41592 |
 | `tools` block in public/brand/manifest.json and the code that wrote it | dead output | nothing reads `manifest.tools` (`grep -rn "\.tools" src tools tests api`); every build rewrote a tracked public file with machine-specific paths, dirtying the tree | build twice, tree stays clean |
 
 Spec edits that ride with this PR, both marked needs Justin: DESIGN.md 1.11.1 (6.14 rate limits: the cap is best effort, c + k under overlap, stated with its created versus updated assumption) and S00 1.0.6 (troika row removed).

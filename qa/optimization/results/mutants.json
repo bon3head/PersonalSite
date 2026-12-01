@@ -137,7 +137,7 @@
   "exit": 1,
   "red": true,
   "timeout": false,
-  "first_failure": "Error: case 47 (seed 102659395): own pin #104 opened for #17 | own [{\"id\":100,\"name\":\"Bo\",\"line\":\"y\",\"seed\":1,\"at\":\"2026-11-20T00:00:00.000Z\"},{\"name\":\"Ada\",\"line\":\"\",\"seed\":1,\"at\":\"2026-11-20T00:00:00.001Z\"},{\"id\":104,\"name\":\"Ada\",\"line\":\""
+  "first_failure": "Error: case 0 (seed 516098467): own #17 hid twin #104 | own [{\"id\":17,\"name\":\"Ada\",\"line\":\"\",\"seed\":2,\"at\":\"2026-11-20T00:00:00.000Z\"}] featured undefined"
  },
  {
   "id": "M15-featseed",
@@ -147,7 +147,7 @@
   "exit": 1,
   "red": true,
   "timeout": false,
-  "first_failure": "Error: case 2 (seed 848053767): revealed #104 not first shared (got mark:100) | own [] featured 104"
+  "first_failure": "Error: case 11 (seed 18498021): revealed #102 not first shared (got mark:17) | own [{\"name\":\"Ada\",\"line\":\"x\",\"seed\":1,\"at\":\"2026-11-20T00:00:00.000Z\"},{\"id\":101,\"name\":\"Bo\",\"line\":\"y\",\"seed\":2,\"at\":\"2026-11-20T00:00:00.001Z\"},{\"id\":100,\"nam"
  },
  {
   "id": "M16-anyid",
@@ -168,5 +168,25 @@
   "red": true,
   "timeout": false,
   "first_failure": "Error: 1: 201 {\"ok\":true,\"where\":\"shared\"}"
+ },
+ {
+  "id": "M18-slack",
+  "why": "ring stop slack scaled by the grid only (first version; judge F2)",
+  "mutation": "src/world/tipIndex.ts: 'const safe = bound - (mag + bound) * slackFactor;\\n    if (safe > 0 && bestD < safe * safe * (1 - slackFactor)) break;' -> 'const safe = bound - cell * (nx + nz) * Number.EPSILON * 4;\\n    if (safe > 0 && bestD < safe * safe) break;'",
+  "check": "-c mut.config.ts tests/tip-index.test.ts -g T-OPT-1b",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: judge F2 q=(-7806.3464087832235,1003.8688314291088) want 8 got 20"
+ },
+ {
+  "id": "M19-passthru",
+  "why": "any open pin is redirected to the own copy of the revealed mark",
+  "mutation": "src/chrome/PinsLayer.tsx: 'openKey: ownOfFeatured && openAt === featuredKey ? ownOfFeatured.key : openAt,' -> 'openKey: ownOfFeatured ? ownOfFeatured.key : openAt,'",
+  "check": "-c mut.config.ts tests/pins.property.test.ts -g P-PIN-2",
+  "exit": 1,
+  "red": true,
+  "timeout": false,
+  "first_failure": "Error: case 35 (seed 204489126): openAt null became own:2026-11-20T00:00:00.001Z:2 | own [{\"id\":102,\"name\":\"Ada\",\"line\":\"\",\"seed\":2,\"at\":\"2026-11-20T00:00:00.000Z\"},{\"id\":99,\"name\":\"Bo\",\"line\":\"x\",\"seed\":2,\"at\":\"2026-11-20T00:00:00.001Z\"},{"
  }
 ]
