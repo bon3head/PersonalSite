@@ -51,6 +51,12 @@ MUTANTS = [
      'const candidates = featured ? [featured, ...others.filter((s) => s.id !== featured.id)] : others;',
      'const twin = featured ? others.find((s) => s.seed === featured.seed) ?? featured : null; const candidates = twin ? [twin, ...others.filter((s) => s.id !== twin.id)] : others;',
      'tests/pins.property.test.ts', 'P-PIN-2'),
+    ('M16-anyid', 'the 201 copies whatever number GitHub sent', 'api/sign.js',
+     'const id = Number.isSafeInteger(created?.number) && created.number > 0 ? created.number : undefined;',
+     'const id = created?.number ?? undefined;', 'tests/invariants.test.ts', 'P-SIGN-1'),
+    ('M17-noid', 'the 201 never carries the issue number (parent of 45b7706)', 'api/sign.js',
+     "return reply(201, id ? { ok: true, where: 'shared', id } : { ok: true, where: 'shared' });",
+     "return reply(201, { ok: true, where: 'shared' });", 'tests/invariants.test.ts', 'P-SIGN-1'),
 ]
 
 os.makedirs(OUT, exist_ok=True)

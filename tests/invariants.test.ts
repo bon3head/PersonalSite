@@ -222,3 +222,52 @@ test('I-PULL-1: the pull dedupes by number, sorts newest first, caps at listMax 
   }
   expect(failures, failures.join('\n')).toEqual([]);
 });
+
+// ---------- P-SIGN-1: a 201 carries an id only for a real issue number (L49, G02) ----------
+// Domain: every create answer GitHub could send back for a filed issue:
+// number as a positive safe integer, the safe-integer edge, past it, zero,
+// negative, fractional, numeric string, null, missing, a non-JSON body,
+// an empty body. Observer: the function's status and JSON. Property: the
+// status is 201 (the issue was filed), and id is present iff number is a
+// positive safe integer, and then equals it. Red run on the parent of
+// 45b7706 (201 never carried an id) and on the mutant that copies any
+// number through (qa/optimization/mutate.py M16).
+test('P-SIGN-1: a 201 carries the issue number exactly when GitHub gave a positive safe integer', async () => {
+  const answers: Array<{ label: string; body: string; id?: number }> = [
+    { label: '1', body: '{"number":1}', id: 1 },
+    { label: '17', body: '{"number":17}', id: 17 },
+    { label: 'max safe', body: `{"number":${Number.MAX_SAFE_INTEGER}}`, id: Number.MAX_SAFE_INTEGER },
+    { label: 'max safe + 1', body: `{"number":${Number.MAX_SAFE_INTEGER + 1}}` },
+    { label: '0', body: '{"number":0}' },
+    { label: '-3', body: '{"number":-3}' },
+    { label: '2.5', body: '{"number":2.5}' },
+    { label: '"12"', body: '{"number":"12"}' },
+    { label: 'null', body: '{"number":null}' },
+    { label: 'missing', body: '{"id":99}' },
+    { label: 'array', body: '[17]' },
+    { label: 'not json', body: 'filed' },
+    { label: 'empty', body: '' },
+  ];
+  // Seeded extra integers on both sides of the boundary.
+  for (let s = 0; s < 40; s++) {
+    const n = (hash32(s, 21) % 2000) - 1000;
+    answers.push({ label: `seeded ${n}`, body: `{"number":${n}}`, id: n > 0 ? n : undefined });
+  }
+  await withEnv(async () => {
+    const real = globalThis.fetch;
+    const failures: string[] = [];
+    try {
+      for (const [i, a] of answers.entries()) {
+        globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) =>
+          (init?.method ?? 'GET') === 'GET' ? Response.json([]) : new Response(a.body, { status: 201 })) as typeof fetch;
+        const res = await handle(req(`198.51.100.${i + 1}`));
+        const got = (await res.json()) as { id?: unknown };
+        const want = a.id === undefined ? { ok: true, where: 'shared' } : { ok: true, where: 'shared', id: a.id };
+        if (res.status !== 201 || JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${a.label}: ${res.status} ${JSON.stringify(got)}`);
+      }
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+});
