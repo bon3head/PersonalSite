@@ -38,6 +38,8 @@ interface OracleResult {
   weights: number[];
   queries: number;
   mismatches: string[];
+  distinct: number;
+  selfMiss: number;
 }
 
 // Runs in the page: the oracle over the current weights.
@@ -94,7 +96,14 @@ async function oracle(page: Page, grid: number): Promise<OracleResult> {
       count++;
       if (want !== got && mismatches.length < 5) mismatches.push(`q=(${x},${z}) set#${e}: want ${want} got ${got}`);
     }
-    return { weights: [...(window as any).__lanefield.weights()], queries: count, mismatches };
+    // Independent of laneTip's own correctness: every layout's 6,144
+    // tips are distinct points (checked here), so a query at lane l's tip
+    // must answer l. A laneTip that read the zeroed initial layout array
+    // (fixed 2026-11-13: every pick was lane 0) fails this, not the oracle.
+    const distinct = new Set(tips.map((t) => `${t[0]},${t[1]}`)).size;
+    let selfMiss = 0;
+    for (let l = 0; l < n; l += 3) if (gb.nearestLane(tips[l][0], tips[l][1], new Set()) !== l) selfMiss++;
+    return { weights: [...(window as any).__lanefield.weights()], queries: count, mismatches, distinct, selfMiss };
   }, grid);
 }
 
@@ -110,6 +119,8 @@ for (const layout of ['server', 'leaflink', 'sidequests', 'scatter']) {
     console.log(`T-OPT-2 ${layout}: ${r.queries} queries, weights ${r.weights.join(',')}`);
     expect(r.weights.filter((w) => w === 1).length).toBe(1);
     expect(r.mismatches, r.mismatches.join('\n')).toEqual([]);
+    expect(r.distinct).toBe(6144);
+    expect(r.selfMiss).toBe(0);
   });
 }
 
