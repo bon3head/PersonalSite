@@ -18,7 +18,6 @@ import {
   rng,
   generate,
   type LeaflinkSideData,
-  type LeaflinkEdgeData,
 } from './layouts/leaflink';
 import type { Lanefield } from './types';
 import type { SceneController } from '../travel';
