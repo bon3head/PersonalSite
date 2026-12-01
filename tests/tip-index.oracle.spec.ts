@@ -17,7 +17,13 @@ const BASE = `http://localhost:${PORT}`;
 let vite: ChildProcess | null = null;
 
 test.beforeAll(async () => {
-  vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: process.cwd(), stdio: 'pipe' });
+  // A server already on the port would be some other checkout's code: the
+  // oracle would test the wrong build and pass (it did, once, in the
+  // mutation runs). Refuse to start instead.
+  const busy = await fetch(`${BASE}/`).then(() => true, () => false);
+  if (busy) throw new Error(`port ${PORT} is already serving; stop that server first`);
+  // Own process group, so afterAll stops vite itself, not only npx.
+  vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: process.cwd(), stdio: 'pipe', detached: true });
   const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     try {
@@ -31,7 +37,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  if (vite) vite.kill('SIGTERM');
+  if (vite?.pid) process.kill(-vite.pid, 'SIGTERM');
 });
 
 interface OracleResult {
