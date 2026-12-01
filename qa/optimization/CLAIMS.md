@@ -50,3 +50,5 @@ Every number here is FIXTURE evidence from the cloud container (Chromium 1243 on
 | `tools` block in public/brand/manifest.json and the code that wrote it | dead output | nothing reads `manifest.tools` (`grep -rn "\.tools" src tools tests api`); every build rewrote a tracked public file with machine-specific paths, dirtying the tree | build twice, tree stays clean |
 
 Spec edits that ride with this PR, both marked needs Justin: DESIGN.md 1.11.1 (6.14 rate limits: the cap is best effort, c + k under overlap, stated with its created versus updated assumption) and S00 1.0.6 (troika row removed).
+
+Shipped bytes: the deletions remove 0 shipped bytes (troika was already tree-shaken out; the manifest block is not served to visitors' JS). The tip index adds code: dist JS 1,216,163 to 1,218,182 bytes (+2,019), gzip 355,684 to 356,597 (+913), f202102 against a cold clean clone of the candidate. The deletion claim is about maintained code and build hygiene, not download size.
