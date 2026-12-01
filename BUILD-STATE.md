@@ -315,3 +315,61 @@ commit:
 tests:
 receipts:
 notes:
+
+## Critique 2026-11-12 (guestbook/critique-2026-11-12-brief.md)
+status: review (draft PR), item 1 BLOCKED
+agent: cloud thread "Fix guestbook after Nov 12 critique"
+commit: c237d1f (spec), d59c8db (code items 2 and 3), c8c762e (T-GB-8)
+tests:
+- Item 2 mark color: T-GB-7 PASS (two signs, pool color from the sign seed, replayed by markPoolHex, glyph and lane carry it).
+- Item 3 nodes only: T-SRV-4, T-SRV-4b (no stack names in dist/ scripts or token JSON), T-SRV-7 PASS. T-GB-6 PASS reading nodes.
+- Item 5 show the box: T-GB-8 PASS at 390px (phone) and 1440px on server, leaflink, sidequests.
+receipts: qa/critique-2026-11-12/
+notes:
+- BLOCKED: item 1, field restart on name focus on desktop web, not reproduced. Traced __guestbook (openSeed, dolly, phase), the camera pose and DOM mutations while clicking the name input and typing at 1440x900 on server and sidequests (dev build, SwiftShader): one open seed, no re-dolly, no remount. Live site is unreachable from the cloud sandbox. Need a screen recording or steps (browser, scene, how the sheet was opened) before fixing (DESIGN 6.14). Lead to check first: if the sheet opens before the field arrives (requestIdleCallback can wait on desktop Chrome, Safari uses setTimeout 0), GuestbookSheet rebinds the director and the dolly restarts from rest.
+- Item 4 RESOLVED 2026-11-12 from Justin's iPhone screenshots (qa/critique-2026-11-12/justin-iphone-*.png): the bulge is the guestbook part on the flat ground scenes (one huge ring of pushed lanes), not page overflow; page height was always equal to the viewport. Fix: DESIGN 6.14 Part per scene, guestbook.part.layoutScale (server 1, others 0). T-GB-9 PASS at 390px and 1440px on leaflink, sidequests, server. Before/after: qa/critique-2026-11-12/before-leaflink-430-open.png, after-*-430-open.png.
+- C-SRV-ALT: Justin said "don't name the gpu" (2026-11-12); S09 1.7.0 reads "one per CUDA core on its GPU". T-SRV-4b now also checks RTX 3070. C-WHO-PLACE (Smithtown, NY) stays: whoami is out of scope per the brief.
+- Finding, not fixed (out of scope): at 390px with a fine pointer (narrow desktop window) the keymap overflows; whoami and contact sit at x 402 to 607, off screen, so Contact and Leave a mark cannot be reached there. Phones (coarse) are fine.
+- Full gates 2026-11-13 (local Chromium config, run in parts after two container restarts): build, lint, theme:check, banned-scan dist PASS; Playwright 176 of 177 PASS. T-S02-5 (principal shift) fails, as on base (SwiftShader, recorded in the guestbook build notes). T-LL-3 (tap within 300ms) failed once in the long run and passed on rerun with its file (8/8). Logs: /tmp gate logs, not kept.
+- T-GB-4 failed once in the targeted run (letters 0 after a 3s wait on SwiftShader) and passed alone; timing, not logic.
+
+## QA round 2, 2026-11-13 (Justin's iPhone QA of the PR #11 preview)
+status: review (draft PR #11). Design change (DESIGN 1.9.0 pins, S05 1.5.0 visitor names on server) APPROVED by Justin 2026-11-13 ("that's perfect"). Copy (S09) unchanged by this round.
+agent: cloud thread "Fix guestbook after Nov 12 critique"
+commits: 9d3cfd5, 95433de, 92bdde5 and the round-2 spec commit (spec); 1044b9b, 6190790 and the round-2 code commit (code)
+tests:
+- Guestbook, server, chrome, travel files: 39 of 39 PASS (exit 0) after the last code change. T-GB-10 alone 8 of 8 PASS.
+- Full Playwright run on 6190790: 175 of 178 PASS, 1 skipped. T-S02-5 (principal shift) fails as on base (SwiftShader). T-GB-10 failed there and was fixed after (below).
+receipts: qa/critique-2026-11-13/ (phone screenshots: typing, signed, closed, contact over the pin, server with two pins)
+notes:
+- Marks are pins (DESIGN 6.14 Pins): disc on a lane tip plus a one-line name, link lanes bend in; every stored signature is a pin on every scene, through whoami, contact, travel and reload; tap shows the line. Server node groups rest and stay (6.15). Panel compacts while the keyboard is up.
+- Bugs found by the new tests and fixed: lanefield laneTip read the zeroed initial layout (every pick was lane 0); server tips stack in height, so the pin gap is 3D; spots never re-picked after travel; spots picked before the readout laid out; idle sway re-picked pins at rest (at-rest recheck now only for kept-clear boxes, with pin.gapPx slack); labels of two pins could touch (screen check against earlier pins).
+- K-SRV-4 exception (S05 1.5.0): visitor names show on server as pins. Needs Justin.
+- Finding, not fixed: React hydration error #418 on every page load of the production build; present on astryx-polish-r2 too (checked in a worktree), so not from this PR.
+- Finding, still open: the keymap overflows at 390px (contact cut at the right edge) in the phone screenshots too.
+- Item 1 (desktop restart on name focus) still BLOCKED, see above.
+
+## Shared guestbook marks (DESIGN 1.10.0, 2026-11-16)
+status: draft PR, waiting on Justin (copy approval, setup)
+branch: claude/project-thread-bhlf0v (base claude/project-thread-a4xxhr, PR #11)
+tests:
+- tests/guestbook.shared.spec.ts T-GBS-1..6: PASS 9 of 9 (filter, function with GitHub faked, build pull, sheet notes and count, pins cap and dedupe).
+- tests/guestbook.spec.ts + tests/chrome.spec.ts: 18 of 19 in one run; T-GB-2 timed out waiting for the second sign under SwiftShader load and passes alone, on this branch and on the base.
+- npm run build, npm run lint, npx tsc --noEmit: PASS, exit 0.
+notes:
+- Docs ingest: guestbook/shared/DOCS-INGEST.md. Setup: guestbook/shared/SETUP.md.
+- S09 1.8.0 strings (C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL, C-GB-LEDGER reworded) are proposed until Justin approves.
+- Not verified from the sandbox: a live function run, issue filing, Action run and deploy hook (no deploy; Justin runs SETUP.md section 6).
+- Not run: the judge seat and npm run gates (the PR stays draft until both).
+
+## Mark receipts and the shared-marks release (DESIGN 1.11.0, S09 1.9.0, 2026-12-01)
+status: copy approved by Justin 2026-12-01; release authorized by Justin 2026-12-01 (merge through PR #12 into astryx-polish-r2)
+branch: claude/project-thread-hagjno (from f092745, the PR #12 head), pushed to claude/project-thread-bhlf0v for PR #12
+tests:
+- tests/guestbook.receipts.spec.ts T-GBR-1..16 plus tests/guestbook.shared.spec.ts: 32 of 32 PASS (exit 0) on 87c2b35.
+- Full gate sequence on 87c2b35 (local browser config, no GUESTBOOK_TOKEN): 205 passed, 4 failed, 1 skipped. All 4 in tests/guestbook.spec.ts: T-GB-2 and T-GB-7 clicked `text=Sign again`, which now also matches the C-GB-OFFLINE note, so they click the button by role; T-GB-5 assumed the reduced-motion pin is on a lane tip, but the taller panel (C-GB-DISCLOSE) puts the well's tip outside the free region, so DESIGN 6.14's free-region fallback applies and the test now checks that rule (on a tip, or lane -1 and in view above the panel); T-GB-10 read the own pin's line, which 1.11.0 extends with C-GB-LOCAL.
+- T-GB-10 is intermittent under SwiftShader: one inView failure (label past the right edge after re-picks) in a solo guestbook.spec run, then a solo pass in 9.3 minutes. Trace kept in the scratch copy noted in qa/guestbook-receipts/RECEIPTS.md.
+- Judge seat, two loops (fresh context, read-only): loop 1 REQUEST CHANGES (one major: a removed shared mark stayed on the field in the same visit), loop 2 APPROVE WITH MINORS. Findings and dispositions: qa/guestbook-receipts/RECEIPTS.md.
+notes:
+- Known limits written into DESIGN 6.14 Receipts: an answer after shared.timeoutMs is lost (OFFLINE, no id); a refusal for an earlier attempt after Sign again changes nothing on screen; a legacy own mark whose line the server whitespace-collapses shows as two pins; the caps are best effort under concurrency.
+- Not verified from the sandbox: GitHub's live create answer carrying `number`, Action job-level concurrency skip behavior, end to end latency (owner smoke, SETUP 6).

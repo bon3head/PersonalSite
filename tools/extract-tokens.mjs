@@ -84,6 +84,19 @@ writeFileSync(
   `${JSON.stringify(tokens, null, 2)}\n`,
 );
 
+// Guestbook shared marks (DESIGN 6.14): the Vercel Function and the
+// build pull are plain Node, outside src/, so they read this module.
+mkdirSync(join(root, 'api'), { recursive: true });
+const gb = tokens.guestbook;
+writeFileSync(
+  join(root, 'api/_guestbook.generated.js'),
+  `${tsHeader}export const G = ${JSON.stringify(
+    { nameMaxChars: gb.nameMaxChars, lineMaxChars: gb.lineMaxChars, ...gb.shared },
+    null,
+    2,
+  )};\n`,
+);
+
 // CSS custom properties: regime colors as --jp-void-ground etc., type
 // display tokens, gutters, keymap heights, durations, easings.
 const lines = [`/* GENERATED from spec/astryx/DESIGN.md v${version}. Do not edit. */`, ':root {'];
@@ -131,7 +144,9 @@ push('--jp-duration-gb-panel', `${tokens.guestbook.ms.panel}ms`);
 push('--jp-gb-pill-radius', `${tokens.guestbook.pillRadiusPx}px`);
 push('--jp-gb-panel-depth', `${tokens.guestbook.panelDepthPx}px`);
 push('--jp-gb-perspective', `${tokens.guestbook.perspectivePx}px`);
-push('--jp-gb-glyph-max', `${tokens.guestbook.mark.glyphPx[1]}px`);
+push('--jp-gb-pin-radius', `${tokens.guestbook.pin.radiusPx}px`);
+push('--jp-gb-pin-gap', `${tokens.guestbook.pin.gapPx}px`);
+push('--jp-gb-pin-hit', `${tokens.guestbook.pin.hitPx}px`);
 push('--jp-gb-focus-rule', `${tokens.guestbook.focusRulePx}px`);
 push('--jp-sheet-max-width', `${tokens.chrome.sheetMaxWidthPx}px`);
 lines.push('}');
