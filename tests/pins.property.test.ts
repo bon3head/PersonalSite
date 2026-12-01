@@ -146,8 +146,19 @@ test('P-PIN-2: a revealed or listed mark is chosen by issue number, never by see
       at: `2026-11-20T00:00:00.00${i}Z`,
     }));
     const featured = others.length && hash32(s, 9, 0) % 4 ? others[hash32(s, 10, 0) % others.length] : null;
-    const openAt = featured ? sharedKey(featured.id as number) : null;
-    const { pins, openKey, focus } = pinList(own, others, featured, openAt, openAt);
+    // openAt and focusKey: usually the revealed mark's key (the reveal
+    // path), sometimes another mark's key or none (a pin opened by tap),
+    // drawn independently so the pass-through branch is exercised.
+    const featuredKey = featured ? sharedKey(featured.id as number) : null;
+    const anyKey = (k: number): string | null => {
+      const r = hash32(s, k, 0) % 4;
+      if (r === 0) return null;
+      if (r === 3 || !featuredKey) return sharedKey(pick(IDS, s, k, 1));
+      return featuredKey;
+    };
+    const openAt = anyKey(11);
+    const focusKey = hash32(s, 13, 0) % 3 ? openAt : anyKey(12);
+    const { pins, openKey, focus } = pinList(own, others, featured, openAt, focusKey);
     cases++;
     const fail = (why: string): void => {
       if (failures.length < 6) failures.push(`case ${c} (seed ${s}): ${why} | own ${JSON.stringify(own)} featured ${featured?.id}`);
@@ -162,11 +173,19 @@ test('P-PIN-2: a revealed or listed mark is chosen by issue number, never by see
       if (o.id === undefined) continue;
       for (const m of others) {
         const hidden = !shared.some((p) => p.sig.id === m.id);
-        const ownsIt = own.some((x) => sameMark(x, m));
+        // Written out from DESIGN 6.14 Identity, not by calling sameMark:
+        // a numbered own record owns that number; a legacy one owns a mark
+        // with the same seed, name and line.
+        const ownsIt = own.some((x) => (x.id !== undefined ? x.id === m.id : x.seed === m.seed && x.name === m.name && x.line === m.line));
         if (m.id !== o.id && !ownsIt && hidden && shared.length < T.guestbook.shared.pinsShown) fail(`own #${o.id} hid twin #${m.id}`);
       }
     }
-    if (featured) {
+    // Pass-through: anything but the revealed mark's key reaches the
+    // layer unchanged.
+    const ownCopy = featured ? pins.find((p) => p.own && sameMark(p.sig, featured)) : undefined;
+    if (!(ownCopy && openAt === featuredKey) && openKey !== openAt) fail(`openAt ${openAt} became ${openKey}`);
+    if (!(ownCopy && focusKey === featuredKey) && focus !== focusKey) fail(`focusKey ${focusKey} became ${focus}`);
+    if (featured && openAt === featuredKey && focusKey === featuredKey) {
       const mine = pins.find((p) => p.own && sameMark(p.sig, featured));
       if (!mine) {
         const first = shared[0];

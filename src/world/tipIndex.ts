@@ -5,7 +5,7 @@
 // ground grid of square cells, and a query walks rings of cells outward
 // from the query point until no unvisited cell can hold a nearer tip.
 //
-// Contract (tests/tip-index.test.ts, tests/tip-index.oracle.spec.ts): for
+// Contract (tests/tip-index.test.ts and the browser check beside it): for
 // any tips, query point and exclude set, nearestInIndex returns exactly
 // what the linear scan returned: the lowest lane index among the lanes at
 // the least squared ground distance (x, z), skipping excluded lanes, or -1
@@ -95,9 +95,14 @@ export function nearestInIndex(ix: TipIndex, x: number, z: number, exclude: Read
   // finite tip is inside the box, so this adds to any gap on the other axis.
   const outX = Math.max(0, x0 - x, x - (x0 + nx * cell));
   const outZ = Math.max(0, z0 - z, z - (z0 + nz * cell));
-  // Slack for the rounding in cellOf's division: a tip on a cell edge can
-  // land one cell over, so the bound gives up an ulp-scale margin.
-  const slack = cell * (nx + nz) * Number.EPSILON * 4; // lit-ok: rounding slack factor
+  // Slack for rounding. A tip on a cell edge can land one cell over
+  // (cellOf's division), and a computed distance can sit below the true
+  // one by a few ulps of the coordinates involved (the subtractions) and of
+  // the distance itself (the squares). So the margin scales with the
+  // largest magnitude in play, not with the grid alone: a query far outside
+  // the box once stopped early past an exactly tied lower lane (judge F2).
+  const mag = Math.abs(x) + Math.abs(z) + Math.abs(x0) + Math.abs(z0) + cell * (nx + nz);
+  const slackFactor = Number.EPSILON * 16; // lit-ok: rounding slack factor
   const rings = Math.max(nx, nz);
   for (let r = 0; r < rings; r++) {
     // Ring r: the cells at Chebyshev distance r from (qx, qz).
@@ -119,8 +124,8 @@ export function nearestInIndex(ix: TipIndex, x: number, z: number, exclude: Read
     if (qz - r - 1 >= 0) bound = Math.min(bound, Math.hypot(Math.max(0, z - (z0 + (qz - r) * cell)), outX));
     if (qz + r + 1 < nz) bound = Math.min(bound, Math.hypot(Math.max(0, z0 + (qz + r + 1) * cell - z), outX));
     if (bound === Infinity) break;
-    const safe = bound - slack;
-    if (safe > 0 && bestD < safe * safe) break;
+    const safe = bound - (mag + bound) * slackFactor;
+    if (safe > 0 && bestD < safe * safe * (1 - slackFactor)) break;
   }
   return best;
 }

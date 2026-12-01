@@ -1,6 +1,6 @@
 # S02 Lanefield engine: the 6,144-lane world
 
-Version 1.0.1, 2026-10-30. Depends on: S00, DESIGN.md sections 1, 6, 8, 12 (`world`). Blocks: S03, S05, S06, S07, S08, S10, S11.
+Version 1.0.2, 2026-12-01. Depends on: S00, DESIGN.md sections 1, 6, 8, 12 (`world`). Blocks: S03, S05, S06, S07, S08, S10, S11.
 
 ## 1. Purpose
 
@@ -255,7 +255,7 @@ Color uniforms are raw sRGB components, not linearized: `new THREE.Vector3(r / 2
 - Loop: `requestAnimationFrame`. Each frame: compute `dt`, run travel tween, camera, `onFrame` callbacks, update uniforms, render. No allocation inside the frame (preallocate vectors).
 - `document.visibilitychange` hidden: stop the loop; visible: restart and reset `dt` to avoid a jump.
 - Reduced motion: demand mode. Render once after `ready`, after each `travelTo`, on resize, and on interaction callbacks. `uFrozen = 1`.
-- Shaders: compile every material at init with `await renderer.compileAsync(scene, camera)` before the first visible frame, including pins, markers and the troika text material (add one hidden instance of each so it compiles). Nothing compiles during travel or interaction (G-PERF checks `renderer.info.programs.length` is constant after `ready`).
+- Shaders: compile every material at init with `await renderer.compileAsync(scene, camera)` before the first visible frame, including pins and markers (add one hidden instance of each so it compiles). Nothing compiles during travel or interaction (G-PERF checks `renderer.info.programs.length` is constant after `ready`).
 
 ## 7. Tween, spring, damp (`src/world/tween.ts`, verbatim)
 
@@ -318,7 +318,7 @@ Test: `easeSignature(0.3)` is between 0.80 and 0.86 (this is what puts 80% of tr
 - WebGL2 missing (`canvas.getContext('webgl2')` is null) or `?world=0`: `createLanefield` returns null; S10 shows the poster and C-NOGL.
 - Worker error or lane-count assertion failure: same as missing WebGL2, and `console.error('[lanefield] layout failed', detail)`.
 - `webglcontextlost`: `preventDefault()`, stop loop, show the poster under the canvas. `webglcontextrestored`: re-upload textures from the cached Float32Arrays, recompile, resume. Test with `WEBGL_lose_context`.
-- `dispose()`: dispose geometry, material, textures, troika text, renderer; remove listeners; terminate worker. The site never disposes in normal use (one world for the whole visit); `dispose` exists for tests and HMR.
+- `dispose()`: dispose geometry, material, textures, renderer; remove listeners; terminate worker. The site never disposes in normal use (one world for the whole visit); `dispose` exists for tests and HMR.
 
 ## 12. Kill criteria
 
@@ -350,3 +350,4 @@ U-S02-1: real-device frame times (Justin's phone) are not measurable from a clou
 
 - 1.0.0, 2026-10-30: initial.
 - 1.0.1, 2026-10-30: T-S02-5 corrected. The test point was focus (0,0,2.2), which is not on the view axis, so its projection is not 0.5 + shift/2 (measured 0.909/0.939, hand-computed 0.924). The test point is now target, which is on the view axis by definition and projects to exactly 0.5 + shift[0]/2. The parenthetical was also wrong: 0.5 + 0.44/2 is 72%, not 66%. The shift mechanism itself was already verified exactly by B2's target projection.
+- 1.0.2, 2026-12-01 (optimization pass; proposed, needs Justin): troika text dropped from the compile and dispose lists; the site has drawn no in-scene text since the server words left (DESIGN 1.8.0) and troika left the stack in S00 1.0.6.

@@ -57,6 +57,12 @@ MUTANTS = [
     ('M17-noid', 'the 201 never carries the issue number (parent of 45b7706)', 'api/sign.js',
      "return reply(201, id ? { ok: true, where: 'shared', id } : { ok: true, where: 'shared' });",
      "return reply(201, { ok: true, where: 'shared' });", 'tests/invariants.test.ts', 'P-SIGN-1'),
+    ('M18-slack', 'ring stop slack scaled by the grid only (first version; judge F2)', 'src/world/tipIndex.ts',
+     'const safe = bound - (mag + bound) * slackFactor;\n    if (safe > 0 && bestD < safe * safe * (1 - slackFactor)) break;',
+     'const safe = bound - cell * (nx + nz) * Number.EPSILON * 4;\n    if (safe > 0 && bestD < safe * safe) break;', 'tests/tip-index.test.ts', 'T-OPT-1b'),
+    ('M19-passthru', 'any open pin is redirected to the own copy of the revealed mark', 'src/chrome/PinsLayer.tsx',
+     'openKey: ownOfFeatured && openAt === featuredKey ? ownOfFeatured.key : openAt,',
+     'openKey: ownOfFeatured ? ownOfFeatured.key : openAt,', 'tests/pins.property.test.ts', 'P-PIN-2'),
 ]
 
 os.makedirs(OUT, exist_ok=True)

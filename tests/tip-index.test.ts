@@ -174,3 +174,70 @@ test('T-OPT-3: the tip snapshot is rebuilt exactly when the layout data or a wei
   }
   expect(failures, failures.join('\n')).toEqual([]);
 });
+
+// T-OPT-1b: ties across cell edges seen from far away. Tips sit on cell
+// boundaries (and one ulp either side) and on the box edges; queries sit
+// on boundaries, inside cells, and up to 1e12 outside the box on one axis.
+// The independent judge found the first slack (scaled by the grid only)
+// let the ring search stop before an exactly tied lower lane when the
+// query was far outside (21 tips, query x = -7806.3, lane 8 versus 20);
+// that case is replayed first. The slack now scales with the magnitudes.
+test('T-OPT-1b: exact ties across cell edges from far outside the box resolve to the lowest lane', () => {
+  const f64 = new Float64Array(1);
+  const bits = new BigInt64Array(f64.buffer);
+  const nextUp = (v: number): number => {
+    if (v === 0) return Number.MIN_VALUE;
+    f64[0] = v;
+    bits[0] += v > 0 ? 1n : -1n;
+    return f64[0];
+  };
+  const nextDown = (v: number): number => -nextUp(-v);
+  const none = new Set<number>();
+  const failures: string[] = [];
+  let checked = 0;
+  const check = (tips: Float64Array, n: number, x: number, z: number, label: string): void => {
+    const ix = buildTipIndex(tips, n);
+    const exs: ReadonlySet<number>[] = [none, new Set([reference(tips, n, x, z, none)])];
+    for (const ex of exs) {
+      checked++;
+      const want = reference(tips, n, x, z, ex);
+      const got = nearestInIndex(ix, x, z, ex);
+      if (want !== got && failures.length < 5) failures.push(`${label} q=(${x},${z}) want ${want} got ${got}`);
+    }
+  };
+  // The judge's minimized counterexample.
+  const judge = [1000,0,1000,1009.618299293518,0,1008.1699731826782,1005.803247143663,0,1008.1699731826782,1003.8688314291089,0,1008.1699731826782,1003.8688314291088,0,1000,1005.8032471436633,0,1008.1699731826782,1001.9344157145542,0,1005.803247143663,1001.9344157145545,0,1000,1000,0,1001.9344157145543,1001.9344157145545,0,1008.1699731826782,1000,0,1007.7376628582177,1001.9344157145542,0,1008.1699731826782,1005.8032471436632,0,1000,1007.7376628582176,0,1000,1003.8688314291089,0,1000,1000,0,1001.9344157145543,1007.7376628582177,0,1000,1007.7376628582176,0,1007.7376628582177,1007.7376628582175,0,1000,1000,0,1007.7376628582175,1000,0,1005.803247143663]; // lit-ok: replayed counterexample
+  check(new Float64Array(judge), 21, -7806.3464087832235, 1003.8688314291088, 'judge F2'); // lit-ok: replayed query
+  for (let trial = 0; trial < 2000; trial++) {
+    const r = (i: number): number => unit(trial, 30, i);
+    let k = 0;
+    const n = 8 + Math.floor(r(k++) * 60);
+    const off = [0, 0.1, 3.7, 1e3, 12345.678][trial % 5];
+    const sx = 0.3 + r(k++) * 20;
+    const sz = 0.3 + r(k++) * 20;
+    const t = new Float64Array(n * 3);
+    t[0] = off; t[2] = off; t[3] = off + sx; t[5] = off + sz;
+    for (let l = 2; l < n; l++) { t[l * 3] = off + r(k++) * sx; t[l * 3 + 2] = off + r(k++) * sz; }
+    const ix0 = buildTipIndex(t, n);
+    const nudge = (v: number, m: number): number => (m === 1 ? nextUp(v) : m === 2 ? nextDown(v) : v);
+    for (let l = 2; l < n; l++) {
+      const bx = nudge(ix0.x0 + (1 + Math.floor(r(k++) * (ix0.nx - 1))) * ix0.cell, Math.floor(r(k++) * 3));
+      const bz = nudge(ix0.z0 + (1 + Math.floor(r(k++) * (ix0.nz - 1))) * ix0.cell, Math.floor(r(k++) * 3));
+      const e = Math.floor(r(k++) * 5);
+      t[l * 3] = e === 1 ? off : e === 2 ? off + sx : Math.min(off + sx, Math.max(off, bx));
+      t[l * 3 + 2] = e === 3 ? off : e === 4 ? off + sz : Math.min(off + sz, Math.max(off, bz));
+    }
+    const ix = buildTipIndex(t, n);
+    for (let q = 0; q < 40; q++) {
+      const bx = nudge(ix.x0 + Math.floor(r(k++) * (ix.nx + 1)) * ix.cell, Math.floor(r(k++) * 3));
+      const bz = nudge(ix.z0 + Math.floor(r(k++) * (ix.nz + 1)) * ix.cell, Math.floor(r(k++) * 3));
+      const far = Math.pow(10, r(k++) * 12) * (r(k++) < 0.5 ? -1 : 1);
+      const kind = q % 4;
+      const x = kind === 0 || kind === 1 ? bx : kind === 2 ? off + (far > 0 ? sx + far : far) : bx + (r(k++) - 0.5) * ix.cell;
+      const z = kind === 0 || kind === 2 ? bz : kind === 1 ? off + (far > 0 ? sz + far : far) : bz + (r(k++) - 0.5) * ix.cell;
+      check(t, n, x, z, `trial ${trial} n=${n}`);
+    }
+  }
+  expect(checked).toBeGreaterThan(100000);
+  expect(failures, failures.join('\n')).toEqual([]);
+});
