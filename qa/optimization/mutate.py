@@ -45,6 +45,12 @@ MUTANTS = [
      'tests/pins.property.test.ts', None),
     ('M13-nodelanes', 'pins may take lanes the server nodes hold (defect fixed in 6190790)', 'src/motion/pins.ts',
      'const taken = new Set<number>(blocked);', 'const taken = new Set<number>();', 'tests/pins.property.test.ts', None),
+    ('M14-legacyid', 'own/published identity ignores the issue number (pre-1.11.0 seed identity, fixed in 45b7706)', 'src/lib/guestbookStore.ts',
+     '  if (own.id !== undefined) return own.id === pub.id;\n', '', 'tests/pins.property.test.ts', 'P-PIN-2'),
+    ('M15-featseed', 'the revealed mark is found by seed, so a same-seed twin can take its slot', 'src/chrome/PinsLayer.tsx',
+     'const candidates = featured ? [featured, ...others.filter((s) => s.id !== featured.id)] : others;',
+     'const twin = featured ? others.find((s) => s.seed === featured.seed) ?? featured : null; const candidates = twin ? [twin, ...others.filter((s) => s.id !== twin.id)] : others;',
+     'tests/pins.property.test.ts', 'P-PIN-2'),
 ]
 
 os.makedirs(OUT, exist_ok=True)

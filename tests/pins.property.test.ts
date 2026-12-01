@@ -111,3 +111,74 @@ test('P-PIN-1: rest spots follow the rule, never share or take blocked lanes, ke
   console.log(`P-PIN-1: ${pins} pins checked`);
   expect(failures, failures.join('\n')).toEqual([]);
 });
+
+// ---------- P-PIN-2: identity is the issue number (DESIGN 6.14 Receipts) ----------
+// pinList over a collision-heavy domain: two seeds, two names, three
+// lines, seven issue numbers, own marks with and without numbers (legacy
+// records from before 1.11.0), any featured published mark. Checked:
+// a pin keyed mark:N always carries issue N; the revealed mark takes the
+// first shared slot unless this browser owns it (then the own pin opens
+// and takes focus, and owns the same number when it has one); an own
+// mark with a number hides only that number, never a same-seed,
+// same-name, same-line twin; keys are unique; at most pinsShown shared.
+import { pinList } from '../src/chrome/PinsLayer';
+import { sameMark, sharedKey, type Signature } from '../src/lib/guestbookStore';
+
+test('P-PIN-2: a revealed or listed mark is chosen by issue number, never by seed, name or line (seeded, collision-heavy)', () => {
+  const IDS = [17, 99, 100, 101, 102, 103, 104];
+  const pick = <V>(a: readonly V[], s: number, c: number, i: number): V => a[hash32(s, c, i) % a.length];
+  const failures: string[] = [];
+  let cases = 0;
+  for (let c = 0; c < 3000; c++) {
+    const s = hash32(20261201, 91, c);
+    const mark = (i: number, id: number | undefined): Signature => ({
+      ...(id === undefined ? {} : { id }),
+      name: pick(['Ada', 'Bo'], s, 1, i),
+      line: pick(['', 'x', 'y'], s, 2, i),
+      seed: pick([1, 2], s, 3, i),
+      at: `2026-11-${String(10 + (hash32(s, 4, i) % 9)).padStart(2, '0')}T00:00:00.000Z`,
+    });
+    const others = IDS.filter((_, i) => hash32(s, 5, i) % 3 !== 0).map((id, i) => mark(10 + i, id));
+    // Domain: own records have distinct (at, seed), the pair ownKey and
+    // setSignatureId use; every sign writes a fresh millisecond time.
+    const own: Signature[] = Array.from({ length: hash32(s, 6, 0) % 4 }, (_, i) => ({
+      ...mark(30 + i, hash32(s, 7, i) % 2 ? pick(IDS, s, 8, i) : undefined),
+      at: `2026-11-20T00:00:00.00${i}Z`,
+    }));
+    const featured = others.length && hash32(s, 9, 0) % 4 ? others[hash32(s, 10, 0) % others.length] : null;
+    const openAt = featured ? sharedKey(featured.id as number) : null;
+    const { pins, openKey, focus } = pinList(own, others, featured, openAt, openAt);
+    cases++;
+    const fail = (why: string): void => {
+      if (failures.length < 6) failures.push(`case ${c} (seed ${s}): ${why} | own ${JSON.stringify(own)} featured ${featured?.id}`);
+    };
+    const keys = pins.map((p) => p.key);
+    if (new Set(keys).size !== keys.length) fail('duplicate key');
+    const shared = pins.filter((p) => !p.own);
+    if (shared.length > T.guestbook.shared.pinsShown) fail('too many shared pins');
+    for (const p of shared) if (p.key !== sharedKey(p.sig.id as number)) fail(`pin ${p.key} carries issue ${p.sig.id}`);
+    // An own mark with a number hides that number only.
+    for (const o of own) {
+      if (o.id === undefined) continue;
+      for (const m of others) {
+        const hidden = !shared.some((p) => p.sig.id === m.id);
+        const ownsIt = own.some((x) => sameMark(x, m));
+        if (m.id !== o.id && !ownsIt && hidden && shared.length < T.guestbook.shared.pinsShown) fail(`own #${o.id} hid twin #${m.id}`);
+      }
+    }
+    if (featured) {
+      const mine = pins.find((p) => p.own && sameMark(p.sig, featured));
+      if (!mine) {
+        const first = shared[0];
+        if (!first || first.sig !== featured || first.key !== sharedKey(featured.id as number)) fail(`revealed #${featured.id} not first shared (got ${first?.key})`);
+        if (openKey !== sharedKey(featured.id as number) || focus !== openKey) fail('revealed mark not open and focused');
+      } else {
+        if (openKey !== mine.key || focus !== mine.key) fail('own copy of the revealed mark not open and focused');
+        if (mine.sig.id !== undefined && mine.sig.id !== featured.id) fail(`own pin #${mine.sig.id} opened for #${featured.id}`);
+        if (shared.some((p) => p.sig.id === featured.id)) fail('revealed mark listed twice');
+      }
+    }
+  }
+  console.log(`P-PIN-2: ${cases} cases`);
+  expect(failures, failures.join('\n')).toEqual([]);
+});
