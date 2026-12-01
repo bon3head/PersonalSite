@@ -2,7 +2,7 @@
 
 About 15 minutes, once. Nothing here costs money on Vercel Hobby or GitHub Free. Sources for every step: `DOCS-INGEST.md` (same folder). Design: DESIGN 6.14 Storage and Shared marks.
 
-What you end up with: a visitor locks in a mark, it shows for them at once, GitHub emails you an issue titled `mark: <name>`, and about two minutes later the site redeploys with the mark on it for everyone. To take one down, close the issue.
+What you end up with: a visitor locks in a mark, it shows for them at once, GitHub emails you an issue titled `mark: <name>`, the visitor gets a link to their mark (`/<scene>?mark=<issue number>#guestbook`), and once the redeploy finishes the mark is on the site for everyone. How long that takes is UNVERIFIED until the smoke test below records it. To take one down, close the issue.
 
 ## 1. GitHub token (for the function and the build)
 
@@ -32,6 +32,7 @@ Vercel, project `justin-poli-astryx`, Settings, Environment Variables. Add each 
 1. Vercel, project Settings, Git, Deploy Hooks. Name `guestbook`, branch: the branch Vercel deploys to production. Create, copy the URL (it is a secret: anyone with it can start a deploy).
 2. GitHub repo, Settings, Secrets and variables, Actions, New repository secret: `VERCEL_GUESTBOOK_HOOK` = that URL.
 3. The workflow file is `.github/workflows/guestbook-deploy.yml`. GitHub runs issue workflows only from the **default branch** (`main`), so it must be on `main` to fire, even if production deploys from another branch.
+4. If the secret is missing, the run now fails with a red X and the error `VERCEL_GUESTBOOK_HOOK is not set` (it used to pass silently), so a mark that never deploys shows up in Actions.
 
 ## 5. Rate limit rule (Vercel Firewall)
 
@@ -46,18 +47,23 @@ Hobby allows one rate limit rule per project, and this is it. The function also 
 
 ## 6. Smoke test (after the PR merges and deploys)
 
-1. Open the production site, Contact, Leave a mark, sign as `test`. The done note should read "Everyone will see it in a few minutes."
-2. Check GitHub: a new issue `mark: test` with the `guestbook` label, filed by you.
-3. Check Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook. Then Vercel: a new production deployment.
-4. After it is live, reload: `test` is a pin and the count reads `1 mark`.
-5. Close the issue. Another run and deploy follow; the pin is gone.
-6. Try a link as the line (`see example.com`): the note should read "Kept in this browser. Links and some words stay off the shared field." and no issue appears.
+Use two browsers: your phone (the writer) and a private window on another device (the reader). Write down each result; the receipts doc asks for them.
 
-If step 1 says "Kept in this browser for now.", the function did not file: check the Vercel function logs for `/api/sign` (they show only a status and a reason word, never the token or IP).
+1. Phone: open the production site on LeafLink, Contact, Leave a mark. Before you type, the line above Lock in should read "Your name and line may appear publicly on this site and in its GitHub issues." Sign as `test` with a line.
+2. The note first reads "Sending your mark.", then "Filed. Your link shows it once the shared list includes it." with a "Link to your mark" link. Record the link's number.
+3. GitHub: a new issue `mark: test` with the `guestbook` label, filed by you, with the same number.
+4. Phone, at once: open the link. It should read "This mark is not in the current shared list." (the build has not run yet). Record the time.
+5. Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook; the log shows `deploy hook 200` (or 201) and `"state":"PENDING"`. Then Vercel: a new production deployment. Record when it is Ready.
+6. Private window: open the same link. Tap "Check again" until it reads `test` and your line with "On the shared field.". Tap "Show on field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
+7. Close the issue. After the next deploy, "Check again" in the private window reads "This mark is not in the current shared list.". On the phone, your own pin is still there; tap it: it says "From this browser" and still links to the mark.
+8. Try a link as the line (`see example.com`): the note should read "Edit your name or line. Use plain words without links or contact details." and no issue appears. "Edit mark" brings both fields back.
+
+If step 2 says "Sharing could not be confirmed. If your mark does not appear later, sign again.", the function did not answer with a filed issue: check the Vercel function logs for `/api/sign` (they show only a status and a reason word, never the token or IP).
 
 ## 7. Day to day
 
 - Each new mark is a GitHub email. Ignore the good ones. Close the bad ones; the site updates in about two minutes.
 - To block a word for good: add it to `api/_words.js` (BLOCK list) in a PR.
-- Token expires in a year: make a new one the same way and replace `GUESTBOOK_TOKEN`, then redeploy. While it is expired, new marks stay in each visitor's browser, and a build cannot read the issues, so it ships the committed empty list and shared pins disappear until the new token is in.
-- To turn sharing off: delete `GUESTBOOK_TOKEN` in Vercel and redeploy. The function answers 503, visitors see "Kept in this browser for now.", and shared pins leave the site. Your issues stay as a record.
+- Token expires in a year: make a new one the same way and replace `GUESTBOOK_TOKEN`, then redeploy. While it is expired, new marks stay in each visitor's browser, and a build cannot read the issues, so it ships the committed empty list (marked as not read from GitHub, so mark links say "The shared list could not be read.") and shared pins disappear until the new token is in.
+- To turn sharing off: delete `GUESTBOOK_TOKEN` in Vercel and redeploy. The function answers 503, visitors see "Sharing could not be confirmed. If your mark does not appear later, sign again.", shared pins leave the site, and every mark link reads "The shared list could not be read." Your issues stay as a record.
+- A mark link cannot say why a mark is gone: a closed issue, a mark older than the newest 500, and a build that has not run yet all read "This mark is not in the current shared list.".
