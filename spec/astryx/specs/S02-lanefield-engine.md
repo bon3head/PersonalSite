@@ -350,4 +350,4 @@ U-S02-1: real-device frame times (Justin's phone) are not measurable from a clou
 
 - 1.0.0, 2026-10-30: initial.
 - 1.0.1, 2026-10-30: T-S02-5 corrected. The test point was focus (0,0,2.2), which is not on the view axis, so its projection is not 0.5 + shift/2 (measured 0.909/0.939, hand-computed 0.924). The test point is now target, which is on the view axis by definition and projects to exactly 0.5 + shift[0]/2. The parenthetical was also wrong: 0.5 + 0.44/2 is 72%, not 66%. The shift mechanism itself was already verified exactly by B2's target projection.
-- 1.0.2, 2026-12-01 (optimization pass; proposed, needs Justin): troika text dropped from the compile and dispose lists; the site has drawn no in-scene text since the server words left (DESIGN 1.8.0) and troika left the stack in S00 1.0.6.
+- 1.0.2, 2026-12-01 (optimization pass; approved by Justin 2026-12-01 when he merged PR #14 as is): troika text dropped from the compile and dispose lists; the site has drawn no in-scene text since the server words left (DESIGN 1.8.0) and troika left the stack in S00 1.0.6.

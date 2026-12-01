@@ -46,4 +46,4 @@ Version 1.1.1, 2026-12-01. Every UNKNOWN in the package is listed here once. Shi
 
 - 1.0.0, 2026-10-30: initial.
 - 1.1.0, 2026-10-30: Justin's decisions applied: LeafLink is mutual aid, the Hack New Paltz line shows, the phone stays hidden, R-GPU accepted without a source check.
-- 1.1.1, 2026-12-01 (optimization pass; proposed, needs Justin): U-S02-2 marked moot, troika left the stack (S00 1.0.6).
+- 1.1.1, 2026-12-01 (optimization pass; approved by Justin 2026-12-01 when he merged PR #14 as is): U-S02-2 marked moot, troika left the stack (S00 1.0.6).
