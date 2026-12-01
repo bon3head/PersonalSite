@@ -81,7 +81,8 @@ test('T-GB-2 every sign gets a fresh seed', async ({ page }) => {
     await page.waitForSelector('.jp-gb-done', { timeout: 30000 });
     const s = await page.evaluate(() => (window as unknown as { __guestbook: { signSeed: number } }).__guestbook.signSeed);
     seeds.push(s);
-    await page.click('text=Sign again');
+    // The button, not the C-GB-OFFLINE note that also says "sign again".
+    await page.getByRole('button', { name: 'Sign again' }).click();
     await page.waitForSelector('.jp-gb-input--name', { timeout: 30000 });
     await page.locator('.jp-gb-input--name').focus();
   }
@@ -107,6 +108,11 @@ interface PinTyped {
   label: string;
   links: number;
   onTip: boolean;
+  // DESIGN 6.14 reduced motion: when the well's tip is not in the free
+  // region above the panel, the pin starts at that region's center
+  // (lane -1) instead; inFree says where it is on screen.
+  lane: number;
+  inFree: boolean;
 }
 
 async function engineFlow(page: Page): Promise<{ rest: number; open: number; settled: number; typed: PinTyped; dbg: GbDebug }> {
@@ -143,10 +149,14 @@ async function engineFlow(page: Page): Promise<{ rest: number; open: number; set
   // label, linkLanes lanes into it; no lane per character.
   const typed = await page.evaluate(() => {
     const g = (window as unknown as { __guestbook: GbDebug }).__guestbook;
-    const f = (window as unknown as { __lanefieldReady: { guestbook: { laneTip(l: number, o: number[]): number[] } } }).__lanefieldReady;
-    const tip = f.guestbook.laneTip(g.pin!.lane, [0, 0, 0]);
+    const f = (window as unknown as { __lanefieldReady: { worldToScreen(p: number[]): number[]; guestbook: { laneTip(l: number, o: number[]): number[] } } }).__lanefieldReady;
+    const lane = g.pin!.lane;
+    const tip = lane >= 0 ? f.guestbook.laneTip(lane, [0, 0, 0]) : [NaN, NaN, NaN];
     const onTip = tip.every((v, i) => Math.abs(v - g.pin!.point[i]) < 1e-3);
-    return { label: g.pin!.label, links: new Set(g.pin!.links).size, onTip };
+    const [x, y] = f.worldToScreen(g.pin!.point);
+    const top = document.querySelector('.jp-gb-panel')!.getBoundingClientRect().top;
+    const inFree = x >= 0 && x <= innerWidth && y >= 0 && y <= top;
+    return { label: g.pin!.label, links: new Set(g.pin!.links).size, onTip, lane, inFree };
   });
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
@@ -164,7 +174,7 @@ test('T-GB-4 camera dollies in on open and pulls back wide on sign', async ({ pa
   const r = await engineFlow(page);
   expect(r.open).toBeLessThan(r.rest * 0.9);
   expect(r.settled).toBeGreaterThan(r.rest);
-  expect(r.typed).toEqual({ label: 'Ada L', links: T.guestbook.pin.linkLanes, onTip: true });
+  expect(r.typed).toMatchObject({ label: 'Ada L', links: T.guestbook.pin.linkLanes, onTip: true });
   expect(r.dbg.phase).toBe('settled');
 });
 
@@ -175,7 +185,10 @@ test('T-GB-5 reduced motion keeps the camera still and the mark', async ({ brows
   const r = await engineFlow(page);
   expect(Math.abs(r.open - r.rest)).toBeLessThan(0.01);
   expect(Math.abs(r.settled - r.rest)).toBeLessThan(0.01);
-  expect(r.typed).toEqual({ label: 'Ada L', links: T.guestbook.pin.linkLanes, onTip: true });
+  expect(r.typed).toMatchObject({ label: 'Ada L', links: T.guestbook.pin.linkLanes, inFree: true });
+  // On a lane tip, or (the well's tip out of view) at the free region's
+  // center with its nearest lanes bent in (DESIGN 6.14 reduced motion).
+  expect(r.typed.onTip || r.typed.lane === -1).toBe(true);
   await context.close();
 });
 
@@ -323,7 +336,8 @@ test('T-GB-7 every mark takes a seeded pool color', async ({ page }) => {
     const got = (glyph.match(/[\d.]+/g) ?? []).map(Number);
     const scale = glyph.startsWith('color(srgb') ? 255 : 1;
     for (let k = 0; k < 3; k++) expect(Math.abs(got[k] * scale - rgb[k])).toBeLessThanOrEqual(1);
-    if (i === 0) await page.click(`text=${C['C-GB-AGAIN']}`);
+    // The button, not the C-GB-OFFLINE note that also says "sign again".
+    if (i === 0) await page.getByRole('button', { name: C['C-GB-AGAIN'] }).click();
   }
   expect(signs[0].signSeed).not.toBe(signs[1].signSeed);
   const dark = T.guestbook.mark.colorPool.dark.map((n) => n.split('.').reduce((o: unknown, k) => (o as Record<string, unknown>)[k], T.color) as string);
@@ -529,7 +543,10 @@ test('T-GB-10 pins stay on every scene and open to their line', async ({ browser
   await page.waitForTimeout(1000);
   // Tap: the line shows under the name.
   await page.click('.jp-pins .jp-pin-hit');
-  await expect(page.locator('.jp-pins .jp-pin-line')).toHaveText('hi from the map');
+  // DESIGN 6.14 (1.11.0): an own pin's line ends with where it comes from.
+  await expect(page.locator('.jp-pins .jp-pin-line')).toBeVisible();
+  await expect(page.locator('.jp-pins .jp-pin-line .jp-pin-text')).toHaveText('hi from the map');
+  await expect(page.locator('.jp-pins .jp-pin-line .jp-pin-from')).toHaveText(C['C-GB-LOCAL']);
   await expect(page.locator('.jp-pins .jp-pin-hit')).toHaveAttribute('aria-expanded', 'true');
   // Contact over the scene: the pin is still there underneath.
   await page.click('.jp-keymap-item >> text=contact');

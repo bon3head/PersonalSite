@@ -361,3 +361,15 @@ notes:
 - S09 1.8.0 strings (C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL, C-GB-LEDGER reworded) are proposed until Justin approves.
 - Not verified from the sandbox: a live function run, issue filing, Action run and deploy hook (no deploy; Justin runs SETUP.md section 6).
 - Not run: the judge seat and npm run gates (the PR stays draft until both).
+
+## Mark receipts and the shared-marks release (DESIGN 1.11.0, S09 1.9.0, 2026-12-01)
+status: copy approved by Justin 2026-12-01; release authorized by Justin 2026-12-01 (merge through PR #12 into astryx-polish-r2)
+branch: claude/project-thread-hagjno (from f092745, the PR #12 head), pushed to claude/project-thread-bhlf0v for PR #12
+tests:
+- tests/guestbook.receipts.spec.ts T-GBR-1..16 plus tests/guestbook.shared.spec.ts: 32 of 32 PASS (exit 0) on 87c2b35.
+- Full gate sequence on 87c2b35 (local browser config, no GUESTBOOK_TOKEN): 205 passed, 4 failed, 1 skipped. All 4 in tests/guestbook.spec.ts: T-GB-2 and T-GB-7 clicked `text=Sign again`, which now also matches the C-GB-OFFLINE note, so they click the button by role; T-GB-5 assumed the reduced-motion pin is on a lane tip, but the taller panel (C-GB-DISCLOSE) puts the well's tip outside the free region, so DESIGN 6.14's free-region fallback applies and the test now checks that rule (on a tip, or lane -1 and in view above the panel); T-GB-10 read the own pin's line, which 1.11.0 extends with C-GB-LOCAL.
+- T-GB-10 is intermittent under SwiftShader: one inView failure (label past the right edge after re-picks) in a solo guestbook.spec run, then a solo pass in 9.3 minutes. Trace kept in the scratch copy noted in qa/guestbook-receipts/RECEIPTS.md.
+- Judge seat, two loops (fresh context, read-only): loop 1 REQUEST CHANGES (one major: a removed shared mark stayed on the field in the same visit), loop 2 APPROVE WITH MINORS. Findings and dispositions: qa/guestbook-receipts/RECEIPTS.md.
+notes:
+- Known limits written into DESIGN 6.14 Receipts: an answer after shared.timeoutMs is lost (OFFLINE, no id); a refusal for an earlier attempt after Sign again changes nothing on screen; a legacy own mark whose line the server whitespace-collapses shows as two pins; the caps are best effort under concurrency.
+- Not verified from the sandbox: GitHub's live create answer carrying `number`, Action job-level concurrency skip behavior, end to end latency (owner smoke, SETUP 6).
