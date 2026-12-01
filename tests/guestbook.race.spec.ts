@@ -36,7 +36,7 @@ function phone(browser: Browser): Promise<BrowserContext> {
 }
 
 for (const [loadMs, freshMs] of ORDERS) {
-  test(`P-RACE-1 page-load list after ${loadMs} ms, fresh list after ${freshMs} ms: the fresh list stands`, async ({ browser }) => {
+  test(`P-RACE-1 page-load list after ${loadMs} ms, fresh list after ${freshMs} ms: the fresh list stands on the field`, async ({ browser }) => {
     test.setTimeout(180000);
     const ctx = await phone(browser);
     const page = await ctx.newPage();

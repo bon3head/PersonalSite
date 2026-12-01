@@ -39,6 +39,6 @@ Procedure: apply the change in the working tree, `npm run build`, run the named 
 | id | what the mutant does | check | result | first failure |
 |---|---|---|---|---|
 | M21-ledgerinit | PinsLayer seeds `own` from storage in its first render (the 76f6bb5 defect) | tests/hydration.stored.spec.ts | GREEN (4 of 4): the field guard (`!field?.guestbook`) still renders the hidden empty list in the first render, so the defect is unreachable | none |
-| M21b-ledgerinit-noguard | M21 plus the field guard dropped | tests/hydration.stored.spec.ts | RED (3 of 4; the empty-ledger case passes, as it must) | React #418 on /, /leaflink/, /sidequests/, /404.html |
+| M21b-ledgerinit-noguard | M21 plus the field guard dropped | tests/hydration.stored.spec.ts | RED (2 of 4: one mark and five marks; the empty and unreadable ledgers pass, as they must, since both read as no marks) | React #418 on /, /leaflink/, /sidequests/, /404.html |
 | M22-nofresh | PinsLayer applies the page-load list even after a fresh list | tests/guestbook.race.spec.ts | RED on 1500/0 and 4000/300, GREEN on 0/0 and 0/1500 | shared pin keys: 2 extra keys from the stale list |
 

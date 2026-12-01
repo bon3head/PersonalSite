@@ -144,6 +144,7 @@
   "tools/lint-tokens.mjs",
   "tools/prerender.mjs",
   "tools/pull-guestbook.mjs",
+  "tools/typecheck.mjs",
   "vite.config.ts"
  ],
  "edges": [
@@ -1324,6 +1325,12 @@
    "node:url"
   ],
   "tools/pull-guestbook.mjs": [
+   "node:fs",
+   "node:path",
+   "node:url"
+  ],
+  "tools/typecheck.mjs": [
+   "node:child_process",
    "node:fs",
    "node:path",
    "node:url"
