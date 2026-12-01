@@ -54,7 +54,7 @@ Use two browsers: your phone (the writer) and a private window on another device
 3. GitHub: a new issue `mark: test` with the `guestbook` label, filed by you, with the same number.
 4. Phone, at once: open the link. It should read "This mark is not in the current shared list." (the build has not run yet). Record the time.
 5. Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook; the log shows `deploy hook 200` (or 201) and `"state":"PENDING"`. Then Vercel: a new production deployment. Record when it is Ready.
-6. Private window: open the same link. Tap "Check again" until it reads `test` and your line with "On the shared field.". Tap "Show on field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
+6. Private window: open the same link. Tap "Check again" until it reads `test` and your line with "In the current shared list.". Tap "Show on field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
 7. Close the issue. After the next deploy, "Check again" in the private window reads "This mark is not in the current shared list.". On the phone, your own pin is still there; tap it: it says "From this browser" and still links to the mark.
 8. Try a link as the line (`see example.com`): the note should read "Edit your name or line. Use plain words without links or contact details." and no issue appears. "Edit mark" brings both fields back.
 

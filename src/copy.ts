@@ -71,7 +71,7 @@ export const C = {
   'C-GB-EDIT': "Edit mark",
   'C-GB-LOCAL': "From this browser",
   'C-GB-READING': "Reading the shared list.",
-  'C-GB-FOUND': "On the shared field.",
+  'C-GB-FOUND': "In the current shared list.",
   'C-GB-ABSENT': "This mark is not in the current shared list.",
   'C-GB-READFAIL': "The shared list could not be read.",
   'C-GB-CHECK': "Check again",

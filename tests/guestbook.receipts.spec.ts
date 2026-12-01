@@ -307,6 +307,11 @@ test('T-GBR-5 waiting: sending, then filed with a link; the link reads absent un
   await expect(done).toHaveText('Ada');
   await expect(page.locator('.jp-gb-receipt-line')).toHaveText('From the map');
   await expect(page.locator('.jp-gb-note')).toHaveText(C['C-GB-FOUND']);
+  // The name is the visitor's words, never the status (judge finding 2).
+  await expect(done).not.toHaveAttribute('role', 'status');
+  await expect(page.locator('.jp-gb-note')).toHaveAttribute('role', 'status');
+  // No field (world=0): no seed readout (judge finding 8).
+  await expect(page.locator('.jp-gb-seed')).toHaveCount(0);
   // No field (world=0): same information, the control reads Close.
   await expect(page.locator('.jp-gb-pill--primary')).toHaveText(C['C-GB-CLOSE']);
   await page.screenshot({ path: join(SHOTS, '04-receipt-found-nowebgl-390.png') });
@@ -375,6 +380,10 @@ for (const [label, answer, note, control] of REJECTS) {
     const ctx = await phone(browser);
     const page = await ctx.newPage();
     await routeList(page, () => snap([]));
+    const fills: number[] = [];
+    page.on('request', (q) => {
+      if (q.url().endsWith('/api/sign') && q.method() === 'POST') fills.push(Number(q.postDataJSON()?.fillMs));
+    });
     await page.route('**/api/sign', answer);
     await page.goto(DEV + '/leaflink?world=0', { waitUntil: 'domcontentloaded' });
     await openForm(page);
@@ -384,6 +393,8 @@ for (const [label, answer, note, control] of REJECTS) {
     await expect(page.locator('.jp-gb-pill--primary')).toHaveText(C[control] as string);
     if (label === 'held 422') await page.screenshot({ path: join(SHOTS, '06-rejected-held-390.png') });
     if (control === 'C-GB-EDIT') {
+      // The writer reads the refusal for a while, then fixes it fast.
+      await page.waitForTimeout(T.guestbook.shared.minFillMs);
       await page.click('.jp-gb-pill--primary');
       await expect(page.locator('.jp-gb-input--name')).toHaveValue('Ada');
       await expect(page.locator('.jp-gb-input--line')).toHaveValue('see example dot com');
@@ -395,6 +406,9 @@ for (const [label, answer, note, control] of REJECTS) {
       await page.click('.jp-gb-pill--primary');
       await expect(page.locator('.jp-gb-note')).toContainText(C['C-GB-PUBLIC']);
       expect((await ledger(page)).map((s) => [s.name, s.line, s.id])).toEqual([['Ada', 'was here', 9]]);
+      // A quick fix is not a bot: the fill time runs from the first open (judge finding 4).
+      expect(fills.length).toBe(2);
+      expect(fills[1]).toBeGreaterThanOrEqual(fills[0] + T.guestbook.shared.minFillMs);
     } else {
       // Sign again clears both fields; the mark stays in this browser.
       expect((await ledger(page)).length).toBe(1);
@@ -543,6 +557,26 @@ test('T-GBR-11 removed: writer and clean browser both read absent, neither shows
   await clean.close();
 });
 
+test('T-GBR-15 removed in the same visit: after Check again reads absent, the dropped mark leaves the field and the count', async ({ browser }) => {
+  test.setTimeout(300000);
+  let list: Snap = snap([ADA, ...newer(1)]);
+  const ctx = await phone(browser);
+  const page = await ctx.newPage();
+  await routeList(page, () => list);
+  await page.goto(PREVIEW + '/leaflink?mark=17#guestbook', { waitUntil: 'domcontentloaded' });
+  await waitPins(page);
+  await expect(page.locator('.jp-gb-done')).toHaveText('Ada', { timeout: 60000 });
+  list = snap(newer(1));
+  await page.click(`text=${C['C-GB-CHECK']}`);
+  await expect(page.locator('.jp-gb-done')).toHaveText(C['C-GB-ABSENT']);
+  await page.click(`text=${C['C-GB-CLOSE']}`);
+  await page.waitForSelector('.jp-gb', { state: 'detached', timeout: 60000 });
+  await expect(page.locator('.jp-pins [data-pin-key="mark:100"]')).toHaveCount(1, { timeout: 60000 });
+  await expect(page.locator('.jp-pins [data-pin-key="mark:17"]')).toHaveCount(0);
+  await expect(page.locator('.jp-pins')).not.toContainText('Ada');
+  await ctx.close();
+});
+
 test('T-GBR-12 identity: duplicate visual seeds are two pins; an own mark with the same number is one', async ({ browser }) => {
   test.setTimeout(300000);
   const ctx = await phone(browser);
@@ -554,6 +588,7 @@ test('T-GBR-12 identity: duplicate visual seeds are two pins; an own mark with t
           JSON.stringify([
             { id: 31, name: 'Mine', line: '', seed: 500, at: '2026-11-29T00:00:00.000Z' },
             { name: 'Legacy', line: '', seed: 600, at: '2026-11-01T00:00:00.000Z' },
+            { name: 'Old', line: 'mine', seed: 800, at: '2026-10-01T00:00:00.000Z' },
           ]),
         );
         sessionStorage.setItem('seeded', '1');
@@ -569,19 +604,25 @@ test('T-GBR-12 identity: duplicate visual seeds are two pins; an own mark with t
       { id: 33, name: 'Twin B', line: '', seed: 700, at: '2026-11-27T00:00:00.000Z' },
       { id: 34, name: 'Other', line: '', seed: 600, at: '2026-11-26T00:00:00.000Z' },
       { id: 35, name: 'Legacy', line: '', seed: 600, at: '2026-11-01T00:00:01.000Z' },
+      // Same seed and name as the legacy own 'Old', another line: not mine (judge finding 7).
+      { id: 36, name: 'Old', line: 'not mine', seed: 800, at: '2026-11-25T00:00:00.000Z' },
     ]),
   );
   await page.goto(PREVIEW + '/', { waitUntil: 'domcontentloaded' });
   await waitPins(page);
   await page.waitForFunction(() => document.querySelectorAll('.jp-pins [data-pin][data-placed="true"]').length >= 5, null, { timeout: 60000 });
   const keys = await page.locator('.jp-pins [data-pin]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-pin-key')?.replace(/^own:.*/, 'own'), e.querySelector('.jp-pin-label')?.textContent]));
-  expect(keys).toEqual([
-    ['own', 'Mine'],
-    ['own', 'Legacy'],
-    ['mark:32', 'Twin A'],
-    ['mark:33', 'Twin B'],
-    ['mark:34', 'Other'],
-  ]);
+  expect(keys).toEqual(
+    [
+      ['own', 'Mine'],
+      ['own', 'Legacy'],
+      ['own', 'Old'],
+      ['mark:32', 'Twin A'],
+      ['mark:33', 'Twin B'],
+      ['mark:34', 'Other'],
+      ['mark:36', 'Old'],
+    ].slice(0, 3 + T.guestbook.shared.pinsShown),
+  );
   await ctx.close();
 });
 

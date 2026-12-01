@@ -17,6 +17,7 @@ import type { Lanefield } from '../world/types';
 import { createPinsLayer, type PinsLayer as PinsController } from '../motion/pins';
 import {
   REVEAL_MARK,
+  SHARED_EVENT,
   markAddress,
   ownKey,
   readShared,
@@ -69,14 +70,24 @@ export default function PinsLayer({ field }: PinsLayerProps): JSX.Element | null
       setOpenAt(sharedKey(mark.id));
       setFocusKey(sharedKey(mark.id));
     };
+    // A receipt read a fresh list: a mark it no longer holds leaves the
+    // field in this visit too (DESIGN 6.14 Receipts: reading).
+    const onShared = (e: Event): void => {
+      const marks = (e as CustomEvent<{ marks: Signature[] }>).detail?.marks;
+      if (!Array.isArray(marks)) return;
+      setOthers(marks);
+      setFeatured((f) => (f && marks.some((m) => m.id === f.id) ? f : null));
+    };
     window.addEventListener(SIGNATURES_EVENT, reload);
     window.addEventListener('storage', onStorage);
     window.addEventListener(REVEAL_MARK, onReveal);
+    window.addEventListener(SHARED_EVENT, onShared);
     return () => {
       alive = false;
       window.removeEventListener(SIGNATURES_EVENT, reload);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener(REVEAL_MARK, onReveal);
+      window.removeEventListener(SHARED_EVENT, onShared);
     };
   }, []);
 

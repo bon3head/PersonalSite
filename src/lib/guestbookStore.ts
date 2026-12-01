@@ -15,6 +15,10 @@ export const SIGNATURES_EVENT = 'jp:signatures';
 // Fired on window by the receipt's Show on field (DESIGN 6.14 Receipts):
 // detail is the published mark the pins layer features and opens.
 export const REVEAL_MARK = 'jp:reveal-mark';
+// Fired on window when a receipt read a fresh published list (DESIGN 6.14
+// Receipts: reading): detail is that list, and the pins layer and the
+// count follow it, so a mark the list dropped leaves the field too.
+export const SHARED_EVENT = 'jp:shared';
 
 export interface Signature {
   // The GitHub issue number: present on a published mark, and on an own
@@ -195,7 +199,13 @@ export async function readSnapshot(signal?: AbortSignal): Promise<SharedMarks | 
   try {
     const r = await fetch(T.guestbook.shared.file, { cache: 'no-store', credentials: 'omit', signal });
     if (!r.ok) return null;
-    return parseShared(await r.json());
+    const snap = parseShared(await r.json());
+    // A list read from GitHub replaces the page's copy for this visit.
+    if (snap && snap.source === 'github') {
+      shared = Promise.resolve(snap);
+      window.dispatchEvent(new CustomEvent<SharedMarks>(SHARED_EVENT, { detail: snap }));
+    }
+    return snap;
   } catch {
     return null;
   }
@@ -203,11 +213,11 @@ export async function readSnapshot(signal?: AbortSignal): Promise<SharedMarks | 
 
 // Identity (DESIGN 6.14 Receipts): an own mark and a shared mark are one
 // pin when their issue numbers match, or, for an own mark stored before
-// 1.11.0 with no number, when seed and name both match. A seed alone
-// never merges two marks.
+// 1.11.0 with no number, when seed, name and line all match. A seed
+// alone never merges two marks.
 export function sameMark(own: Signature, pub: Signature): boolean {
   if (own.id !== undefined) return own.id === pub.id;
-  return own.seed === pub.seed && own.name === pub.name;
+  return own.seed === pub.seed && own.name === pub.name && own.line === pub.line;
 }
 
 // Pin keys: an own mark by time and seed, a shared mark by number.

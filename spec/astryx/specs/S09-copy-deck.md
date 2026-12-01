@@ -99,7 +99,7 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `Edit mark` | n/a (proposed 1.9.0) |
 | C-GB-LOCAL | Under an own pin's line: where this pin comes from | `From this browser` | n/a (proposed 1.9.0) |
 | C-GB-READING | Mark receipt while the shared list loads | `Reading the shared list.` | n/a (proposed 1.9.0) |
-| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `On the shared field.` | n/a (proposed 1.9.0) |
+| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `In the current shared list.` | n/a (proposed 1.9.0) |
 | C-GB-ABSENT | Mark receipt when a readable shared list does not hold the number | `This mark is not in the current shared list.` | n/a (proposed 1.9.0) |
 | C-GB-READFAIL | Mark receipt when the shared list could not be read or was not built from GitHub | `The shared list could not be read.` | n/a (proposed 1.9.0) |
 | C-GB-CHECK | Mark receipt control: read the shared list again | `Check again` | n/a (proposed 1.9.0) |

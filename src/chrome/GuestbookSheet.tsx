@@ -244,6 +244,9 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
         setReceipt({ state: 'readfail' });
         return;
       }
+      // The fresh list is now this visit's list (readSnapshot also tells
+      // the pins layer), so the count says the same.
+      setShared(snap);
       const mark = snap.marks.find((m) => m.id === receiptId);
       if (!mark) {
         forget(director);
@@ -374,7 +377,9 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
     setFiledId(null);
     setStored(true);
     setLedger(readSignatures());
-    openedAt.current = performance.now();
+    // Edit mark keeps the fill timer running from the first open, so a
+    // quick fix is not read as a bot (6.14 Shared marks: minFillMs).
+    if (!edit) openedAt.current = performance.now();
     setStage('write');
     directorRef.current?.again();
     if (edit) directorRef.current?.setText(name);
@@ -455,11 +460,17 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
     const canShow = !!found && !!field?.guestbook;
     return (
       <>
-        <p className="jp-gb-done" role="status" tabIndex={-1} data-gb-focus ref={doneRef}>
+        {/* A found mark's name is the visitor's words, never a status:
+            the status is C-GB-FOUND under it (DESIGN 6.14 Receipts). */}
+        <p className="jp-gb-done" role={found ? undefined : 'status'} tabIndex={-1} data-gb-focus ref={doneRef}>
           {found ? found.name : C[RECEIPT_NOTE[receipt.state as keyof typeof RECEIPT_NOTE]]}
         </p>
         {found?.line && <p className="jp-gb-receipt-line">{found.line}</p>}
-        {found && <p className="jp-gb-note">{C['C-GB-FOUND']}</p>}
+        {found && (
+          <p className="jp-gb-note" role="status">
+            {C['C-GB-FOUND']}
+          </p>
+        )}
         <div className="jp-gb-row">
           {found && (
             <button
@@ -487,7 +498,7 @@ export default function GuestbookSheet(props: GuestbookSheetProps): JSX.Element 
               <span>{C['C-GB-CLOSE']}</span>
             </button>
           )}
-          {found && (
+          {found && field?.guestbook && (
             <span className="jp-gb-seed">
               <span>{C['C-GB-SEED']}</span> <span className="jp-gb-seed-hex">{seedHex}</span>
             </span>
