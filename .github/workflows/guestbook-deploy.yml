@@ -1,0 +1,44 @@
+# Guestbook redeploy (DESIGN 6.14 Shared marks; guestbook/shared/SETUP.md 4).
+# A mark is a GitHub issue labeled "guestbook". Opening, closing or
+# relabeling one redeploys the site so public/guestbook.json follows.
+# Issue workflows run only from the default branch (DOCS-INGEST 7).
+name: guestbook deploy
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+
+permissions: {}
+
+jobs:
+  deploy:
+    if: contains(github.event.issue.labels.*.name, 'guestbook') || github.event.label.name == 'guestbook'
+    # Concurrency sits on the job, after its `if`, so an unrelated issue
+    # event never joins the group and never cancels a waiting guestbook
+    # deploy (review G11). A newer guestbook event cancels the waiting
+    # run, so a burst of marks inside the wait gives one deploy
+    # (DOCS-INGEST 7). UNVERIFIED live: that a job skipped by `if` takes
+    # no concurrency slot; the owner smoke (SETUP 6) records it.
+    concurrency:
+      group: guestbook-deploy
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the Deploy Hook secret is set
+        env:
+          HOOK: ${{ secrets.VERCEL_GUESTBOOK_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::VERCEL_GUESTBOOK_HOOK is not set, so no deploy can run (guestbook/shared/SETUP.md 4)."
+            exit 1
+          fi
+      - name: Wait for more marks (guestbook.shared.deployWaitSec)
+        run: sleep 60
+      - name: Call the Vercel Deploy Hook
+        env:
+          HOOK: ${{ secrets.VERCEL_GUESTBOOK_HOOK }}
+        run: |
+          # The hook answers with a pending job (DOCS-INGEST 4); record it.
+          curl -fsS -X POST "$HOOK" -o hook.json -w "deploy hook %{http_code}\n"
+          grep -o '"state":"[A-Z]*"' hook.json || echo "deploy hook: no state in the answer"
