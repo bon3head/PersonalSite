@@ -611,8 +611,11 @@ test('T-HERO-BAND-WALK hero never overlaps a marker during walks', async ({ brow
       w.__heroWalkTimer = setInterval(() => {
         const hero = document.querySelector('[data-brand-mark]');
         const btns = [...document.querySelectorAll('button[aria-pressed]')];
+        const cs = hero ? getComputedStyle(hero) : null;
         (w.__heroWalkSamples as unknown[]).push({
           hero: rect(hero),
+          op: cs ? Number(cs.opacity) : 1,
+          pe: cs ? cs.pointerEvents : '',
           twins: btns.map((b) => rect(b)),
           readout: rect(document.querySelector('.jp-readout')),
           name: rect(document.querySelector('.jp-wordmark')),
@@ -622,6 +625,8 @@ test('T-HERO-BAND-WALK hero never overlaps a marker during walks', async ({ brow
     });
   const stopInterval = (): Promise<Array<{
     hero: Rect | null;
+    op: number;
+    pe: string;
     twins: Rect[];
     readout: Rect | null;
     name: Rect | null;
@@ -632,6 +637,8 @@ test('T-HERO-BAND-WALK hero never overlaps a marker during walks', async ({ brow
       clearInterval(w.__heroWalkTimer as ReturnType<typeof setInterval>);
       const s = w.__heroWalkSamples as Array<{
         hero: Rect | null;
+        op: number;
+        pe: string;
         twins: Rect[];
         readout: Rect | null;
         name: Rect | null;
@@ -659,19 +666,27 @@ test('T-HERO-BAND-WALK hero never overlaps a marker during walks', async ({ brow
     samples.forEach((s, i) => {
       if (!s.hero) return;
       const atWalkEnd = i === samples.length - 1;
+      // DESIGN 6.12, 1.11.3 (Justin 2026-12-02): a mark with any opacity
+      // must not touch a marker. A mark at opacity 0 that takes no taps
+      // has yielded and is skipped: a tap in its bounds reaches what is
+      // under it (T-HERO-YIELD checks that hit test every frame). A mark
+      // at opacity 0 that still takes taps counts like a visible one,
+      // tagged so the report says why.
+      if (s.op <= 0 && s.pe === 'none') return;
+      const tag = s.op <= 0 ? 'tap-taker ' : '';
       s.twins.forEach((t, ti) => {
         if (t && intersects(s.hero as Rect, t)) {
-          overlaps.push({ walk: trail, sample: i, vs: `twin${ti}`, hero: s.hero as Rect, other: t, atWalkEnd });
+          overlaps.push({ walk: trail, sample: i, vs: `${tag}twin${ti}`, hero: s.hero as Rect, other: t, atWalkEnd });
         }
       });
       if (s.readout && intersects(s.hero as Rect, s.readout)) {
-        overlaps.push({ walk: trail, sample: i, vs: 'readout', hero: s.hero as Rect, other: s.readout, atWalkEnd });
+        overlaps.push({ walk: trail, sample: i, vs: `${tag}readout`, hero: s.hero as Rect, other: s.readout, atWalkEnd });
       }
       if (s.name && intersects(s.hero as Rect, s.name)) {
-        overlaps.push({ walk: trail, sample: i, vs: 'name', hero: s.hero as Rect, other: s.name, atWalkEnd });
+        overlaps.push({ walk: trail, sample: i, vs: `${tag}name`, hero: s.hero as Rect, other: s.name, atWalkEnd });
       }
       if (s.keymap && intersects(s.hero as Rect, s.keymap)) {
-        overlaps.push({ walk: trail, sample: i, vs: 'keymap', hero: s.hero as Rect, other: s.keymap, atWalkEnd });
+        overlaps.push({ walk: trail, sample: i, vs: `${tag}keymap`, hero: s.hero as Rect, other: s.keymap, atWalkEnd });
       }
     });
   }

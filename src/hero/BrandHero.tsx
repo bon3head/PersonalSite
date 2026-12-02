@@ -134,6 +134,11 @@ interface Ramp {
   durMs: number;
 }
 
+// The subject's current screen point: a focus there holds the camera.
+function at0(lf: Lanefield, ground: [number, number]): [number, number] {
+  return lf.worldToScreen([ground[0], 0, ground[1]]);
+}
+
 function rampAt(r: Ramp, nowMs: number): number {
   const k = r.durMs <= 0 ? 1 : Math.min(1, Math.max(0, (nowMs - r.startMs) / r.durMs));
   return r.from + (r.to - r.from) * easeSignature(k);
@@ -166,6 +171,10 @@ export default function BrandHero(props: {
   const placementRef = useRef<PlacedRect | null>(null);
   const focusSpotsRef = useRef<Array<[number, number]>>([]);
   const focusSpotRef = useRef<[number, number] | null>(null);
+  const panTimerRef = useRef<number | undefined>(undefined);
+  const backTimerRef = useRef<number | undefined>(undefined);
+  // This walk's camera left rest: the mark waits for the camera to come home.
+  const pannedRef = useRef(false);
   const tiltRef = useRef<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const stageRef = useRef<{ opacity: Ramp; scale: Ramp; beats: Array<{ startMs: number; amp: number }> }>({
@@ -345,6 +354,14 @@ export default function BrandHero(props: {
   useEffect(() => {
     if (!lanefield) return;
     const layout = project;
+    // The mark looms back with one land beat (DESIGN 6.12).
+    const comeBack = (nowMs: number): void => {
+      const st = stageRef.current;
+      const dur = T.motion.ms.medium;
+      st.opacity = { from: rampAt(st.opacity, nowMs), to: 1, startMs: nowMs, durMs: dur };
+      st.scale = { from: rampAt(st.scale, nowMs), to: 1, startMs: nowMs, durMs: dur };
+      st.beats.push({ startMs: nowMs + T.motion.ms.fast, amp: T.hero.landBeatScale - 1 });
+    };
     const off = onStage((e) => {
       if (e.layout !== layout) return;
       const st = stageRef.current;
@@ -355,49 +372,81 @@ export default function BrandHero(props: {
       // no side fits. The pan holds the destination marker at that spot
       // for the whole walk (following the drawing head instead swept the
       // marker across the mark mid-walk, T-HERO-BAND-WALK).
-      // Only spots whose straight pan never sweeps a marker under the
-      // mark count: the pan moves the whole plan, so the subject and
-      // every other marker on the page travel the same offset (DESIGN
-      // 6.12, 1.11.3; T-HERO-BAND-WALK). With none, there is no pan for
-      // this subject.
+      // A mark that stays (LeafLink, reduced motion) counts only spots
+      // whose straight pan never sweeps the subject under it. A mark
+      // that yields is gone and takes no taps before the pan starts, so
+      // every spot counts (DESIGN 6.12, 1.11.3). With none, no pan.
+      const yields = project !== 'leaflink' && !reduced;
       if (e.type === 'subject') {
         const at = lanefield.worldToScreen([e.ground[0], 0, e.ground[1]]);
-        const others = (e.others ?? []).map((g) => lanefield.worldToScreen([g[0], 0, g[1]]));
         const rect = p ? { left: p.left, top: p.top, right: p.left + p.width, bottom: p.top + p.height } : null;
-        const sweeps = (r: Rect, sp: [number, number]): boolean =>
-          pathCrossesMark(at, sp, r, project) ||
-          others.some((o) => pathCrossesMark(o, [o[0] + sp[0] - at[0], o[1] + sp[1] - at[1]], r, project));
-        const clear = rect ? focusSpotsRef.current.filter((sp) => !sweeps(rect, sp)) : [];
+        const clear = !rect ? [] : yields ? focusSpotsRef.current : focusSpotsRef.current.filter((sp) => !pathCrossesMark(at, sp, rect, project));
         focusSpotRef.current = nearestSpot(clear, at);
       }
       const center: [number, number] | null = focusSpotRef.current;
-      const dur = T.motion.ms.medium;
       if (e.type === 'subject') {
-        if (center && coarse) lanefield.setFocus({ ground: e.ground, screenPx: center });
-        if (reduced) return;
+        window.clearTimeout(panTimerRef.current);
+        window.clearTimeout(backTimerRef.current);
         // Device run 3 (DESIGN 1.3.0, 6.12 exception): LeafLink does not
-        // recede, so the logo stays visible on dot taps and dots sit
-        // behind it. SideQuests recede unchanged.
-        if (project !== 'leaflink') {
-          st.opacity = { from: rampAt(st.opacity, nowMs), to: 0, startMs: nowMs, durMs: dur };
-          st.scale = { from: rampAt(st.scale, nowMs), to: T.morph.recedeTo, startMs: nowMs, durMs: dur };
+        // recede, so the logo stays visible on dot taps, dots sit behind
+        // it, and the pan starts at once.
+        // The last tap wins: a subject with no spot drops any earlier
+        // subject's focus instead of leaving the camera on it.
+        if (coarse && !center) lanefield.setFocus(null);
+        if (center && coarse) {
+          if (yields) {
+            // Yield, then move (DESIGN 6.12, 1.11.3): the mark clears
+            // out over motion.ms.fast and stops taking taps at once;
+            // only then does the pan start, so no marker the pan
+            // carries passes under a visible mark. Until then the
+            // camera holds where it is (a focus on the subject's own
+            // screen point), which also keeps the S07 lean off.
+            const ground = e.ground;
+            lanefield.setFocus({ ground, screenPx: at0(lanefield, ground) });
+            pannedRef.current = true;
+            panTimerRef.current = window.setTimeout(() => {
+              lanefield.setFocus({ ground, screenPx: center });
+            }, T.motion.ms.fast);
+          } else {
+            lanefield.setFocus({ ground: e.ground, screenPx: center });
+          }
+        }
+        if (yields) {
+          st.opacity = { from: rampAt(st.opacity, nowMs), to: 0, startMs: nowMs, durMs: T.motion.ms.fast };
+          st.scale = { from: rampAt(st.scale, nowMs), to: T.morph.recedeTo, startMs: nowMs, durMs: T.motion.ms.fast };
         }
       } else if (e.type === 'land') {
         const origin = lanefield.worldToScreen([e.ground[0], 0, e.ground[1]]);
         lanefield.pulse({ originPx: origin });
         if (reduced) return;
-        st.opacity = { from: rampAt(st.opacity, nowMs), to: 1, startMs: nowMs, durMs: dur };
-        st.scale = { from: rampAt(st.scale, nowMs), to: 1, startMs: nowMs, durMs: dur };
-        st.beats.push({ startMs: nowMs + T.motion.ms.fast, amp: T.hero.landBeatScale - 1 });
+        // A panned camera has carried other markers about; the mark
+        // comes back only once the camera is home (release), so no
+        // marker the return pan carries passes under a visible mark.
+        if (pannedRef.current) return;
+        comeBack(performance.now());
       } else if (e.type === 'beat') {
         if (reduced) return;
         st.beats.push({ startMs: nowMs, amp: T.hero.beatScale - 1 });
       } else if (e.type === 'release') {
+        window.clearTimeout(panTimerRef.current);
         lanefield.setFocus(null);
+        if (pannedRef.current) {
+          pannedRef.current = false;
+          // Home, then back: the return pan damps with focus.halfLifeMs;
+          // after travel plus medium it is within a few percent of rest.
+          window.clearTimeout(backTimerRef.current);
+          backTimerRef.current = window.setTimeout(
+            () => comeBack(performance.now()),
+            T.motion.ms.travel + T.motion.ms.medium,
+          );
+        }
       }
     });
     return () => {
       off();
+      window.clearTimeout(panTimerRef.current);
+      window.clearTimeout(backTimerRef.current);
+      pannedRef.current = false;
       lanefield.setFocus(null);
     };
   }, [lanefield, project, reduced, coarse]);
@@ -446,6 +495,9 @@ export default function BrandHero(props: {
         const scale = morphS * rampAt(st.scale, nowMs) * beat;
         const { rx, ry } = tiltRef.current;
         node.style.opacity = (morphO * rampAt(st.opacity, nowMs)).toFixed(4);
+        // A yielding or yielded mark takes no taps: a tap in its bounds
+        // reaches the marker or field under it (DESIGN 6.12, 1.11.3).
+        node.style.pointerEvents = st.opacity.to === 0 ? 'none' : '';
         node.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       }
       raf = requestAnimationFrame(frame);

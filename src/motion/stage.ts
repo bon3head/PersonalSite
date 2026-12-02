@@ -21,9 +21,7 @@ import type { LayoutId } from '../world/types';
 export type StageLayout = Extract<LayoutId, 'leaflink' | 'sidequests'>;
 
 export type StageEvent =
-  // others: the ground points of the page's other markers, which the
-  // pan carries with the plan (DESIGN 6.12, 1.11.3).
-  | { type: 'subject'; layout: StageLayout; ground: [number, number]; others?: ReadonlyArray<[number, number]> }
+  | { type: 'subject'; layout: StageLayout; ground: [number, number] }
   | { type: 'land'; layout: StageLayout; ground: [number, number] }
   | { type: 'beat'; layout: StageLayout }
   | { type: 'release'; layout: StageLayout };
