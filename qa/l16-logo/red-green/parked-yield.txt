@@ -1,0 +1,17 @@
+[1/3] tests/feedback-round/hero-yield.spec.ts:144:1 › T-HERO-YIELD visible: no marker touches the mark while it has any opacity, every frame from tap to settle
+tests/feedback-round/hero-yield.spec.ts:144:1 › T-HERO-YIELD visible: no marker touches the mark while it has any opacity, every frame from tap to settle
+T-HERO-YIELD visible: frames=742 overlaps=0 first=[]
+[2/3] tests/feedback-round/hero-yield.spec.ts:156:1 › T-HERO-YIELD through: while the mark yields, a marker inside its bounds takes the hit test, and a real touch there walks it
+tests/feedback-round/hero-yield.spec.ts:156:1 › T-HERO-YIELD through: while the mark yields, a marker inside its bounds takes the hit test, and a real touch there walks it
+T-HERO-YIELD through: frames=269 framesWithMarkerUnderMark=0 missed=0 first=[] tapped=null walkingAfter=[]
+  1) tests/feedback-round/hero-yield.spec.ts:156:1 › T-HERO-YIELD through: while the mark yields, a marker inside its bounds takes the hit test, and a real touch there walks it 
+      183 |   console.log(`T-HERO-YIELD through: frames=${span.length} framesWithMarkerUnderMark=${under.length} missed=${missed.length} first=${JSON.stringify(missed.slice(0, 3))} tapped=${JSON.stringify(t)} walkingAfter=${JSON.stringify(after)}`);
+[3/3] tests/feedback-round/hero-yield.spec.ts:193:1 › T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera, and the first trail still completes
+tests/feedback-round/hero-yield.spec.ts:193:1 › T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera, and the first trail still completes
+T-HERO-YIELD last tap: tapped Trail 1 at frame 19; focus before=null after=[1,-1] heldToClaim=true atClaim=[157.4267578125,480.99676513671875,201.4267578125,524.9967651367188] trail3Done=true
+  2) tests/feedback-round/hero-yield.spec.ts:193:1 › T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera, and the first trail still completes 
+      224 |   console.log(`T-HERO-YIELD last tap: tapped Trail ${(pick as number) + 1} at frame ${tapAt - from}; focus before=${JSON.stringify(f3)} after=${JSON.stringify(fNew)} heldToClaim=${held.every((g) => JSON.stringify(g) === JSON.stringify(fNew))} atClaim=${JSON.stringify(atClaim)} trail3Done=${frames[frames.length - 1].pressed[2]}`);
+  2 failed
+    tests/feedback-round/hero-yield.spec.ts:156:1 › T-HERO-YIELD through: while the mark yields, a marker inside its bounds takes the hit test, and a real touch there walks it 
+    tests/feedback-round/hero-yield.spec.ts:193:1 › T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera, and the first trail still completes 
+  1 passed (3.5m)
