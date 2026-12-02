@@ -262,6 +262,7 @@ test('T-HERO-YIELD last tap, first tap lands first: the earlier trail landing ke
     await page.clock.runFor(STEP);
     frames.push(await frame(page));
   }
+  const f1 = frames[frames.length - 1].focus;
   await press(page, 'Trail 3');
   const tapAt = frames.length;
   await run(page, frames, (f) => f.pressed[0] && f.pressed[2] && !f.walking.some(Boolean), SETTLE);
@@ -281,6 +282,9 @@ test('T-HERO-YIELD last tap, first tap lands first: the earlier trail landing ke
   expect(land3).toBeGreaterThan(land1);
   expect(between.length).toBeGreaterThan(0);
   expect(f3).not.toBeNull();
+  // The focus held is Trail 3's, not Trail 1's.
+  expect(f1).not.toBeNull();
+  expect(f3).not.toEqual(f1);
   expect(dropped).toBe(0);
   expect(early).toBe(0);
   expect(bad).toEqual([]);
