@@ -328,7 +328,10 @@ export function createSideQuestsController(
     notify();
     // The quest lands in the mark: the pulse departs from this marker.
     emitStage({ type: 'land', layout: 'sidequests', ground: [m.x, m.z] });
-    releaseAt = t + T.motion.ms.travel / 1000; // lit-ok: ms to seconds
+    // The camera is released once no trail walks: an earlier trail that
+    // lands first must not drop the focus of a later tap still walking
+    // (the last tap wins, DESIGN 6.12). // lit-ok: comment
+    if (!markers.some((x) => x.walking)) releaseAt = t + T.motion.ms.travel / 1000; // lit-ok: ms to seconds
   }
 
   const offFrame = lanefield.onFrame((t, dt) => {

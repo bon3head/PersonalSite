@@ -12,8 +12,13 @@
 //            (elementFromPoint), and a real touch there walks it;
 //   last tap that touch is a second trail tap mid-transition: the
 //            camera ends on the second trail, its marker in view, and
-//            the first trail still completes.
+//            the first trail still completes. Both orders: the second
+//            tap landing first, and the first tap landing first (an
+//            early landing must not drop the later tap's focus);
+//   back     every run ends with the mark home: opacity 1, taking taps,
+//            and it stays gone until the release plus travel and medium.
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { T } from '../../src/tokens.generated';
 
 const DEV = process.env.JP_DEV ?? 'http://localhost:5173';
 const STEP = 16;
@@ -118,7 +123,15 @@ async function run(page: Page, frames: Frame[], done: (f: Frame) => boolean, set
 }
 
 // Claim, release (travel), the camera home and the mark back (travel plus medium, then its ramp).
-const SETTLE = 700 + 1000 + 600; // lit-ok: test wait
+const SETTLE = T.motion.ms.travel * 2 + T.motion.ms.medium * 3 + T.motion.ms.fast * 2;
+
+// The run ends with the mark home and taking taps (a mark that never comes
+// back would pass every overlap check vacuously).
+function expectHome(frames: Frame[]): void {
+  const last = frames[frames.length - 1];
+  expect(last.op).toBeGreaterThan(0.99);
+  expect(last.pe).not.toBe('none');
+}
 
 function claim1Index(frames: Frame[], from: number): number {
   const i = frames.findIndex((f, k) => k > from && f.pressed[0] && !f.walking[0]);
@@ -150,6 +163,7 @@ test('T-HERO-YIELD visible: no marker touches the mark while it has any opacity,
   console.log(`T-HERO-YIELD visible: frames=${frames.length} overlaps=${bad.length} first=${JSON.stringify(bad.slice(0, 5))}`);
   expect(frames.length).toBeGreaterThan(300);
   expect(bad).toEqual([]);
+  expectHome(frames);
   await page.context().close();
 });
 
@@ -187,6 +201,7 @@ test('T-HERO-YIELD through: while the mark yields, a marker inside its bounds ta
   expect(t).not.toBeNull();
   expect(after.some(Boolean)).toBe(true);
   expect(visibleOverlaps(span)).toEqual([]);
+  expectHome(frames);
   await page.context().close();
 });
 
@@ -233,5 +248,42 @@ test('T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera,
   expect(cx > 0 && cx < 390 && cy > 0 && cy < 844).toBe(true);
   expect(frames[frames.length - 1].pressed[2]).toBe(true);
   expect(visibleOverlaps(frames.slice(from))).toEqual([]);
+  expectHome(frames);
+  await page.context().close();
+});
+
+test('T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap\'s focus, and the mark waits for the camera', async ({ browser }) => {
+  test.setTimeout(600000);
+  const page = await phone(browser);
+  const frames: Frame[] = [];
+  // The judge's order (2026-12-02): Trail 1, then Trail 3 a beat later, on a fresh page.
+  await press(page, 'Trail 1');
+  for (let ms = 0; ms < T.motion.ms.travel / 2; ms += STEP) {
+    await page.clock.runFor(STEP);
+    frames.push(await frame(page));
+  }
+  await press(page, 'Trail 3');
+  const tapAt = frames.length;
+  await run(page, frames, (f) => f.pressed[0] && f.pressed[2] && !f.walking.some(Boolean), SETTLE);
+  const span = frames.slice(tapAt);
+  const land1 = span.findIndex((f) => f.pressed[0] && !f.walking[0]);
+  const land3 = span.findIndex((f) => f.pressed[2] && !f.walking[2]);
+  // While Trail 3 walks after Trail 1 has landed, the camera stays on Trail 3.
+  const between = land1 >= 0 && land3 > land1 ? span.slice(land1, land3) : [];
+  const f3 = span[Math.max(0, land1 - 1)]?.focus ?? null;
+  const dropped = between.filter((f) => JSON.stringify(f.focus) !== JSON.stringify(f3)).length;
+  // The mark stays gone from the tap until Trail 3's release (travel after its landing).
+  const goneUntil = land3 + Math.floor(T.motion.ms.travel / STEP);
+  const early = span.slice(0, Math.min(goneUntil, span.length)).filter((f) => f.op > 0).length;
+  const bad = visibleOverlaps(frames);
+  console.log(`T-HERO-YIELD first lands first: land1=${land1} land3=${land3} focus3=${JSON.stringify(f3)} framesBetween=${between.length} focusDropped=${dropped} markEarly=${early} overlaps=${bad.length} first=${JSON.stringify(bad.slice(0, 3))} lastOp=${frames[frames.length - 1].op}`);
+  expect(land1).toBeGreaterThanOrEqual(0);
+  expect(land3).toBeGreaterThan(land1);
+  expect(between.length).toBeGreaterThan(0);
+  expect(f3).not.toBeNull();
+  expect(dropped).toBe(0);
+  expect(early).toBe(0);
+  expect(bad).toEqual([]);
+  expectHome(frames);
   await page.context().close();
 });
