@@ -6,6 +6,7 @@ import { T } from '../tokens.generated';
 import type { CameraFocus, GuestbookCamera, GuestbookFrame, GuestbookPart, HeroAnchorPx, LaneParams, Lanefield, LayoutId } from './types';
 import { easeSignature, easePlain, damp, cubicBezier } from './tween';
 import { CameraRig, poseFor, lerpPoseInto, clampSideQuestsPitch, type Pose } from './camera';
+import { entryKind, entryDips, entryValues, entryDone, type EntryKind, type EntryValues } from '../motion/campus-entry';
 import { Governor } from './governor';
 import { createDebugView } from './debug';
 import { buildTipIndex, cachedTipIndex, nearestInIndex, type TipCache, type TipIndex } from './tipIndex';
@@ -342,6 +343,13 @@ export function createLanefield(
     uGbDimBox: { value: new THREE.Vector4(0, 0, 0, 0) },
     uGbDim: { value: 0 },
     uGbDimFeather: { value: 1 },
+    // SideQuests campus entry (DESIGN 6.7a): one roof, one strand. Zero at rest. // lit-ok: spec section reference
+    uRoofRect: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uRoof: { value: 0 },
+    uRoofMix: { value: 0 },
+    uStrand: { value: new THREE.Vector2(...T.world.sidequests.entry.strandLanes) },
+    uStrandOn: { value: 0 },
+    uStrandWidth: { value: T.world.sidequests.entry.strandWidthPx },
   };
   const gbHot = hexToVec3(T.color.signalHot);
   const gbInk = hexToVec3(T.color.ink);
@@ -388,6 +396,19 @@ export function createLanefield(
   // stored so the travel completion check uses the same inputs as
   // the controller sample. One stored value, not two computations.
   let travel: { start: number; dur: number; startMs: number } | null = null;
+  // Campus entry (src/motion/campus-entry.ts): the envelope kind, its
+  // start (seconds, the same clock as travel), the values on screen when
+  // it started (a retarget blends from them), and the values now.
+  const entry: { kind: EntryKind; start: number; dips: boolean; v0: EntryValues; now: EntryValues } = {
+    kind: 'none',
+    start: 0,
+    dips: false,
+    v0: { roof: 0, strand: 0, dip: 0 },
+    now: { roof: 0, strand: 0, dip: 0 },
+  };
+  const dipAxis = new THREE.Vector3();
+  const dipOff = new THREE.Vector3();
+  const DIP_UP = new THREE.Vector3(0, 1, 0);
   let pendingResolves: (() => void)[] = [];
   // W4 interpolated lane params: current value, plus the travel
   // snapshot/target pair. At rest, current equals the scene tokens.
@@ -509,6 +530,20 @@ export function createLanefield(
       groundWeights[i] = travelFromW[i] + (travelToW[i] - travelFromW[i]) * ge;
     }
     lerpPoseInto(travelFromPose, travelToPose, e, basePose);
+    // Campus entry dip: tilt the camera toward the horizon about its own
+    // right axis through the target (pitch only, inside the SideQuests
+    // band; zero at both ends of travel).
+    if (entry.now.dip > 0) {
+      const ang = entry.now.dip * T.world.sidequests.entry.dipDeg * Math.PI / 180; // lit-ok: degrees to radians
+      dipOff.set(basePose.pos[0] - basePose.target[0], basePose.pos[1] - basePose.target[1], basePose.pos[2] - basePose.target[2]);
+      dipAxis.crossVectors(dipOff, DIP_UP);
+      if (dipAxis.lengthSq() > 0) {
+        dipOff.applyAxisAngle(dipAxis.normalize(), -ang);
+        basePose.pos[0] = basePose.target[0] + dipOff.x;
+        basePose.pos[1] = basePose.target[1] + dipOff.y;
+        basePose.pos[2] = basePose.target[2] + dipOff.z;
+      }
+    }
     // W4 params interpolate with the signature curve, same as weights.
     // The ring and silhouette fields are not lerped: applyRing owns
     // them after the final camera write (polish round).
@@ -776,7 +811,22 @@ export function createLanefield(
     setRingFields(a ? [...a.center] : [0, 0], a ? a.ringRadius : 0, 0, a ? [...a.center] : [0, 0], a ? a.silhouetteRadius : 0, 0, 0);
   }
 
+  function updateEntry(t: number): void {
+    const age = (t - entry.start) * SEC_TO_MS;
+    if (entry.kind === 'none' && entry.now.roof === 0 && entry.now.strand === 0 && entry.now.dip === 0) return;
+    if (reduced || entryDone(entry.kind, age)) {
+      entry.kind = 'none';
+      entry.now = { roof: 0, strand: 0, dip: 0 };
+    } else {
+      entry.now = entryValues(entry.kind, age, entry.dips, entry.v0);
+    }
+    (uniforms.uRoof.value as number) = entry.now.roof * T.world.sidequests.entry.roofHeight;
+    (uniforms.uRoofMix.value as number) = entry.now.roof;
+    (uniforms.uStrandOn.value as number) = entry.now.strand;
+  }
+
   function doFrame(t: number, dt: number, sampleGovernor: boolean): void {
+    updateEntry(t);
     updateTravel(t);
     // Adoption before the uniform copy, so a texture adopted on the
     // travel-completion frame renders on that same first at-rest
@@ -1099,6 +1149,7 @@ export function createLanefield(
       }
       (layoutTex.image as { data: Float32Array }).data = received;
       layoutTex.needsUpdate = true;
+      setRoofRect(received);
       void (async () => {
         const digest = await crypto.subtle.digest('SHA-256', received as BufferSource);
         const bytes = new Uint8Array(digest);
@@ -1119,6 +1170,24 @@ export function createLanefield(
       rejectReady(new Error(e.message));
     };
     worker.postMessage({ seed: opts.seed });
+  }
+
+  // The roof footprint's ground box, from its outline lanes' SideQuests
+  // points (entry.roofLanes). The shader lifts outline and hatch lanes
+  // whose SideQuests start point is inside it.
+  function setRoofRect(data: Float32Array): void {
+    const [a, b] = T.world.sidequests.entry.roofLanes;
+    const li = layoutIndex('sidequests');
+    const n = T.world.pointsPerLane;
+    let x0 = Infinity; let z0 = Infinity; let x1 = -Infinity; let z1 = -Infinity;
+    for (let lane = a; lane < b; lane++) {
+      for (let k = 0; k < n; k++) {
+        const base = ((lane * LAYOUT_ORDER.length + li) * n + k) * TEXEL_FLOATS;
+        x0 = Math.min(x0, data[base]); x1 = Math.max(x1, data[base]);
+        z0 = Math.min(z0, data[base + 2]); z1 = Math.max(z1, data[base + 2]); // lit-ok: texel z component
+      }
+    }
+    (uniforms.uRoofRect.value as THREE.Vector4).set(x0, z0, x1, z1);
   }
 
   // The tip snapshot nearestLane searches (src/world/tipIndex.ts,
@@ -1160,6 +1229,11 @@ export function createLanefield(
       glitter.releaseAt = -1;
       focus = null;
       if (travelOpts?.instant || reduced) {
+        entry.kind = 'none';
+        entry.now = { roof: 0, strand: 0, dip: 0 };
+        (uniforms.uRoof.value as number) = 0;
+        (uniforms.uRoofMix.value as number) = 0;
+        (uniforms.uStrandOn.value as number) = 0;
         bow.amount = 0;
         bow.now = 0;
         lightMix = 1;
@@ -1280,6 +1354,11 @@ export function createLanefield(
         }
         bow.amount = ent.bow;
       }
+      // Campus entry: start (or restart from what is on screen).
+      entry.kind = entryKind(current, id);
+      entry.dips = entryDips(current, id);
+      entry.start = t0;
+      entry.v0 = { ...entry.now };
       current = id;
       travel = { start: t0, dur: T.motion.ms.travel * MS_TO_SEC, startMs };
       return new Promise<void>((resolve) => {

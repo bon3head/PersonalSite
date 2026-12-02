@@ -4,6 +4,7 @@ precision highp int;
 in float vSide; in float vHalf; in float vU; in float vAlpha; in float vBandSpeed; // lit-ok: shader constant
 flat in int vLane; flat in int vKind; flat in vec4 vAct; // lit-ok: shader constant
 flat in float vGb; // lit-ok: shader constant
+flat in float vStrand; // lit-ok: shader constant
 
 uniform float uTime;
 uniform vec4 uW; // lit-ok: shader constant
@@ -122,6 +123,11 @@ void main() {
     vec3 target = vKind == 1 ? uRouteColor : mix(uTrailRim, uTrailCore, edge); // lit-ok: shader constant
     col = mix(col, target, on);
     a = mix(a, 1.0, on); // lit-ok: shader constant
+  }
+
+  if (vStrand > 0.0) {                          // campus entry strand: the scene signal, full alpha // lit-ok: shader constant
+    col = mix(col, oklabToSrgb(uSignalOklab), vStrand);
+    a = mix(a, 1.0, vStrand); // lit-ok: shader constant
   }
 
   if (vGb > 1.5) {                              // server node lanes: alpha 2 plus slot // lit-ok: shader constant

@@ -30,6 +30,12 @@ uniform float uGbRadius;      // part radius, world units, 0 is off // lit-ok: s
 uniform float uGbPush;        // part outward push, world units // lit-ok: shader constant
 uniform float uGbDepth;       // part seeded height range, world units // lit-ok: shader constant
 uniform float uGbSeed;        // open seed, scaled to a hash-safe range // lit-ok: shader constant
+uniform vec4 uRoofRect;      // campus entry roof footprint box, world x0 z0 x1 z1 (DESIGN 6.7a) // lit-ok: shader constant
+uniform float uRoof;         // roof lift now, world units, 0 at rest // lit-ok: shader constant
+uniform float uRoofMix;      // roof envelope now, 0 to 1 // lit-ok: shader constant
+uniform vec2 uStrand;        // strand lane range [first, end) // lit-ok: shader constant
+uniform float uStrandOn;     // strand light now, 0 at rest // lit-ok: shader constant
+uniform float uStrandWidth;  // strand width, CSS px // lit-ok: shader constant
 uniform vec3 uGbPart;         // eased part progress per depth band // lit-ok: shader constant
 
 out float vSide;
@@ -41,6 +47,7 @@ flat out int vLane;
 flat out int vKind;
 flat out vec4 vAct; // lit-ok: shader constant
 flat out float vGb; // lit-ok: shader constant
+flat out float vStrand; // lit-ok: shader constant
 
 vec4 pt(int lane, int lay, int k) {          // 'layout' is a GLSL keyword // lit-ok: shader constant
   int idx = lane * 32 + lay * 8 + k; // lit-ok: shader constant
@@ -155,6 +162,26 @@ void main() {
     }
   }
 
+  // Campus entry (DESIGN 6.7a): the roof footprint's outline and hatch // lit-ok: spec section reference
+  // lanes (by their SideQuests start point) lift by uRoof; the strand
+  // lanes widen and light. Both are zero at rest.
+  if (uRoof > 0.0) { // lit-ok: shader constant
+    vec4 q = pt(lane, 2, 0); // lit-ok: shader constant (SideQuests layout index)
+    int qc = int(q.w + 0.5); // lit-ok: shader constant
+    bool inRoof = q.x >= uRoofRect.x && q.x <= uRoofRect.z && q.z >= uRoofRect.y && q.z <= uRoofRect.w; // lit-ok: shader constant
+    if (inRoof && qc == 5) { // lit-ok: outline class id, the roof edge lifts whole
+      p0.y += uRoof; p1.y += uRoof; // lit-ok: shader constant
+    } else if (inRoof && qc == 6) { // lit-ok: hatch class id, stands up as the walls
+      // Each hatch stroke stands up on its start point, from the ground
+      // to the roof, so the footprint reads as a volume.
+      float f = uRoofMix; // lit-ok: shader constant
+      p0.xz = mix(p0.xz, start.xz, f); p1.xz = mix(p1.xz, start.xz, f); // lit-ok: shader constant
+      p0.y += uRoof * float(k) / 7.0; p1.y += uRoof * float(k + 1) / 7.0; // lit-ok: shader constant
+    }
+  }
+  float strand = (laneF >= uStrand.x && laneF < uStrand.y) ? uStrandOn : 0.0; // lit-ok: shader constant
+  vStrand = strand;
+
   vec4 act = texelFetch(uActivity, ivec2(lane & 255, lane >> 8), 0); // lit-ok: shader constant
   int kind = int(act.b + 0.5); // lit-ok: shader constant
   if (kind > 0 && uTime >= act.r) { // lit-ok: shader constant
@@ -162,6 +189,8 @@ void main() {
     float on = kind == 1 ? uW.y : uW.z;          // routes exist only in leaflink, trails only in sidequests // lit-ok: shader constant
     widthCss = mix(widthCss, uClassStyle[cls].x, on);
   }
+
+  widthCss = mix(widthCss, max(widthCss, uStrandWidth), strand);
 
   vec4 c0 = projectionMatrix * modelViewMatrix * vec4(p0, 1.0); // lit-ok: shader constant
   vec4 c1 = projectionMatrix * modelViewMatrix * vec4(p1, 1.0); // lit-ok: shader constant

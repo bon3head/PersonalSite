@@ -1,6 +1,6 @@
 # DESIGN.md: Justin Poli personal site, Astryx Keystone
 
-Version 1.11.3, 2026-12-02 (6.12: on a SideQuests walk the mark yields, then the camera moves). Single token home. Owner: the spec package in `spec/astryx/`.
+Version 1.12.0, 2026-12-02, PROPOSED candidate, not approved (6.7a: entering SideQuests, one roof and one strand). Single token home. Owner: the spec package in `spec/astryx/`.
 
 **Rule zero.** If a value is not in this file, it does not exist. Every color, size, duration, easing, count, coordinate and camera pose the build uses is in the `design-tokens` JSON block in section 12. The build reads that block (`tools/extract-tokens.mjs`, spec S00) and generates `src/tokens.generated.ts` and `themes/lane/tokens.generated.json`. Source code imports values from the generated module. A hex literal, a `ms` literal, or a bare geometry number in `src/` outside generated files fails the token lint (S11, gate G-TOKENS). To change a value, change it here, bump the version, add a changelog line.
 
@@ -234,6 +234,17 @@ All phases run inside `--jp-duration-travel` (700ms) with the signature curve un
 **Reduced motion.** All parameters jump at t = 0, the DOM crossfades over 150ms, the ring jumps, and the GIF shows its static frame. No intermediate frame exists outside the camera band.
 
 **Degrade path.** If p95 frame time during a morph exceeds budget for 30 consecutive frames, silhouette pull drops to 0 for the rest of the session. Lanes, gradient, and ring stay. This is logged to the dev HUD.
+
+### 6.7a Campus entry: one roof and one strand (1.12.0, proposed candidate)
+
+Entering SideQuests is a project entry, so it gets the expressive beat; a trail tap inside SideQuests does not (6.12 stays as it is). Tokens `world.sidequests.entry`. Code `src/motion/campus-entry.ts` (envelope), `src/world/lanefield.ts` (state, dip, uniforms), `lane.vert.glsl` and `lane.frag.glsl` (lift and light).
+
+- The strand is one run of lanes, `entry.strandLanes` [1504, 1540): in the server field a single bundle (one partition), in LeafLink an arterial street, in SideQuests the plan line at z = -1 that runs across the campus. Chosen because it is on screen in all three scenes at 390x844 and 1440x900 and runs past the roof footprint.
+- The roof is the footprint whose outline is `entry.roofLanes` [2156, 2196) (the central building). Its outline and hatch lanes (classes 5 and 6 whose SideQuests start point is inside its ground box) lift by up to `entry.roofHeight` world units.
+- Server or LeafLink to SideQuests: on the tap the keymap item is selected and the strand lights (scene signal color, `entry.strandWidthPx`, full alpha, over `motion.ms.fast`); it stays lit through travel and fades over `motion.ms.medium` after it. The roof rises over `entry.roofRise` of travel, then settles until travel plus `motion.ms.medium`. Between LeafLink and SideQuests, where both poses look down, the camera also tilts toward the horizon by up to `entry.dipDeg` (sin envelope over travel, pitch only, inside the 6.6 band).
+- SideQuests to server or LeafLink: the strand lights on the tap and stays lit until `motion.ms.medium` after arrival, so the path visibly becomes the server line or the street. The roof lifts over `entry.exitRise[0..1]` and is down by `exitRise[2]` of travel.
+- Any other travel and rest: zero lift, zero light. A second navigation tap restarts the envelope from what is on screen, blended over `motion.ms.fast`, so nothing jumps; the route morph retargets exactly as in 6.7.
+- Usable on selection: the keymap selection, the readout swap and the focus move keep their 6.7 timing; the beat adds no wait and blocks no input. Reduced motion: no lift, no light, no dip (the instant travel clears them). No WebGL: no field, nothing to do.
 
 ### 6.8 Hero motion
 
@@ -815,6 +826,15 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
       "camera": {
         "pitchMin": -75,
         "pitchMax": -5
+      },
+      "entry": {
+        "strandLanes": [1504, 1540],
+        "roofLanes": [2156, 2196],
+        "roofHeight": 4.0,
+        "roofRise": [0.05, 0.4],
+        "exitRise": [0.0, 0.25, 0.8],
+        "dipDeg": 14,
+        "strandWidthPx": 2.4
       }
     },
     "scatter": {
@@ -1162,6 +1182,7 @@ Scene specs restate some of these numbers inside formulas so a reviewer can chec
 
 ## 13. Changelog
 
+- 1.12.0, 2026-12-02 (PROPOSED candidate for Justin's ship call, separate preview branch; not approved): 6.7a Campus entry. Entering SideQuests from server or LeafLink lights one strand of lanes that is a server bundle, a LeafLink street and a campus path, and lifts one roof in front of that path; leaving lights the same strand home. New tokens `world.sidequests.entry` (strandLanes, roofLanes, roofHeight, roofRise, exitRise, dipDeg, strandWidthPx). Travel time, readout timing, the 6.6 band and reduced motion unchanged. Check T-ENTRY-1 to 3 (tests/campus-entry.test.ts).
 - 1.11.3, 2026-12-02 (L16 follow-up to the optimization pass; option A approved by Justin 2026-12-02, "You have my approval for A, including a test change that preserves the visitor-facing guarantee"): 6.12 Stage grammar. On a coarse SideQuests walk the mark yields first (opacity 0 over `motion.ms.fast`, no taps while yielding), then the camera pans to the nearest focus spot, and the mark returns `motion.ms.travel` plus `motion.ms.medium` after release, once the camera is home. A second trail tap takes the camera at once. Before, the pan started with the recede and carried the Trail 1 marker across the mark while it was still visible (opacity 0.02 to 0.41, T-HERO-BAND-WALK walk 3 at 390px), and the mark came back while the camera was still panned. Gate change, approved in the same message: T-HERO-BAND-WALK ignores a frame for overlap only when the mark's opacity is 0 and it takes no taps (`pointer-events: none`); a frame where it is invisible but would still take a tap counts as an overlap. New check T-HERO-YIELD (tests/feedback-round/hero-yield.spec.ts) samples every 16 ms frame from tap to settle on a paused clock: no overlap while the mark has any opacity, a tap inside its bounds reaches the marker, the last tap wins. No token change. Superseded draft (same version, 2026-12-01, never merged): check every marker's path and skip the pan when none clears, which left Trail 3 off-screen and failed T-SQ-TRACK.
 - 1.11.2, 2026-12-01 (optimization pass round 2; approved by Justin 2026-12-02): Section 4 in-scene text line. The 400 `.woff` (57,580 bytes, for troika, which left in S00 1.0.6) is no longer copied or served; nothing referenced it (`src/styles/fonts.css` names only the three `.woff2` files, `index.html` preloads the 400 `.woff2`). No token, value or visible change.
 - 1.11.1, 2026-12-01 (optimization pass; approved by Justin 2026-12-01 when he merged PR #14 as is): 6.14 Rate limits. Removed the claim that the global cap bounds builds per day even under a botnet, which contradicted the best-effort note in the same paragraph; stated the exact overshoot (c + k for k overlapping requests) and the created-versus-updated assumption of the daily list; the overshoot is cited to the test that observes it on the function (corrected after QA 4A, which found it credited to T-GBR-2). Section 4: the in-scene text line now says there is none and that the 400 `.woff` is unread since troika left (S00 1.0.6). No token, value or behavior change.
