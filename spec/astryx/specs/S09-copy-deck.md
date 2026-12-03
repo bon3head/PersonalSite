@@ -82,33 +82,33 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-GB-LABEL | Guestbook dialog `aria-label` | `Guestbook` | n/a |
 | C-GB-NAME | Guestbook name prompt, placeholder and `aria-label` | `your name` | n/a |
 | C-GB-LINE | Guestbook line prompt, placeholder and `aria-label` | `one line, optional` | n/a |
-| C-GB-LOCK | Guestbook lock-in control | `Lock in` | n/a |
+| C-GB-LOCK | Guestbook lock-in control | `lock in` | n/a |
 | C-GB-SEED | Guestbook seed readout prefix | `seed` | n/a |
 | C-GB-DONE | Guestbook result line after lock-in | `thanks for stopping by :D` | n/a |
 | C-GB-PUBLIC | Guestbook note after lock-in when the function filed the mark and returned its issue number (DESIGN 6.14 Receipts: waiting) | `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` | n/a |
-| C-GB-HELD | Guestbook note when the filter refused the name or line (422 held) | `Edit your name or line. Use plain words without links or contact details.` | n/a |
-| C-GB-LIMIT | Guestbook note when a daily cap is reached (429 with reason limit) | `Today's limit is reached. Try again after midnight UTC.` | n/a |
-| C-GB-OFFLINE | Guestbook note for 503, 502, a timeout or a network failure, where filing is unknown | `Sharing could not be confirmed. If your mark does not appear later, sign again.` | n/a |
-| C-GB-EMPTY | Guestbook note when the name has no visible letters once cleaned (422 empty) | `Enter a name with visible letters.` | n/a |
-| C-GB-BURST | Guestbook note for any other 429 (the firewall rule answers without JSON) | `Too many tries. Try again later.` | n/a |
-| C-GB-UNCONFIRMED | Guestbook note for a success answer with no issue number | `Sharing could not be confirmed.` | n/a |
-| C-GB-SENDING | Guestbook note while the mark is on its way to the function | `Sending your mark.` | n/a |
-| C-GB-NOSTORE | Guestbook note when this browser refused to store the mark | `This browser could not keep a copy.` | n/a |
-| C-GB-DISCLOSE | Guestbook write stage, above Lock in | `Your name and line may appear publicly on this site and in its GitHub issues.` | n/a |
+| C-GB-HELD | Guestbook note when the filter refused the name or line (422 held) | `can you edit that? plain words only, no links or contact info.` | n/a |
+| C-GB-LIMIT | Guestbook note when a daily cap is reached (429 with reason limit) | `that's all the marks for today. try again after midnight utc.` | n/a |
+| C-GB-OFFLINE | Guestbook note for 503, 502, a timeout or a network failure, where filing is unknown | `hmm, couldn't tell if that went through. if your mark doesn't show up later, sign again.` | n/a |
+| C-GB-EMPTY | Guestbook note when the name has no visible letters once cleaned (422 empty) | `your name needs at least one letter.` | n/a |
+| C-GB-BURST | Guestbook note for any other 429 (the firewall rule answers without JSON) | `whoa, too many tries. try again in a bit.` | n/a |
+| C-GB-UNCONFIRMED | Guestbook note for a success answer with no issue number | `hmm, couldn't tell if that went through.` | n/a |
+| C-GB-SENDING | Guestbook note while the mark is on its way to the function | `sending it over` | n/a |
+| C-GB-NOSTORE | Guestbook note when this browser refused to store the mark | `this browser couldn't keep a copy.` | n/a |
+| C-GB-DISCLOSE | Guestbook write stage, above Lock in | `heads up: your name and line can show up publicly here and in the site's github issues.` | n/a |
 | C-GB-LINK | Link to a filed mark's address, in the done note and under an own pin | `see your mark` | n/a |
-| C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `Edit mark` | n/a |
-| C-GB-LOCAL | Under an own pin's line: where this pin comes from | `From this browser` | n/a |
-| C-GB-READING | Mark receipt while the shared list loads | `Reading the shared list.` | n/a |
-| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `In the current shared list.` | n/a |
-| C-GB-ABSENT | Mark receipt when a readable shared list does not hold the number | `This mark is not in the current shared list.` | n/a |
-| C-GB-READFAIL | Mark receipt when the shared list could not be read or was not built from GitHub | `The shared list could not be read.` | n/a |
-| C-GB-CHECK | Mark receipt control: read the shared list again | `Check again` | n/a |
-| C-GB-SHOW | Mark receipt control when found and the field runs: close and reveal the pin | `Show on field` | n/a |
+| C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `edit mark` | n/a |
+| C-GB-LOCAL | Under an own pin's line: where this pin comes from | `from this browser` | n/a |
+| C-GB-READING | Mark receipt while the shared list loads | `checking the shared list` | n/a |
+| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `it's on the shared list :D` | n/a |
+| C-GB-ABSENT | Mark receipt when a readable shared list does not hold the number | `not on the shared list right now. if you just signed, the site may still be rebuilding.` | n/a |
+| C-GB-READFAIL | Mark receipt when the shared list could not be read or was not built from GitHub | `couldn't read the shared list.` | n/a |
+| C-GB-CHECK | Mark receipt control: read the shared list again | `check again` | n/a |
+| C-GB-SHOW | Mark receipt control when found and the field runs: close and reveal the pin | `show it on the field` | n/a |
 | C-GB-COUNT | Guestbook count control, after the number (n other than 1) | `marks` | n/a |
 | C-GB-COUNT-ONE | Guestbook count control, after the number 1 | `mark` | n/a |
 | C-GB-ALL | Guestbook full marks list `aria-label` | `All marks` | n/a |
-| C-GB-AGAIN | Guestbook control to sign again | `Sign again` | n/a |
-| C-GB-CLOSE | Guestbook close control | `Close` | n/a |
+| C-GB-AGAIN | Guestbook control to sign again | `sign again` | n/a |
+| C-GB-CLOSE | Guestbook close control | `close` | n/a |
 | C-GB-LEDGER | Guestbook ledger and pins layer `aria-label` | `Marks` | n/a |
 | C-TOAST-OK | CopyConfirm info | `Copied.` | n/a |
 | C-TOAST-FAIL | CopyConfirm error | `Copy failed. The address is selected.` | n/a |
@@ -139,7 +139,7 @@ None open. D-SQ-VENUE (shown), D-LEAFLINK-KIND (mutual aid) and D-PHONE (hidden)
 
 ## 8. Changelog
 
-- 1.10.0, 2026-12-03: casual guestbook confirmation (Justin, 2026-12-03: the old lines read too formal; lowercase, personal, uses :D). Reworded: C-GB-DONE `thanks for stopping by :D`, C-GB-PUBLIC `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` (says how it works; still no time promise), C-GB-LINK `see your mark`. Justin picked option C and line 1 on decision cards (2026-12-03).
+- 1.10.0, 2026-12-03: casual guestbook confirmation (Justin, 2026-12-03: the old lines read too formal; lowercase, personal, uses :D). Reworded: C-GB-DONE `thanks for stopping by :D`, C-GB-PUBLIC `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` (says how it works; still no time promise), C-GB-LINK `see your mark`. Justin picked option C and line 1 on decision cards (2026-12-03). Same voice for the rest of the sign flow, drafts approved by Justin 2026-12-03 ("those are good"): C-GB-LOCK, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-EMPTY, C-GB-BURST, C-GB-UNCONFIRMED, C-GB-SENDING, C-GB-NOSTORE, C-GB-DISCLOSE, C-GB-EDIT, C-GB-LOCAL, C-GB-READING, C-GB-FOUND, C-GB-ABSENT, C-GB-READFAIL, C-GB-CHECK, C-GB-SHOW, C-GB-AGAIN, C-GB-CLOSE.
 - 1.9.0, 2026-12-01: mark receipts (DESIGN 1.11.0, 6.14 Receipts). Reworded, proposed: C-GB-PUBLIC (no time promise; filing is not publication), C-GB-HELD (an edit step, the form keeps both fields), C-GB-LIMIT (says when it resets), C-GB-OFFLINE (filing unknown, says what to do). New, proposed: C-GB-EMPTY, C-GB-BURST, C-GB-UNCONFIRMED, C-GB-SENDING, C-GB-NOSTORE, C-GB-DISCLOSE, C-GB-LINK, C-GB-EDIT, C-GB-READING, C-GB-FOUND, C-GB-ABSENT, C-GB-READFAIL, C-GB-CHECK, C-GB-SHOW. C-GB-LOCAL returns with a new meaning (where an own pin comes from). Regenerated from the PR #12 review copy proposals (00-review.md section 6), edited for the observable claim only. C-GB-FOUND reworded the same day to `In the current shared list.` (true with or without a field; judge finding). Approved by Justin 2026-12-01 ("approved", covering the 1.9.0 strings and the 1.8.0 strings C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL and C-GB-LEDGER).
 - 1.8.0, 2026-11-16: shared marks (DESIGN 1.10.0, 6.14 Storage and Shared marks). New C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL. C-GB-LOCAL removed (marks are no longer browser-only). C-GB-LEDGER reworded from `Marks in this browser` to `Marks`. Proposed; Justin approves before ship.
 - 1.7.0, 2026-11-12: C-SRV-ALT no longer names the GPU model ("on the RTX 3070 Ti" becomes "on its GPU"). Justin approved in the critique thread, 2026-11-12 ("don't name the gpu"), so no stack name ships anywhere in the scene (critique brief item 3). No other string changed.

@@ -49,14 +49,14 @@ Hobby allows one rate limit rule per project, and this is it. The function also 
 
 Use two browsers: your phone (the writer) and a private window on another device (the reader). Write down each result; the receipts doc asks for them.
 
-1. Phone: open the production site on LeafLink, Contact, Leave a mark. Before you type, the line above Lock in should read "Your name and line may appear publicly on this site and in its GitHub issues." Sign as `test` with a line.
-2. The note first reads "Sending your mark.", then "your mark's saved as a github issue. everyone else sees it after the site rebuilds." with a "see your mark" link. Record the link's number.
+1. Phone: open the production site on LeafLink, Contact, Leave a mark. Before you type, the line above Lock in should read "heads up: your name and line can show up publicly here and in the site's github issues." Sign as `test` with a line.
+2. The note first reads "sending it over", then "your mark's saved as a github issue. everyone else sees it after the site rebuilds." with a "see your mark" link. Record the link's number.
 3. GitHub: a new issue `mark: test` with the `guestbook` label, filed by you, with the same number.
-4. Phone, at once: open the link. It should read "This mark is not in the current shared list." (the build has not run yet). Record the time.
+4. Phone, at once: open the link. It should read "not on the shared list right now. if you just signed, the site may still be rebuilding." (the build has not run yet). Record the time.
 5. Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook; the log shows `deploy hook 200` (or 201) and `"state":"PENDING"`. Then Vercel: a new production deployment. Record when it is Ready.
-6. Private window: open the same link. Tap "Check again" until it reads `test` and your line with "In the current shared list.". Tap "Show on field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
-7. Close the issue. After the next deploy, "Check again" in the private window reads "This mark is not in the current shared list.". On the phone, your own pin is still there; tap it: it says "From this browser" and still links to the mark.
-8. Try a link as the line (`see example.com`): the note should read "Edit your name or line. Use plain words without links or contact details." and no issue appears. "Edit mark" brings both fields back.
+6. Private window: open the same link. Tap "check again" until it reads `test` and your line with "it's on the shared list :D". Tap "show it on the field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
+7. Close the issue. After the next deploy, "check again" in the private window reads "not on the shared list right now. if you just signed, the site may still be rebuilding.". On the phone, your own pin is still there; tap it: it says "from this browser" and still links to the mark.
+8. Try a link as the line (`see example.com`): the note should read "can you edit that? plain words only, no links or contact info." and no issue appears. "edit mark" brings both fields back.
 
 If step 2 says "Sharing could not be confirmed. If your mark does not appear later, sign again.", the function did not answer with a filed issue: check the Vercel function logs for `/api/sign` (they show only a status and a reason word, never the token or IP).
 
@@ -66,4 +66,4 @@ If step 2 says "Sharing could not be confirmed. If your mark does not appear lat
 - To block a word for good: add it to `api/_words.js` (BLOCK list) in a PR.
 - Token expires in a year: make a new one the same way and replace `GUESTBOOK_TOKEN`, then redeploy. While it is expired, new marks stay in each visitor's browser, and a build cannot read the issues, so it ships the committed empty list (marked as not read from GitHub, so mark links say "The shared list could not be read.") and shared pins disappear until the new token is in.
 - To turn sharing off: delete `GUESTBOOK_TOKEN` in Vercel and redeploy. The function answers 503, visitors see "Sharing could not be confirmed. If your mark does not appear later, sign again.", shared pins leave the site, and every mark link reads "The shared list could not be read." Your issues stay as a record.
-- A mark link cannot say why a mark is gone: a closed issue, a mark older than the newest 500, and a build that has not run yet all read "This mark is not in the current shared list.".
+- A mark link cannot say why a mark is gone: a closed issue, a mark older than the newest 500, and a build that has not run yet all read "not on the shared list right now. if you just signed, the site may still be rebuilding.".
