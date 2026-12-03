@@ -83,89 +83,6 @@ package.json
 <files>
 This section contains the contents of the repository's files.
 
-<file path="src/world/layouts/server.ts">
-// Server layout generator (S05 layout chapter). Runs in the worker.
-// Pure function: no DOM, no three imports. Writes every lane of the field
-// with its full point set into the layout texture buffer at the slice for
-// layoutIndex. Texel index for a lane, layout, and point follows the worker
-// chapter formula (lane stride times lane, plus layout times points per
-// lane, plus point). RGB is the world position, A is the class id. Every
-// point carries class 0 (server.lane); class 1 (server.converge) is reserved
-// and unused in v1.
-// The layout is pure grid arithmetic: it consumes no randomness, so the
-// seed exists only for interface compatibility with the worker contract
-// (S02 worker chapter: each layout gets its own seeded stream; the server
-// layout draws nothing from it).
-import { T } from '../../tokens.generated';
-
-const POINTS = T.world.pointsPerLane;
-const LAYOUT_COUNT = T.world.layouts.length;
-const LANE_STRIDE = POINTS * LAYOUT_COUNT; // texels per lane across all layouts
-const FLOATS_PER_TEXEL = 4; // lit-ok: RGBA channels
-
-export function generate(seed: number, out: Float32Array, layoutIndex: number): void {
-  void seed; // no randomness consumed: grid arithmetic only, see header
-  const sm = T.world.server.sm;
-  const part = T.world.server.partition;
-  const ln = T.world.server.lane;
-  const zStraight = T.world.server.zStraight;
-  const convergeZ = T.world.server.convergeZ;
-  const convergeMix = T.world.server.convergeMix;
-  const focus = T.world.server.focus;
-  const smColCenter = (sm.cols - 1) / 2;
-  const smRowCenter = (sm.rows - 1) / 2;
-  const partColCenter = (part.cols - 1) / 2;
-  const partRowCenter = (part.rows - 1) / 2;
-  const laneColCenter = (ln.cols - 1) / 2;
-  const laneRowCenter = (ln.rows - 1) / 2;
-  const lanesPerSm = part.perSm * ln.perPartition;
-  const straightPoints = POINTS - 2; // the last two points are converge points
-  const zSpan = zStraight[1] - zStraight[0];
-  const zStep = zSpan / (straightPoints - 1);
-  for (let i = 0; i < T.world.laneCount; i++) {
-    const smIndex = Math.floor(i / lanesPerSm);
-    const partIndex = Math.floor((i % lanesPerSm) / ln.perPartition);
-    const laneIndex = i % ln.perPartition;
-    const smCol = smIndex % sm.cols;
-    const smRow = Math.floor(smIndex / sm.cols);
-    const partCol = partIndex % part.cols;
-    const partRow = Math.floor(partIndex / part.cols);
-    const laneCol = laneIndex % ln.cols;
-    const laneRow = Math.floor(laneIndex / ln.cols);
-    const x =
-      (smCol - smColCenter) * sm.pitch[0] +
-      (partCol - partColCenter) * part.pitch[0] +
-      (laneCol - laneColCenter) * ln.pitch[0];
-    const y =
-      (smRow - smRowCenter) * sm.pitch[1] +
-      (partRow - partRowCenter) * part.pitch[1] +
-      (laneRow - laneRowCenter) * ln.pitch[1];
-    const laneBase = (i * LANE_STRIDE + layoutIndex * POINTS) * FLOATS_PER_TEXEL;
-    for (let k = 0; k < straightPoints; k++) {
-      const base = laneBase + k * FLOATS_PER_TEXEL;
-      out[base] = x;
-      out[base + 1] = y;
-      out[base + 2] = zStraight[0] + k * zStep;
-      out[base + 3] = 0; // lit-ok: S02 class 0 server.lane
-    }
-    const convergeX0 = x + (focus[0] - x) * convergeMix[0];
-    const convergeY0 = y + (focus[1] - y) * convergeMix[0];
-    const base6 = laneBase + straightPoints * FLOATS_PER_TEXEL;
-    out[base6] = convergeX0;
-    out[base6 + 1] = convergeY0;
-    out[base6 + 2] = convergeZ[0];
-    out[base6 + 3] = 0; // lit-ok: S02 class 0 server.lane
-    const convergeX1 = x + (focus[0] - x) * convergeMix[1];
-    const convergeY1 = y + (focus[1] - y) * convergeMix[1];
-    const base7 = laneBase + (straightPoints + 1) * FLOATS_PER_TEXEL;
-    out[base7] = convergeX1;
-    out[base7 + 1] = convergeY1;
-    out[base7 + 2] = convergeZ[1];
-    out[base7 + 3] = 0; // lit-ok: S02 class 0 server.lane
-  }
-}
-</file>
-
 <file path="guestbook/assets/motion-notes/bruno-simon-immersion.md">
 # Bruno Simon Immersion Study (2026-10-04)
 
@@ -1250,6 +1167,216 @@ LCP 2000ms, TTI 3000, TBT 150, CLS 0.02, appShellJsGz 110 KB (at last measuremen
 Astryx is Meta's design system and tooling, the baseline the site is built on. Never call the site, the portfolio, or the mark "Astryx". The mark is Justin Poli's portfolio reasoning mark, built with the Astryx design system.
 </file>
 
+<file path="src/world/layouts/server.ts">
+// Server layout generator (S05 layout chapter). Runs in the worker.
+// Pure function: no DOM, no three imports. Writes every lane of the field
+// with its full point set into the layout texture buffer at the slice for
+// layoutIndex. Texel index for a lane, layout, and point follows the worker
+// chapter formula (lane stride times lane, plus layout times points per
+// lane, plus point). RGB is the world position, A is the class id. Every
+// point carries class 0 (server.lane); class 1 (server.converge) is reserved
+// and unused in v1.
+// The layout is pure grid arithmetic: it consumes no randomness, so the
+// seed exists only for interface compatibility with the worker contract
+// (S02 worker chapter: each layout gets its own seeded stream; the server
+// layout draws nothing from it).
+import { T } from '../../tokens.generated';
+
+const POINTS = T.world.pointsPerLane;
+const LAYOUT_COUNT = T.world.layouts.length;
+const LANE_STRIDE = POINTS * LAYOUT_COUNT; // texels per lane across all layouts
+const FLOATS_PER_TEXEL = 4; // lit-ok: RGBA channels
+
+export function generate(seed: number, out: Float32Array, layoutIndex: number): void {
+  void seed; // no randomness consumed: grid arithmetic only, see header
+  const sm = T.world.server.sm;
+  const part = T.world.server.partition;
+  const ln = T.world.server.lane;
+  const zStraight = T.world.server.zStraight;
+  const convergeZ = T.world.server.convergeZ;
+  const convergeMix = T.world.server.convergeMix;
+  const focus = T.world.server.focus;
+  const smColCenter = (sm.cols - 1) / 2;
+  const smRowCenter = (sm.rows - 1) / 2;
+  const partColCenter = (part.cols - 1) / 2;
+  const partRowCenter = (part.rows - 1) / 2;
+  const laneColCenter = (ln.cols - 1) / 2;
+  const laneRowCenter = (ln.rows - 1) / 2;
+  const lanesPerSm = part.perSm * ln.perPartition;
+  const straightPoints = POINTS - 2; // the last two points are converge points
+  const zSpan = zStraight[1] - zStraight[0];
+  const zStep = zSpan / (straightPoints - 1);
+  for (let i = 0; i < T.world.laneCount; i++) {
+    const smIndex = Math.floor(i / lanesPerSm);
+    const partIndex = Math.floor((i % lanesPerSm) / ln.perPartition);
+    const laneIndex = i % ln.perPartition;
+    const smCol = smIndex % sm.cols;
+    const smRow = Math.floor(smIndex / sm.cols);
+    const partCol = partIndex % part.cols;
+    const partRow = Math.floor(partIndex / part.cols);
+    const laneCol = laneIndex % ln.cols;
+    const laneRow = Math.floor(laneIndex / ln.cols);
+    const x =
+      (smCol - smColCenter) * sm.pitch[0] +
+      (partCol - partColCenter) * part.pitch[0] +
+      (laneCol - laneColCenter) * ln.pitch[0];
+    const y =
+      (smRow - smRowCenter) * sm.pitch[1] +
+      (partRow - partRowCenter) * part.pitch[1] +
+      (laneRow - laneRowCenter) * ln.pitch[1];
+    const laneBase = (i * LANE_STRIDE + layoutIndex * POINTS) * FLOATS_PER_TEXEL;
+    for (let k = 0; k < straightPoints; k++) {
+      const base = laneBase + k * FLOATS_PER_TEXEL;
+      out[base] = x;
+      out[base + 1] = y;
+      out[base + 2] = zStraight[0] + k * zStep;
+      out[base + 3] = 0; // lit-ok: S02 class 0 server.lane
+    }
+    const convergeX0 = x + (focus[0] - x) * convergeMix[0];
+    const convergeY0 = y + (focus[1] - y) * convergeMix[0];
+    const base6 = laneBase + straightPoints * FLOATS_PER_TEXEL;
+    out[base6] = convergeX0;
+    out[base6 + 1] = convergeY0;
+    out[base6 + 2] = convergeZ[0];
+    out[base6 + 3] = 0; // lit-ok: S02 class 0 server.lane
+    const convergeX1 = x + (focus[0] - x) * convergeMix[1];
+    const convergeY1 = y + (focus[1] - y) * convergeMix[1];
+    const base7 = laneBase + (straightPoints + 1) * FLOATS_PER_TEXEL;
+    out[base7] = convergeX1;
+    out[base7 + 1] = convergeY1;
+    out[base7 + 2] = convergeZ[1];
+    out[base7 + 3] = 0; // lit-ok: S02 class 0 server.lane
+  }
+}
+</file>
+
+<file path="guestbook/references/asset-pool.md">
+# Asset pool — surfaces Claude can pull from and transform
+
+A deep pool of assets for the guestbook build. Each entry names what it offers, where it lives in this repo, and how to transform it. GLITTERBOX is deliberately NOT in this pool (axed 2026-11-09: the guestbook is entropic and 3D, not glitter).
+
+## 1. Lusion motion system (the motion reference)
+
+- **Files:** `guestbook/references/lusion-style-brief.md`, `guestbook/assets/lusion-p0-motion-tokens.json`, `guestbook/assets/lusion-p0-motion.css`, `guestbook/assets/lusion-p0-design-tokens.json`
+- **Source:** design-extract run 2026-11-09 (12-stage fusion pipeline, `--motion-runtime` on) on lusion.co, lusion.co/projects/everswap, lusion.co/projects/spatial_fusion. VERIFY manifest exit 0.
+- **What it offers:** Two-easing system (`cubic-bezier(0.35, 0, 0, 1)` dominant, 32 uses; `cubic-bezier(0.4, 0, 0.1, 1)` soft, 26 uses). 400ms default duration (39 of 75 declarations). Transform dominates (46 of 75 animate transform; color 20, background 12, opacity 5). Long moves slow and staggered (menu-open 5000ms, parallax 3000ms linear with 150ms stagger over 5 items). Pill CTAs (88px radius, dot + arrow that slides on hover). One accent per page. Huge tight sentence-case type (38.4px display base).
+- **How to transform it:** Steal the motion system (the two beziers, 400ms default, transform-dominant, staggered long moves), not the hexes or the hero. Apply the beziers to the camera dolly and the lane depth moves. Apply the stagger to the lane parting (150ms stagger over the lanes that part around the sheet).
+- **Do not copy:** Lusion logo and wordmark, project photography and video stills, the Aeonik font files (substitute an open grotesque), the WebGL hero scenes, project case-study copy.
+
+## 2. Oklou 3D boot sequence (the 3D camera choreography)
+
+- **File:** `guestbook/assets/motion-notes/oklou-motion-notes.md`
+- **Source:** design-extract run 2026-10-04 (36 files, exit 0, site rendered for real, boot/tuning sequence captured via timed Playwright frames).
+- **What it offers:** Radio tuning into a 3D space. Choreography: pre-start gate (giant glowing segmented TUNER, start button as the audio-unlock gesture), loading (thin progress bar), fade to full black (~2s, a hard transition beat), 3D tuner fades in (seven-segment FM display, curved blue EQ arc, LED dots), auto-sweep (frequency digits roll on their own, no input required), camera push-in (dollies toward the display mid-sweep), lock-in (display resolves to "FM OK.00" then "AM OKLOU" — noise becomes identity), pull-back reveal (camera pulls to wide, tuner small in the distance). The long cinematic motion lives in the 3D intro, not the DOM. Durations: xs 0.15s, md 0.3s, lg 0.5s (a tighter, snappier register than utazon's 1.8s reveals).
+- **How to transform it:** Steal the camera choreography for the guestbook: push-in on open (dolly toward the field), lock-in on sign (the mark resolves from noise into identity), pull-back to wide after signing. The "noise becomes identity" payoff is the signing moment. Do not copy the radio tuner or the audio.
+
+## 3. Bruno Simon 3D (discovery by moving through space)
+
+- **File:** `guestbook/assets/motion-notes/bruno-simon-immersion.md`
+- **Source:** design-extract run 2026-10-04 (studied via the Boring Websites Blog deep-dive; the live site crashed the remote Chromium renderer).
+- **What it offers:** Vehicle as interface. Visitor gets a toy car + physics engine (Rapier). Projects, about text, and contact details are parked around a small 3D world as physical monuments/signposts. Driving into one opens the relevant link. Camera is an above-and-behind bird's-eye follow cam. Controls are arrows/WASD, space to jump, enter to interact, touch on mobile. Perf discipline: matcaps (baked lighting into textures) instead of real-time lights, modest object count, an options menu to dial quality. Tech: Three.js, Rapier, Howler. Awwwards SOTM + Site of the Year 2020.
+- **How to transform it:** Steal the idea that the visitor discovers by moving through 3D space, and the perf discipline (no real-time lights, modest object count, no second renderer). The guestbook mark is a monument in the field that the visitor places by moving through it. Do not copy the car, the physics engine, or the driving controls.
+
+## 4. Utazon and Cleanlystudio (the ease convergence)
+
+- **Files:** `guestbook/assets/motion-notes/utazon-motion-notes.md`, `guestbook/assets/motion-notes/cleanlystudio-motion-notes.md`
+- **Source:** design-extract runs 2026-10-04.
+- **What they offer:** The Material-standard ease convergence (`M0,0 C0.4,0 0.2,1 1,1`, the same ease as oklou's dominant ease) and the reversible scroll reveal pattern (scroll batch-reveals at 'top 85%', toggleActions 'play none none reverse'). Utazon's reveals are 1.8s (longer, more cinematic); oklou's are 0.5s (tighter, snappier).
+- **How to transform it:** Use the reversible reveal pattern for the sheet's open/close (play on open, reverse on close). The ease convergence confirms the Lusion soft bezier is the right family; do not add a third easing.
+
+## 5. Astryx design substrate (the floor)
+
+- **File:** `guestbook/references/astryx-design-spec.md`
+- **Source:** local-astryx-design skill, SPEC written 2026-10-18.
+- **What it offers:** Astryx (Meta's MIT design system, CLI-first) as the design substrate. Load-bearing decisions: Astryx is the FLOOR, design-extract is the CEILING (extract-first ordering; Astryx never replaces reference extraction). Raw templates are banned as shipped output. Substrate-invisibility is an explicit rule (default accent, default neutral theme, and default radius/easing ladder may not ship unmodified). Version pinning is mandatory (CLI beta 0.7.1 verified 2026-10-18).
+- **How to transform it:** Use Astryx tokens/components for discipline (the token system, the component structure), but the style brief (Lusion, oklou, bruno-simon) gives the taste. Do not ship the default Astryx accent, theme, or radius/easing ladder unmodified.
+
+## 6. The site's own 3D field (the material)
+
+- **Files (in the repo):** `src/world/camera.ts`, `src/world/layouts/server.ts`, `src/world/lanefield.ts`, `spec/astryx/DESIGN.md` (section 12 token block, section 6.13 GLITTERBOX — not used here)
+- **What it offers:** One WebGL canvas, 6,144 lanes, one draw call. Lanes have x/y/z positions; the camera has a position, target, and field of view. The coarse server camera (DESIGN 1.4.0): pos [-3.5, 5.0, 12.0], target [0.3, 0.0, -3.0], fovDeg 52, shiftNdc [0.0, -0.3], pitch -17.91. Morphs between 3D scene layouts (server, leaflink, sidequests, scatter). Travel 700ms, wordCadence 1600ms.
+- **How to transform it:** The guestbook uses this camera and this field. No second WebGL context, no second renderer. The sheet opens as a camera move (dolly in), the lanes part in 3D (z-translation with a seeded random depth offset), the signature is a 3D mark at a depth in the field. The entropy seed drives the depth offsets and the camera drift.
+
+## 7. Inspo (the design-reference surface)
+
+- **Source:** https://inspomcp.dev (gallery), https://github.com/Nutlope/inspo (repo, MIT). Vetted 2026-11-09.
+- **What it offers:** An open-source design-reference archive that replaces both Mobbin and Refero for this work. 832 real production sites, 2,320 captured pages (desktop and mobile), each with traced palettes, real fonts, detected tech stack, and a per-site DESIGN.md (semantic palette roles, type ramp, spacing scale, CSS variables, container width). 68 canonical reference components with copy-pasteable JSX. Semantic search via Together AI embeddings. Free, no account, no paywall, MIT licensed. It gives the screens/flows Mobbin gave and the per-site DESIGN.md tokens Refero gave, in one place.
+- **How to use it:** Browse the gallery at https://inspomcp.dev on the web (browser Claude). Search/filter by component type, layout pattern, or visual style; open a site to see its captures and design notes. Use it for the design-reference step (guestbook/signup/"leave a mark" flows, onboarding flows) before designing. Record the product name and Inspo URL for each important reference. Do NOT use the Inspo MCP server (https://inspomcp.dev/api/mcp); browser Claude cannot connect MCP servers, so the web gallery is the path. Do not use Mobbin (free tier is only the 4 latest apps, Justin does not spend on it) or Refero (paid, proprietary).
+- **Limits (verified):** The archive is a snapshot, not continuously updated; sites that redesign after capture show outdated screens until refreshed. Mobile shots still need a retina-scale re-shoot. Component crops are not yet complete for every entry. The guestbook already HAS its own design system (the Astryx tokens in `spec/astryx/DESIGN.md`, in the repomix.xml); Inspo is a reference for real flows and token systems, not a replacement for the site's own tokens.
+
+## What is NOT in this pool (axed)
+
+- **GLITTERBOX.** Axed 2026-11-09 by Justin's direction. The GLITTERBOX views (ascii, automata, bio, chaos, fractal, glitter, moire) and the 31 palettes are not in this pool and are not to be used for the guestbook. GLITTERBOX is a separate mode of the site (press-and-hold to scatter, DESIGN 6.13); it does not belong in the guestbook. The guestbook is entropic and 3D, not glitter.
+</file>
+
+<file path="guestbook/references/routing.md">
+# Model-routing framework (the pipeline this work follows)
+
+Source: `~/workspace/model-routing/framework/` (routing-table.md, prompt-library.md, auto-fire-rules.md), built from the research program 2026-11-09. The framework is research-based (first-party docs, peer-reviewed papers, session derivations), not asserted.
+
+## Routing for this task
+
+This is **greenfield generation** (routing-table row 5): new code and new designs from a brief. Medium-high difficulty, medium-deep, medium-high complexity, generation domain.
+
+- **Model + effort:** Claude Opus 5.5 `high` (or GPT-6 Astra starting at `low`). Alternate GPT-6.1 Sol `medium`.
+- **Mechanism:** Single-shot generation, then self-correction chaining as separate calls: generate a draft, review it against criteria, refine based on the review, each step a separate call so results can be logged, evaluated, or branched. No cheap-model self-critique loop (self-refinement works only on strong bases; a weaker model gained nothing from Reflexion, 0.26 vs 0.26 pass@1).
+- **Fallback chain:** Opus 5.5 → Sonnet 5.5 `high` → Sol `medium`. If the fallback is a weaker model, drop the self-refine step rather than running it weakly.
+- **Threshold:** None numeric; the stop condition is a fixed timestep or a stop indicator in the feedback.
+- **Budget:** One generation + one refine cycle per brief by default; a second refine cycle only on a failed external check (tests, retrieval). Numeric token budget UNKNOWN (no first-party doc publishes one).
+
+## Prompt template (Claude greenfield)
+
+From prompt-library.md. Technique: multishot examples in `<example>` tags + XML structure + self-correction chaining + name-the-patterns-to-avoid. Sources: first-party-docs.md:451 (multishot examples, XML tags), first-party-docs.md:467 (self-correction chaining), claude-code-deep-research.md:59 (a vague "avoid generic" swaps one default for another; naming specific patterns to avoid works).
+
+The prompt in `guestbook/prompt.md` follows this template. Rules that apply to every prompt:
+- One verb per prompt. A prompt that asks a model to do two things is two prompts.
+- Every prompt carries an explicit boundary and stop condition.
+- Review prompts must ask whether the output stayed inside the brief's boundary, not only whether it is good.
+- No prompt routes review to the model that generated the artifact, and no review prompt lets the reviewer grade its own output without an independent reference.
+
+## Inspo design-reference step (before any UI generation)
+
+For this work, Inspo replaces the framework's Mobbin/Refero step (Justin's explicit direction, 2026-11-09, after vetting Inspo against both). Before generating any UI, use Inspo web-gallery browsing for real reference screens/flows (the design-extract pipeline's reference step, with Inspo as a curated, searchable source).
+
+- **What Inspo is:** https://inspomcp.dev — an open-source design-reference archive (MIT, free, no account, no paywall). 832 real production sites, 2,320 captured pages (desktop and mobile), each with traced palettes, real fonts, detected tech stack, and a per-site DESIGN.md (semantic palette roles, type ramp, spacing scale, CSS variables, container width). 68 canonical reference components with copy-pasteable JSX. Semantic search via Together AI embeddings. Repo: https://github.com/Nutlope/inspo. Vetted 2026-11-09: the gallery is live and browsable on the web; the hosted MCP endpoint (https://inspomcp.dev/api/mcp, free, no auth) is confirmed live but is NOT usable by browser Claude, which cannot connect MCP servers.
+- **Why it replaces both:** Inspo gives the screens/flows Mobbin gave (2,320 captured pages, searchable by component type, layout pattern, visual style) and the per-site DESIGN.md tokens Refero gave, in one place, free. Mobbin's free tier is only the 4 latest apps and Justin does not spend on Mobbin; Refero is paid and proprietary. Inspo is MIT and free, so both constraints disappear.
+- **Access path (browser Claude):** Browse the gallery at https://inspomcp.dev directly on the web. Search/filter by component type, layout pattern, or visual style; open a site to see its captures and design notes. Do NOT use the Inspo MCP server (browser Claude cannot connect MCP servers). Do NOT use Mobbin or Refero for this work.
+- **Supersedes:** The framework's standing Mobbin/Refero decision (routing-table row 9, auto-fire-rules.md: product MCP gated off, Free-tier browsing, Refero + design-extract as the live path) is superseded for this guestbook work only, by Justin's explicit direction. The framework files themselves (~/workspace/model-routing/framework/) still record the Mobbin/Refero decision; updating them is a separate program-level decision.
+- **Trade-offs (verified from the source):** The archive is a snapshot, not continuously updated; sites that redesign after capture show outdated screens until refreshed. Mobile shots still need a retina-scale re-shoot. Component crops are not yet complete for every entry. The hosted endpoint logs tool-call metadata (tool name, success, duration) but not query text or IPs.
+- **Workflow:** Identify the platform, product category, user goal, and design question; browse Inspo screens/flows; review several relevant products rather than relying on one example; preserve the product name and Inspo URL for each important reference; separate visible observations from interpretation and recommendations; adapt findings to the user's brand, audience, design system, accessibility needs, and product constraints.
+- **Evidence limits (same as Mobbin's own):** An Inspo example shows a product used a design; it does not prove the design improved conversion or another metric. A recurring pattern is a convention, not automatically a best practice. Do not copy protected designs, branding, text, or assets verbatim. Evaluate accessibility independently.
+- **Routing:** Design-reference lookup is routing-table row 9 (retrieval, not reasoning, `low` effort + Inspo web-gallery browsing, never the best model at high effort).
+
+## Review (after generation)
+
+- **Reviewer:** A different model family than the generator, never the same run. Review is routed to the strongest available judge, never the weakest available model. For a Claude-generated artifact, the reviewer is GPT-6 Astra `xhigh` (first-party named use case) or Claude Opus 5.5 `high` on a different run.
+- **Review technique:** Reference-guided judging (judge answers independently first, then grades against its own reference; cut the failure rate from 70% to 15%) + report-everything-then-filter (a "only report high-severity" instruction makes the reviewer under-report).
+- **Cap:** Review loops at two; the second rebuild is justified only by data-forced mechanical breakage, then freeze after mechanical verification.
+
+## Auto-fire order (AGENTS.md, fixed, no skipping ahead)
+
+1. local-goal-gate — goal contract with deterministic gates before work starts.
+2. local-verify-stop — DONE claims on code edits bind the receipted exit-0 run of the prescribed verification command before delivery.
+3. local-checkpoint-rollback — snapshot before risky edits; rollback restores byte-for-byte.
+4. local-lsp-gate — report only NEW LSP diagnostics after an edit.
+5. gardner-coordinator-health — before declaring any coordinator or agent dead, or killing one: check children, never the coordinator's own pulse.
+
+## Cross-row rules (load-bearing)
+
+- Cheap-first is the default; the strong model is reserved for queries the cheap model cannot answer reliably.
+- Escalate by retrying failures, not by running everything high.
+- Order of moves: sweep effort on the current model first, then try the stronger model alone at low effort, and add a model pairing only if it beats the single model's whole score-vs-spend curve.
+- Session stickiness: prefer changing reasoning effort over switching models inside a session; a model switch pays a cache-rebuild cost.
+- Log the decision, or the table never improves: every routing decision is logged with the reason and the outcome.
+- No row may depend on a single vendor's router as its only mechanism.
+
+## Unknowns (carried, not smoothed over)
+
+- Numeric token or per-day budgets per task class: UNKNOWN.
+- Muse Spark (Meta): identity, effort levels, strengths, limits all UNKNOWN. No row routes to Muse Spark.
+- Whether plan-blind review outperforms same-context review on real review tasks: no source runs that comparison.
+</file>
+
 <file path="src/world/camera.ts">
 // Camera rig (S02 camera chapter): pose selection, principal-point shift,
 // idle yaw, leaflink drift, and pointer parallax.
@@ -1792,133 +1919,6 @@ export function TravelHotkeys(props: TravelHotkeysProps): null {
 }
 </file>
 
-<file path="guestbook/references/asset-pool.md">
-# Asset pool — surfaces Claude can pull from and transform
-
-A deep pool of assets for the guestbook build. Each entry names what it offers, where it lives in this repo, and how to transform it. GLITTERBOX is deliberately NOT in this pool (axed 2026-11-09: the guestbook is entropic and 3D, not glitter).
-
-## 1. Lusion motion system (the motion reference)
-
-- **Files:** `guestbook/references/lusion-style-brief.md`, `guestbook/assets/lusion-p0-motion-tokens.json`, `guestbook/assets/lusion-p0-motion.css`, `guestbook/assets/lusion-p0-design-tokens.json`
-- **Source:** design-extract run 2026-11-09 (12-stage fusion pipeline, `--motion-runtime` on) on lusion.co, lusion.co/projects/everswap, lusion.co/projects/spatial_fusion. VERIFY manifest exit 0.
-- **What it offers:** Two-easing system (`cubic-bezier(0.35, 0, 0, 1)` dominant, 32 uses; `cubic-bezier(0.4, 0, 0.1, 1)` soft, 26 uses). 400ms default duration (39 of 75 declarations). Transform dominates (46 of 75 animate transform; color 20, background 12, opacity 5). Long moves slow and staggered (menu-open 5000ms, parallax 3000ms linear with 150ms stagger over 5 items). Pill CTAs (88px radius, dot + arrow that slides on hover). One accent per page. Huge tight sentence-case type (38.4px display base).
-- **How to transform it:** Steal the motion system (the two beziers, 400ms default, transform-dominant, staggered long moves), not the hexes or the hero. Apply the beziers to the camera dolly and the lane depth moves. Apply the stagger to the lane parting (150ms stagger over the lanes that part around the sheet).
-- **Do not copy:** Lusion logo and wordmark, project photography and video stills, the Aeonik font files (substitute an open grotesque), the WebGL hero scenes, project case-study copy.
-
-## 2. Oklou 3D boot sequence (the 3D camera choreography)
-
-- **File:** `guestbook/assets/motion-notes/oklou-motion-notes.md`
-- **Source:** design-extract run 2026-10-04 (36 files, exit 0, site rendered for real, boot/tuning sequence captured via timed Playwright frames).
-- **What it offers:** Radio tuning into a 3D space. Choreography: pre-start gate (giant glowing segmented TUNER, start button as the audio-unlock gesture), loading (thin progress bar), fade to full black (~2s, a hard transition beat), 3D tuner fades in (seven-segment FM display, curved blue EQ arc, LED dots), auto-sweep (frequency digits roll on their own, no input required), camera push-in (dollies toward the display mid-sweep), lock-in (display resolves to "FM OK.00" then "AM OKLOU" — noise becomes identity), pull-back reveal (camera pulls to wide, tuner small in the distance). The long cinematic motion lives in the 3D intro, not the DOM. Durations: xs 0.15s, md 0.3s, lg 0.5s (a tighter, snappier register than utazon's 1.8s reveals).
-- **How to transform it:** Steal the camera choreography for the guestbook: push-in on open (dolly toward the field), lock-in on sign (the mark resolves from noise into identity), pull-back to wide after signing. The "noise becomes identity" payoff is the signing moment. Do not copy the radio tuner or the audio.
-
-## 3. Bruno Simon 3D (discovery by moving through space)
-
-- **File:** `guestbook/assets/motion-notes/bruno-simon-immersion.md`
-- **Source:** design-extract run 2026-10-04 (studied via the Boring Websites Blog deep-dive; the live site crashed the remote Chromium renderer).
-- **What it offers:** Vehicle as interface. Visitor gets a toy car + physics engine (Rapier). Projects, about text, and contact details are parked around a small 3D world as physical monuments/signposts. Driving into one opens the relevant link. Camera is an above-and-behind bird's-eye follow cam. Controls are arrows/WASD, space to jump, enter to interact, touch on mobile. Perf discipline: matcaps (baked lighting into textures) instead of real-time lights, modest object count, an options menu to dial quality. Tech: Three.js, Rapier, Howler. Awwwards SOTM + Site of the Year 2020.
-- **How to transform it:** Steal the idea that the visitor discovers by moving through 3D space, and the perf discipline (no real-time lights, modest object count, no second renderer). The guestbook mark is a monument in the field that the visitor places by moving through it. Do not copy the car, the physics engine, or the driving controls.
-
-## 4. Utazon and Cleanlystudio (the ease convergence)
-
-- **Files:** `guestbook/assets/motion-notes/utazon-motion-notes.md`, `guestbook/assets/motion-notes/cleanlystudio-motion-notes.md`
-- **Source:** design-extract runs 2026-10-04.
-- **What they offer:** The Material-standard ease convergence (`M0,0 C0.4,0 0.2,1 1,1`, the same ease as oklou's dominant ease) and the reversible scroll reveal pattern (scroll batch-reveals at 'top 85%', toggleActions 'play none none reverse'). Utazon's reveals are 1.8s (longer, more cinematic); oklou's are 0.5s (tighter, snappier).
-- **How to transform it:** Use the reversible reveal pattern for the sheet's open/close (play on open, reverse on close). The ease convergence confirms the Lusion soft bezier is the right family; do not add a third easing.
-
-## 5. Astryx design substrate (the floor)
-
-- **File:** `guestbook/references/astryx-design-spec.md`
-- **Source:** local-astryx-design skill, SPEC written 2026-10-18.
-- **What it offers:** Astryx (Meta's MIT design system, CLI-first) as the design substrate. Load-bearing decisions: Astryx is the FLOOR, design-extract is the CEILING (extract-first ordering; Astryx never replaces reference extraction). Raw templates are banned as shipped output. Substrate-invisibility is an explicit rule (default accent, default neutral theme, and default radius/easing ladder may not ship unmodified). Version pinning is mandatory (CLI beta 0.7.1 verified 2026-10-18).
-- **How to transform it:** Use Astryx tokens/components for discipline (the token system, the component structure), but the style brief (Lusion, oklou, bruno-simon) gives the taste. Do not ship the default Astryx accent, theme, or radius/easing ladder unmodified.
-
-## 6. The site's own 3D field (the material)
-
-- **Files (in the repo):** `src/world/camera.ts`, `src/world/layouts/server.ts`, `src/world/lanefield.ts`, `spec/astryx/DESIGN.md` (section 12 token block, section 6.13 GLITTERBOX — not used here)
-- **What it offers:** One WebGL canvas, 6,144 lanes, one draw call. Lanes have x/y/z positions; the camera has a position, target, and field of view. The coarse server camera (DESIGN 1.4.0): pos [-3.5, 5.0, 12.0], target [0.3, 0.0, -3.0], fovDeg 52, shiftNdc [0.0, -0.3], pitch -17.91. Morphs between 3D scene layouts (server, leaflink, sidequests, scatter). Travel 700ms, wordCadence 1600ms.
-- **How to transform it:** The guestbook uses this camera and this field. No second WebGL context, no second renderer. The sheet opens as a camera move (dolly in), the lanes part in 3D (z-translation with a seeded random depth offset), the signature is a 3D mark at a depth in the field. The entropy seed drives the depth offsets and the camera drift.
-
-## 7. Inspo (the design-reference surface)
-
-- **Source:** https://inspomcp.dev (gallery), https://github.com/Nutlope/inspo (repo, MIT). Vetted 2026-11-09.
-- **What it offers:** An open-source design-reference archive that replaces both Mobbin and Refero for this work. 832 real production sites, 2,320 captured pages (desktop and mobile), each with traced palettes, real fonts, detected tech stack, and a per-site DESIGN.md (semantic palette roles, type ramp, spacing scale, CSS variables, container width). 68 canonical reference components with copy-pasteable JSX. Semantic search via Together AI embeddings. Free, no account, no paywall, MIT licensed. It gives the screens/flows Mobbin gave and the per-site DESIGN.md tokens Refero gave, in one place.
-- **How to use it:** Browse the gallery at https://inspomcp.dev on the web (browser Claude). Search/filter by component type, layout pattern, or visual style; open a site to see its captures and design notes. Use it for the design-reference step (guestbook/signup/"leave a mark" flows, onboarding flows) before designing. Record the product name and Inspo URL for each important reference. Do NOT use the Inspo MCP server (https://inspomcp.dev/api/mcp); browser Claude cannot connect MCP servers, so the web gallery is the path. Do not use Mobbin (free tier is only the 4 latest apps, Justin does not spend on it) or Refero (paid, proprietary).
-- **Limits (verified):** The archive is a snapshot, not continuously updated; sites that redesign after capture show outdated screens until refreshed. Mobile shots still need a retina-scale re-shoot. Component crops are not yet complete for every entry. The guestbook already HAS its own design system (the Astryx tokens in `spec/astryx/DESIGN.md`, in the repomix.xml); Inspo is a reference for real flows and token systems, not a replacement for the site's own tokens.
-
-## What is NOT in this pool (axed)
-
-- **GLITTERBOX.** Axed 2026-11-09 by Justin's direction. The GLITTERBOX views (ascii, automata, bio, chaos, fractal, glitter, moire) and the 31 palettes are not in this pool and are not to be used for the guestbook. GLITTERBOX is a separate mode of the site (press-and-hold to scatter, DESIGN 6.13); it does not belong in the guestbook. The guestbook is entropic and 3D, not glitter.
-</file>
-
-<file path="guestbook/references/routing.md">
-# Model-routing framework (the pipeline this work follows)
-
-Source: `~/workspace/model-routing/framework/` (routing-table.md, prompt-library.md, auto-fire-rules.md), built from the research program 2026-11-09. The framework is research-based (first-party docs, peer-reviewed papers, session derivations), not asserted.
-
-## Routing for this task
-
-This is **greenfield generation** (routing-table row 5): new code and new designs from a brief. Medium-high difficulty, medium-deep, medium-high complexity, generation domain.
-
-- **Model + effort:** Claude Opus 5.5 `high` (or GPT-6 Astra starting at `low`). Alternate GPT-6.1 Sol `medium`.
-- **Mechanism:** Single-shot generation, then self-correction chaining as separate calls: generate a draft, review it against criteria, refine based on the review, each step a separate call so results can be logged, evaluated, or branched. No cheap-model self-critique loop (self-refinement works only on strong bases; a weaker model gained nothing from Reflexion, 0.26 vs 0.26 pass@1).
-- **Fallback chain:** Opus 5.5 → Sonnet 5.5 `high` → Sol `medium`. If the fallback is a weaker model, drop the self-refine step rather than running it weakly.
-- **Threshold:** None numeric; the stop condition is a fixed timestep or a stop indicator in the feedback.
-- **Budget:** One generation + one refine cycle per brief by default; a second refine cycle only on a failed external check (tests, retrieval). Numeric token budget UNKNOWN (no first-party doc publishes one).
-
-## Prompt template (Claude greenfield)
-
-From prompt-library.md. Technique: multishot examples in `<example>` tags + XML structure + self-correction chaining + name-the-patterns-to-avoid. Sources: first-party-docs.md:451 (multishot examples, XML tags), first-party-docs.md:467 (self-correction chaining), claude-code-deep-research.md:59 (a vague "avoid generic" swaps one default for another; naming specific patterns to avoid works).
-
-The prompt in `guestbook/prompt.md` follows this template. Rules that apply to every prompt:
-- One verb per prompt. A prompt that asks a model to do two things is two prompts.
-- Every prompt carries an explicit boundary and stop condition.
-- Review prompts must ask whether the output stayed inside the brief's boundary, not only whether it is good.
-- No prompt routes review to the model that generated the artifact, and no review prompt lets the reviewer grade its own output without an independent reference.
-
-## Inspo design-reference step (before any UI generation)
-
-For this work, Inspo replaces the framework's Mobbin/Refero step (Justin's explicit direction, 2026-11-09, after vetting Inspo against both). Before generating any UI, use Inspo web-gallery browsing for real reference screens/flows (the design-extract pipeline's reference step, with Inspo as a curated, searchable source).
-
-- **What Inspo is:** https://inspomcp.dev — an open-source design-reference archive (MIT, free, no account, no paywall). 832 real production sites, 2,320 captured pages (desktop and mobile), each with traced palettes, real fonts, detected tech stack, and a per-site DESIGN.md (semantic palette roles, type ramp, spacing scale, CSS variables, container width). 68 canonical reference components with copy-pasteable JSX. Semantic search via Together AI embeddings. Repo: https://github.com/Nutlope/inspo. Vetted 2026-11-09: the gallery is live and browsable on the web; the hosted MCP endpoint (https://inspomcp.dev/api/mcp, free, no auth) is confirmed live but is NOT usable by browser Claude, which cannot connect MCP servers.
-- **Why it replaces both:** Inspo gives the screens/flows Mobbin gave (2,320 captured pages, searchable by component type, layout pattern, visual style) and the per-site DESIGN.md tokens Refero gave, in one place, free. Mobbin's free tier is only the 4 latest apps and Justin does not spend on Mobbin; Refero is paid and proprietary. Inspo is MIT and free, so both constraints disappear.
-- **Access path (browser Claude):** Browse the gallery at https://inspomcp.dev directly on the web. Search/filter by component type, layout pattern, or visual style; open a site to see its captures and design notes. Do NOT use the Inspo MCP server (browser Claude cannot connect MCP servers). Do NOT use Mobbin or Refero for this work.
-- **Supersedes:** The framework's standing Mobbin/Refero decision (routing-table row 9, auto-fire-rules.md: product MCP gated off, Free-tier browsing, Refero + design-extract as the live path) is superseded for this guestbook work only, by Justin's explicit direction. The framework files themselves (~/workspace/model-routing/framework/) still record the Mobbin/Refero decision; updating them is a separate program-level decision.
-- **Trade-offs (verified from the source):** The archive is a snapshot, not continuously updated; sites that redesign after capture show outdated screens until refreshed. Mobile shots still need a retina-scale re-shoot. Component crops are not yet complete for every entry. The hosted endpoint logs tool-call metadata (tool name, success, duration) but not query text or IPs.
-- **Workflow:** Identify the platform, product category, user goal, and design question; browse Inspo screens/flows; review several relevant products rather than relying on one example; preserve the product name and Inspo URL for each important reference; separate visible observations from interpretation and recommendations; adapt findings to the user's brand, audience, design system, accessibility needs, and product constraints.
-- **Evidence limits (same as Mobbin's own):** An Inspo example shows a product used a design; it does not prove the design improved conversion or another metric. A recurring pattern is a convention, not automatically a best practice. Do not copy protected designs, branding, text, or assets verbatim. Evaluate accessibility independently.
-- **Routing:** Design-reference lookup is routing-table row 9 (retrieval, not reasoning, `low` effort + Inspo web-gallery browsing, never the best model at high effort).
-
-## Review (after generation)
-
-- **Reviewer:** A different model family than the generator, never the same run. Review is routed to the strongest available judge, never the weakest available model. For a Claude-generated artifact, the reviewer is GPT-6 Astra `xhigh` (first-party named use case) or Claude Opus 5.5 `high` on a different run.
-- **Review technique:** Reference-guided judging (judge answers independently first, then grades against its own reference; cut the failure rate from 70% to 15%) + report-everything-then-filter (a "only report high-severity" instruction makes the reviewer under-report).
-- **Cap:** Review loops at two; the second rebuild is justified only by data-forced mechanical breakage, then freeze after mechanical verification.
-
-## Auto-fire order (AGENTS.md, fixed, no skipping ahead)
-
-1. local-goal-gate — goal contract with deterministic gates before work starts.
-2. local-verify-stop — DONE claims on code edits bind the receipted exit-0 run of the prescribed verification command before delivery.
-3. local-checkpoint-rollback — snapshot before risky edits; rollback restores byte-for-byte.
-4. local-lsp-gate — report only NEW LSP diagnostics after an edit.
-5. gardner-coordinator-health — before declaring any coordinator or agent dead, or killing one: check children, never the coordinator's own pulse.
-
-## Cross-row rules (load-bearing)
-
-- Cheap-first is the default; the strong model is reserved for queries the cheap model cannot answer reliably.
-- Escalate by retrying failures, not by running everything high.
-- Order of moves: sweep effort on the current model first, then try the stronger model alone at low effort, and add a model pairing only if it beats the single model's whole score-vs-spend curve.
-- Session stickiness: prefer changing reasoning effort over switching models inside a session; a model switch pays a cache-rebuild cost.
-- Log the decision, or the table never improves: every routing decision is logged with the reason and the outcome.
-- No row may depend on a single vendor's router as its only mechanism.
-
-## Unknowns (carried, not smoothed over)
-
-- Numeric token or per-day budgets per task class: UNKNOWN.
-- Muse Spark (Meta): identity, effort levels, strengths, limits all UNKNOWN. No row routes to Muse Spark.
-- Whether plan-blind review outperforms same-context review on real review tasks: no source runs that comparison.
-</file>
-
 <file path="guestbook/shared/DOCS-INGEST.md">
 # Shared guestbook: technical docs ingest
 
@@ -2101,78 +2101,6 @@ Your sources, in order:
 Read `guestbook/prompt.md` inside the repomix.xml (it is the build brief) and `guestbook/README.md` (the file map). Then design and build the sheet, following the brief exactly. One verb: build it. Creative direction: entropic and 3D (fresh entropy seed per sign, unique every time; camera dolly, depth, lanes in 3D). GLITTERBOX is NOT used here. Do not add scope beyond the brief. If the brief is missing a load-bearing decision, stop and name it instead of inventing it.
 </file>
 
-<file path="guestbook/shared/SETUP.md">
-# Shared guestbook: setup for Justin
-
-About 15 minutes, once. Nothing here costs money on Vercel Hobby or GitHub Free. Sources for every step: `DOCS-INGEST.md` (same folder). Design: DESIGN 6.14 Storage and Shared marks.
-
-What you end up with: a visitor locks in a mark, it shows for them at once, GitHub emails you an issue titled `mark: <name>`, the visitor gets a link to their mark (`/<scene>?mark=<issue number>#guestbook`), and once the redeploy finishes the mark is on the site for everyone. How long that takes is UNVERIFIED until the smoke test below records it. To take one down, close the issue.
-
-## 1. GitHub token (for the function and the build)
-
-1. GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
-2. Name `guestbook`. Expiration: 1 year (put a reminder in your calendar a week before).
-3. Resource owner: `bon3head`. Repository access: Only select repositories, `PersonalSite`.
-4. Repository permissions: Issues, Read and write. Leave everything else at No access (Metadata read comes along by itself).
-5. Generate, copy the token. You only see it once.
-
-## 2. Label
-
-On the repo: Issues, Labels, New label, name `guestbook`. Any color.
-
-## 3. Vercel environment variables
-
-Vercel, project `justin-poli-astryx`, Settings, Environment Variables. Add each for **Production only** (so previews never file public marks), and tick **Sensitive** on the first two:
-
-| Name | Value |
-|---|---|
-| `GUESTBOOK_TOKEN` | the token from step 1 |
-| `GUESTBOOK_SALT` | any long random string, for example the output of `openssl rand -hex 32` |
-| `GUESTBOOK_REPO` | `bon3head/PersonalSite` (optional, this is the default) |
-| `GUESTBOOK_ORIGINS` | your extra domains if the site answers on more than one, comma separated, like `https://example.com,https://www.example.com` (optional; the function always accepts its own host) |
-
-## 4. Deploy Hook and the Action
-
-1. Vercel, project Settings, Git, Deploy Hooks. Name `guestbook`, branch: the branch Vercel deploys to production. Create, copy the URL (it is a secret: anyone with it can start a deploy).
-2. GitHub repo, Settings, Secrets and variables, Actions, New repository secret: `VERCEL_GUESTBOOK_HOOK` = that URL.
-3. The workflow file is `.github/workflows/guestbook-deploy.yml`. GitHub runs issue workflows only from the **default branch** (`main`), so it must be on `main` to fire, even if production deploys from another branch.
-4. If the secret is missing, the run now fails with a red X and the error `VERCEL_GUESTBOOK_HOOK is not set` (it used to pass silently), so a mark that never deploys shows up in Actions.
-
-## 5. Rate limit rule (Vercel Firewall)
-
-Vercel, project, Firewall, Configure, New Rule:
-
-- Name `guestbook sign`.
-- If: Request Path, equals, `/api/sign`.
-- Then: Rate Limit, Fixed Window, 600 seconds, 5 requests, key IP, action Too Many Requests (429).
-- Save, Review Changes, Publish.
-
-Hobby allows one rate limit rule per project, and this is it. The function also caps each visitor at 3 marks a day and the whole site at 30 a day.
-
-## 6. Smoke test (after the PR merges and deploys)
-
-Use two browsers: your phone (the writer) and a private window on another device (the reader). Write down each result; the receipts doc asks for them.
-
-1. Phone: open the production site on LeafLink, Contact, Leave a mark. Before you type, the line above Lock in should read "Your name and line may appear publicly on this site and in its GitHub issues." Sign as `test` with a line.
-2. The note first reads "Sending your mark.", then "Filed. Your link shows it once the shared list includes it." with a "Link to your mark" link. Record the link's number.
-3. GitHub: a new issue `mark: test` with the `guestbook` label, filed by you, with the same number.
-4. Phone, at once: open the link. It should read "This mark is not in the current shared list." (the build has not run yet). Record the time.
-5. Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook; the log shows `deploy hook 200` (or 201) and `"state":"PENDING"`. Then Vercel: a new production deployment. Record when it is Ready.
-6. Private window: open the same link. Tap "Check again" until it reads `test` and your line with "In the current shared list.". Tap "Show on field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
-7. Close the issue. After the next deploy, "Check again" in the private window reads "This mark is not in the current shared list.". On the phone, your own pin is still there; tap it: it says "From this browser" and still links to the mark.
-8. Try a link as the line (`see example.com`): the note should read "Edit your name or line. Use plain words without links or contact details." and no issue appears. "Edit mark" brings both fields back.
-
-If step 2 says "Sharing could not be confirmed. If your mark does not appear later, sign again.", the function did not answer with a filed issue: check the Vercel function logs for `/api/sign` (they show only a status and a reason word, never the token or IP).
-
-## 7. Day to day
-
-- Each new mark is a GitHub email. Ignore the good ones. Close the bad ones; the site updates in about two minutes.
-- To block a word for good: add it to `api/_words.js` (BLOCK list) in a PR.
-- Token expires in a year: make a new one the same way and replace `GUESTBOOK_TOKEN`, then redeploy. While it is expired, new marks stay in each visitor's browser, and a build cannot read the issues, so it ships the committed empty list (marked as not read from GitHub, so mark links say "The shared list could not be read.") and shared pins disappear until the new token is in.
-- To turn sharing off: delete `GUESTBOOK_TOKEN` in Vercel and redeploy. The function answers 503, visitors see "Sharing could not be confirmed. If your mark does not appear later, sign again.", shared pins leave the site, and every mark link reads "The shared list could not be read." Your issues stay as a record.
-- A mark link cannot say why a mark is gone: a closed issue, a mark older than the newest 500, and a build that has not run yet all read "This mark is not in the current shared list.".
-</file>
-
 <file path="guestbook/prompt.md">
 # Guestbook signup sheet prompt for Claude
 
@@ -2267,48 +2195,6 @@ Success criteria:
 
 Stop condition: one design + one build + one refine cycle. A second refine cycle only on a failed external check (build, tsc, gates), never on your own opinion.
 Boundary: do not add scope beyond the brief. Do not add a FUN tab, a new route, a new nav item, a backend, or GLITTERBOX. Do not change the landing copy, the SideQuests copy, or any existing scene. If the brief is missing a load-bearing decision (for example, where signatures are stored), stop and name it instead of inventing it.
-</file>
-
-<file path="package.json">
-{
-  "dependencies": {
-    "@astryxdesign/core": "0.7.1",
-    "@fontsource/commit-mono": "5.2.5",
-    "@stylexjs/stylex": "0.19.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "three": "0.186.1"
-  },
-  "devDependencies": {
-    "@astryxdesign/cli": "0.7.1",
-    "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.64.1",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "@types/three": "0.186.0",
-    "@vitejs/plugin-react": "5.2.0",
-    "lighthouse": "13.5.0",
-    "typescript": "5.9.3",
-    "vite": "7.3.7"
-  },
-  "name": "justin-poli-personal-site",
-  "private": true,
-  "scripts": {
-    "brand": "node tools/build-brand-assets.mjs",
-    "prebuild": "python3 -c \"import numpy, PIL\" 2>/dev/null || python3 -m pip install --quiet --break-system-packages numpy pillow",
-    "build": "npm run brand && npm run gen && node tools/pull-guestbook.mjs && npm run theme && node tools/typecheck.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node tools/prerender.mjs && npm run check:hud",
-    "dev": "npm run gen && vite",
-    "gates": "npm run build && npm run lint && npm run theme:check && node tools/banned-scan.mjs dist && playwright test",
-    "gen": "node tools/extract-tokens.mjs && node tools/extract-copy.mjs && node tools/copy-fonts.mjs",
-    "lint": "node tools/lint-tokens.mjs && node tools/banned-scan.mjs src && python3 -I tools/palette-receipt.py spec/astryx/DESIGN.md",
-    "test": "playwright test",
-    "theme": "astryx theme build themes/lane/laneTheme.mjs --out themes/lane/dist/lane.css",
-    "theme:check": "astryx theme build themes/lane/laneTheme.mjs --out themes/lane/dist/lane.css --check",
-    "check:hud": "node tools/check-dev-hud-absent.mjs dist"
-  },
-  "type": "module",
-  "version": "0.0.0"
-}
 </file>
 
 <file path="guestbook/README.md">
@@ -2854,10 +2740,124 @@ export default function App(props: AppProps): JSX.Element {
 }
 </file>
 
+<file path="package.json">
+{
+  "dependencies": {
+    "@astryxdesign/core": "0.7.1",
+    "@fontsource/commit-mono": "5.2.5",
+    "@stylexjs/stylex": "0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.1",
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.186.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "lighthouse": "13.5.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  },
+  "name": "justin-poli-personal-site",
+  "private": true,
+  "scripts": {
+    "brand": "node tools/build-brand-assets.mjs",
+    "prebuild": "python3 -c \"import numpy, PIL\" 2>/dev/null || python3 -m pip install --quiet --break-system-packages numpy pillow",
+    "build": "npm run brand && npm run gen && node tools/pull-guestbook.mjs && npm run theme && node tools/typecheck.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node tools/prerender.mjs && npm run check:hud",
+    "dev": "npm run gen && vite",
+    "gates": "npm run build && npm run lint && npm run theme:check && node tools/banned-scan.mjs dist && playwright test",
+    "gen": "node tools/extract-tokens.mjs && node tools/extract-copy.mjs && node tools/copy-fonts.mjs",
+    "lint": "node tools/lint-tokens.mjs && node tools/banned-scan.mjs src && python3 -I tools/palette-receipt.py spec/astryx/DESIGN.md",
+    "test": "playwright test",
+    "theme": "astryx theme build themes/lane/laneTheme.mjs --out themes/lane/dist/lane.css",
+    "theme:check": "astryx theme build themes/lane/laneTheme.mjs --out themes/lane/dist/lane.css --check",
+    "check:hud": "node tools/check-dev-hud-absent.mjs dist"
+  },
+  "type": "module",
+  "version": "0.0.0"
+}
+</file>
+
+<file path="guestbook/shared/SETUP.md">
+# Shared guestbook: setup for Justin
+
+About 15 minutes, once. Nothing here costs money on Vercel Hobby or GitHub Free. Sources for every step: `DOCS-INGEST.md` (same folder). Design: DESIGN 6.14 Storage and Shared marks.
+
+What you end up with: a visitor locks in a mark, it shows for them at once, GitHub emails you an issue titled `mark: <name>`, the visitor gets a link to their mark (`/<scene>?mark=<issue number>#guestbook`), and once the redeploy finishes the mark is on the site for everyone. How long that takes is UNVERIFIED until the smoke test below records it. To take one down, close the issue.
+
+## 1. GitHub token (for the function and the build)
+
+1. GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
+2. Name `guestbook`. Expiration: 1 year (put a reminder in your calendar a week before).
+3. Resource owner: `bon3head`. Repository access: Only select repositories, `PersonalSite`.
+4. Repository permissions: Issues, Read and write. Leave everything else at No access (Metadata read comes along by itself).
+5. Generate, copy the token. You only see it once.
+
+## 2. Label
+
+On the repo: Issues, Labels, New label, name `guestbook`. Any color.
+
+## 3. Vercel environment variables
+
+Vercel, project `justin-poli-astryx`, Settings, Environment Variables. Add each for **Production only** (so previews never file public marks), and tick **Sensitive** on the first two:
+
+| Name | Value |
+|---|---|
+| `GUESTBOOK_TOKEN` | the token from step 1 |
+| `GUESTBOOK_SALT` | any long random string, for example the output of `openssl rand -hex 32` |
+| `GUESTBOOK_REPO` | `bon3head/PersonalSite` (optional, this is the default) |
+| `GUESTBOOK_ORIGINS` | your extra domains if the site answers on more than one, comma separated, like `https://example.com,https://www.example.com` (optional; the function always accepts its own host) |
+
+## 4. Deploy Hook and the Action
+
+1. Vercel, project Settings, Git, Deploy Hooks. Name `guestbook`, branch: the branch Vercel deploys to production. Create, copy the URL (it is a secret: anyone with it can start a deploy).
+2. GitHub repo, Settings, Secrets and variables, Actions, New repository secret: `VERCEL_GUESTBOOK_HOOK` = that URL.
+3. The workflow file is `.github/workflows/guestbook-deploy.yml`. GitHub runs issue workflows only from the **default branch** (`main`), so it must be on `main` to fire, even if production deploys from another branch.
+4. If the secret is missing, the run now fails with a red X and the error `VERCEL_GUESTBOOK_HOOK is not set` (it used to pass silently), so a mark that never deploys shows up in Actions.
+
+## 5. Rate limit rule (Vercel Firewall)
+
+Vercel, project, Firewall, Configure, New Rule:
+
+- Name `guestbook sign`.
+- If: Request Path, equals, `/api/sign`.
+- Then: Rate Limit, Fixed Window, 600 seconds, 5 requests, key IP, action Too Many Requests (429).
+- Save, Review Changes, Publish.
+
+Hobby allows one rate limit rule per project, and this is it. The function also caps each visitor at 3 marks a day and the whole site at 30 a day.
+
+## 6. Smoke test (after the PR merges and deploys)
+
+Use two browsers: your phone (the writer) and a private window on another device (the reader). Write down each result; the receipts doc asks for them.
+
+1. Phone: open the production site on LeafLink, Contact, Leave a mark. Before you type, the line above Lock in should read "heads up: your name and line can show up publicly here and in the site's github issues." Sign as `test` with a line.
+2. The note first reads "sending it over.", then "your mark's saved as a github issue. everyone else sees it after the site rebuilds." with a "see your mark" link. Record the link's number.
+3. GitHub: a new issue `mark: test` with the `guestbook` label, filed by you, with the same number.
+4. Phone, at once: open the link. It should read "not on the shared list right now." (the build has not run yet). Record the time.
+5. Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook; the log shows `deploy hook 200` (or 201) and `"state":"PENDING"`. Then Vercel: a new production deployment. Record when it is Ready.
+6. Private window: open the same link. Tap "check again" until it reads `test` and your line with "it's on the shared list :D". Tap "show it on the field": the sheet closes, the `test` pin lands on the field with its line open. Record the time from step 2 to this.
+7. Close the issue. After the next deploy, "check again" in the private window reads "not on the shared list right now." On the phone, your own pin is still there; tap it: it says "from this browser" and still links to the mark.
+8. Try a link as the line (`see example.com`): the note should read "can you edit that? plain words only, no links or contact info." and no issue appears. "edit mark" brings both fields back.
+
+If step 2 says "hmm, couldn't tell if that went through. if your mark doesn't show up later, sign again.", the function did not answer with a filed issue: check the Vercel function logs for `/api/sign` (they show only a status and a reason word, never the token or IP).
+
+## 7. Day to day
+
+- Each new mark is a GitHub email. Ignore the good ones. Close the bad ones; the site updates in about two minutes.
+- To block a word for good: add it to `api/_words.js` (BLOCK list) in a PR.
+- Token expires in a year: make a new one the same way and replace `GUESTBOOK_TOKEN`, then redeploy. While it is expired, new marks stay in each visitor's browser, and a build cannot read the issues, so it ships the committed empty list (marked as not read from GitHub, so mark links say "couldn't read the shared list.") and shared pins disappear until the new token is in.
+- To turn sharing off: delete `GUESTBOOK_TOKEN` in Vercel and redeploy. The function answers 503, visitors see "hmm, couldn't tell if that went through. if your mark doesn't show up later, sign again.", shared pins leave the site, and every mark link reads "couldn't read the shared list." Your issues stay as a record.
+- A mark link cannot say why a mark is gone: a closed issue, a mark older than the newest 500, and a build that has not run yet all read "not on the shared list right now."
+</file>
+
 <file path="spec/astryx/specs/S09-copy-deck.md">
 # S09 Copy deck: every visible string
 
-Version 1.9.0, 2026-12-01 (approved by Justin 2026-12-01). Depends on: `baseline/content/CONTENT-BRIEF.md` (the factual boundary). Blocks: S04, S05, S06, S07, S08, S10.
+Version 1.10.0, 2026-12-03 (approved by Justin 2026-12-03). Depends on: `baseline/content/CONTENT-BRIEF.md` (the factual boundary). Blocks: S04, S05, S06, S07, S08, S10.
 1.5.0: C-SQ-P1 rewritten (Justin-approved 2026-11-05): the "three trails / small adventures" line described the site visual, not the app ethos. New line names the ethos (anyone can host, each community runs its own instance) and what it is built on (ActivityPub).
 
 ## 1. Purpose
@@ -2939,33 +2939,33 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-GB-LABEL | Guestbook dialog `aria-label` | `Guestbook` | n/a |
 | C-GB-NAME | Guestbook name prompt, placeholder and `aria-label` | `your name` | n/a |
 | C-GB-LINE | Guestbook line prompt, placeholder and `aria-label` | `one line, optional` | n/a |
-| C-GB-LOCK | Guestbook lock-in control | `Lock in` | n/a |
+| C-GB-LOCK | Guestbook lock-in control | `lock in` | n/a |
 | C-GB-SEED | Guestbook seed readout prefix | `seed` | n/a |
-| C-GB-DONE | Guestbook result line after lock-in | `Your mark is in the field.` | n/a |
-| C-GB-PUBLIC | Guestbook note after lock-in when the function filed the mark and returned its issue number (DESIGN 6.14 Receipts: waiting) | `Filed. Your link shows it once the shared list includes it.` | n/a |
-| C-GB-HELD | Guestbook note when the filter refused the name or line (422 held) | `Edit your name or line. Use plain words without links or contact details.` | n/a |
-| C-GB-LIMIT | Guestbook note when a daily cap is reached (429 with reason limit) | `Today's limit is reached. Try again after midnight UTC.` | n/a |
-| C-GB-OFFLINE | Guestbook note for 503, 502, a timeout or a network failure, where filing is unknown | `Sharing could not be confirmed. If your mark does not appear later, sign again.` | n/a |
-| C-GB-EMPTY | Guestbook note when the name has no visible letters once cleaned (422 empty) | `Enter a name with visible letters.` | n/a |
-| C-GB-BURST | Guestbook note for any other 429 (the firewall rule answers without JSON) | `Too many tries. Try again later.` | n/a |
-| C-GB-UNCONFIRMED | Guestbook note for a success answer with no issue number | `Sharing could not be confirmed.` | n/a |
-| C-GB-SENDING | Guestbook note while the mark is on its way to the function | `Sending your mark.` | n/a |
-| C-GB-NOSTORE | Guestbook note when this browser refused to store the mark | `This browser could not keep a copy.` | n/a |
-| C-GB-DISCLOSE | Guestbook write stage, above Lock in | `Your name and line may appear publicly on this site and in its GitHub issues.` | n/a |
-| C-GB-LINK | Link to a filed mark's address, in the done note and under an own pin | `Link to your mark` | n/a |
-| C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `Edit mark` | n/a |
-| C-GB-LOCAL | Under an own pin's line: where this pin comes from | `From this browser` | n/a |
-| C-GB-READING | Mark receipt while the shared list loads | `Reading the shared list.` | n/a |
-| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `In the current shared list.` | n/a |
-| C-GB-ABSENT | Mark receipt when a readable shared list does not hold the number | `This mark is not in the current shared list.` | n/a |
-| C-GB-READFAIL | Mark receipt when the shared list could not be read or was not built from GitHub | `The shared list could not be read.` | n/a |
-| C-GB-CHECK | Mark receipt control: read the shared list again | `Check again` | n/a |
-| C-GB-SHOW | Mark receipt control when found and the field runs: close and reveal the pin | `Show on field` | n/a |
+| C-GB-DONE | Guestbook result line after lock-in | `thanks for stopping by :D` | n/a |
+| C-GB-PUBLIC | Guestbook note after lock-in when the function filed the mark and returned its issue number (DESIGN 6.14 Receipts: waiting) | `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` | n/a |
+| C-GB-HELD | Guestbook note when the filter refused the name or line (422 held) | `can you edit that? plain words only, no links or contact info.` | n/a |
+| C-GB-LIMIT | Guestbook note when a daily cap is reached (429 with reason limit) | `that's all the marks for today. try again after midnight utc.` | n/a |
+| C-GB-OFFLINE | Guestbook note for 503, 502, a timeout or a network failure, where filing is unknown | `hmm, couldn't tell if that went through. if your mark doesn't show up later, sign again.` | n/a |
+| C-GB-EMPTY | Guestbook note when the name has no visible letters once cleaned (422 empty) | `your name needs at least one letter.` | n/a |
+| C-GB-BURST | Guestbook note for any other 429 (the firewall rule answers without JSON) | `whoa, too many tries. try again in a bit.` | n/a |
+| C-GB-UNCONFIRMED | Guestbook note for a success answer with no issue number | `hmm, couldn't tell if that went through.` | n/a |
+| C-GB-SENDING | Guestbook note while the mark is on its way to the function | `sending it over.` | n/a |
+| C-GB-NOSTORE | Guestbook note when this browser refused to store the mark | `this browser couldn't keep a copy.` | n/a |
+| C-GB-DISCLOSE | Guestbook write stage, above Lock in | `heads up: your name and line can show up publicly here and in the site's github issues.` | n/a |
+| C-GB-LINK | Link to a filed mark's address, in the done note and under an own pin | `see your mark` | n/a |
+| C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `edit mark` | n/a |
+| C-GB-LOCAL | Under an own pin's line: where this pin comes from | `from this browser` | n/a |
+| C-GB-READING | Mark receipt while the shared list loads | `checking the shared list` | n/a |
+| C-GB-FOUND | Mark receipt when the shared list holds the mark's issue number | `it's on the shared list :D` | n/a |
+| C-GB-ABSENT | Mark receipt when a readable shared list does not hold the number | `not on the shared list right now.` | n/a |
+| C-GB-READFAIL | Mark receipt when the shared list could not be read or was not built from GitHub | `couldn't read the shared list.` | n/a |
+| C-GB-CHECK | Mark receipt control: read the shared list again | `check again` | n/a |
+| C-GB-SHOW | Mark receipt control when found and the field runs: close and reveal the pin | `show it on the field` | n/a |
 | C-GB-COUNT | Guestbook count control, after the number (n other than 1) | `marks` | n/a |
 | C-GB-COUNT-ONE | Guestbook count control, after the number 1 | `mark` | n/a |
 | C-GB-ALL | Guestbook full marks list `aria-label` | `All marks` | n/a |
-| C-GB-AGAIN | Guestbook control to sign again | `Sign again` | n/a |
-| C-GB-CLOSE | Guestbook close control | `Close` | n/a |
+| C-GB-AGAIN | Guestbook control to sign again | `sign again` | n/a |
+| C-GB-CLOSE | Guestbook close control | `close` | n/a |
 | C-GB-LEDGER | Guestbook ledger and pins layer `aria-label` | `Marks` | n/a |
 | C-TOAST-OK | CopyConfirm info | `Copied.` | n/a |
 | C-TOAST-FAIL | CopyConfirm error | `Copy failed. The address is selected.` | n/a |
@@ -2996,6 +2996,7 @@ None open. D-SQ-VENUE (shown), D-LEAFLINK-KIND (mutual aid) and D-PHONE (hidden)
 
 ## 8. Changelog
 
+- 1.10.0, 2026-12-03: casual guestbook confirmation (Justin, 2026-12-03: the old lines read too formal; lowercase, personal, uses :D). Reworded: C-GB-DONE `thanks for stopping by :D`, C-GB-PUBLIC `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` (says how it works; still no time promise), C-GB-LINK `see your mark`. Justin picked option C and line 1 on decision cards (2026-12-03). Same voice for the rest of the sign flow, drafts approved by Justin 2026-12-03 ("those are good"): C-GB-LOCK, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-EMPTY, C-GB-BURST, C-GB-UNCONFIRMED, C-GB-SENDING, C-GB-NOSTORE, C-GB-DISCLOSE, C-GB-EDIT, C-GB-LOCAL, C-GB-READING, C-GB-FOUND, C-GB-ABSENT, C-GB-READFAIL, C-GB-CHECK, C-GB-SHOW, C-GB-AGAIN, C-GB-CLOSE. Judge fixes the same day: C-GB-SENDING keeps its period (C-GB-NOSTORE can follow it), C-GB-ABSENT drops the draft's rebuild clause (DESIGN 6.14: absence names no cause).
 - 1.9.0, 2026-12-01: mark receipts (DESIGN 1.11.0, 6.14 Receipts). Reworded, proposed: C-GB-PUBLIC (no time promise; filing is not publication), C-GB-HELD (an edit step, the form keeps both fields), C-GB-LIMIT (says when it resets), C-GB-OFFLINE (filing unknown, says what to do). New, proposed: C-GB-EMPTY, C-GB-BURST, C-GB-UNCONFIRMED, C-GB-SENDING, C-GB-NOSTORE, C-GB-DISCLOSE, C-GB-LINK, C-GB-EDIT, C-GB-READING, C-GB-FOUND, C-GB-ABSENT, C-GB-READFAIL, C-GB-CHECK, C-GB-SHOW. C-GB-LOCAL returns with a new meaning (where an own pin comes from). Regenerated from the PR #12 review copy proposals (00-review.md section 6), edited for the observable claim only. C-GB-FOUND reworded the same day to `In the current shared list.` (true with or without a field; judge finding). Approved by Justin 2026-12-01 ("approved", covering the 1.9.0 strings and the 1.8.0 strings C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL and C-GB-LEDGER).
 - 1.8.0, 2026-11-16: shared marks (DESIGN 1.10.0, 6.14 Storage and Shared marks). New C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL. C-GB-LOCAL removed (marks are no longer browser-only). C-GB-LEDGER reworded from `Marks in this browser` to `Marks`. Proposed; Justin approves before ship.
 - 1.7.0, 2026-11-12: C-SRV-ALT no longer names the GPU model ("on the RTX 3070 Ti" becomes "on its GPU"). Justin approved in the critique thread, 2026-11-12 ("don't name the gpu"), so no stack name ships anywhere in the scene (critique brief item 3). No other string changed.
@@ -3011,7 +3012,7 @@ None open. D-SQ-VENUE (shown), D-LEAFLINK-KIND (mutual aid) and D-PHONE (hidden)
 <file path="spec/astryx/DESIGN.md">
 # DESIGN.md: Justin Poli personal site, Astryx Keystone
 
-Version 1.11.2, 2026-12-01 (section 4: unread .woff removed). Single token home. Owner: the spec package in `spec/astryx/`.
+Version 1.12.1, 2026-12-03 (6.7a: entering SideQuests, one roof and one strand; approved by Justin 2026-12-03; 1.12.1 review fixes). Single token home. Owner: the spec package in `spec/astryx/`.
 
 **Rule zero.** If a value is not in this file, it does not exist. Every color, size, duration, easing, count, coordinate and camera pose the build uses is in the `design-tokens` JSON block in section 12. The build reads that block (`tools/extract-tokens.mjs`, spec S00) and generates `src/tokens.generated.ts` and `themes/lane/tokens.generated.json`. Source code imports values from the generated module. A hex literal, a `ms` literal, or a bare geometry number in `src/` outside generated files fails the token lint (S11, gate G-TOKENS). To change a value, change it here, bump the version, add a changelog line.
 
@@ -3246,6 +3247,17 @@ All phases run inside `--jp-duration-travel` (700ms) with the signature curve un
 
 **Degrade path.** If p95 frame time during a morph exceeds budget for 30 consecutive frames, silhouette pull drops to 0 for the rest of the session. Lanes, gradient, and ring stay. This is logged to the dev HUD.
 
+### 6.7a Campus entry: one roof and one strand (1.12.0, approved by Justin 2026-12-03)
+
+Entering SideQuests is a project entry, so it gets the expressive beat; a trail tap inside SideQuests does not (6.12 stays as it is). Tokens `world.sidequests.entry`. Code `src/motion/campus-entry.ts` (envelope), `src/world/lanefield.ts` (state, dip, uniforms), `lane.vert.glsl` and `lane.frag.glsl` (lift and light).
+
+- The strand is one run of lanes, `entry.strandLanes` [1504, 1540): in the server field a single bundle (one partition), in LeafLink an arterial street, in SideQuests the plan line at z = -1 that runs across the campus. Chosen because it is on screen in all three scenes at 390x844 and 1440x900 and runs past the roof footprint.
+- The roof is the footprint whose outline is `entry.roofLanes` [2156, 2196) (the central building). Its outline and hatch lanes (classes 5 and 6 whose SideQuests start point is inside its ground box) lift by up to `entry.roofHeight` world units.
+- Server or LeafLink to SideQuests: on the tap the keymap item is selected and the strand lights (scene signal color, `entry.strandWidthPx`, full alpha, over `motion.ms.fast`); it stays lit through travel and fades over `motion.ms.medium` after it. The roof rises over `entry.roofRise` of travel, then settles until travel plus `motion.ms.medium`. Between LeafLink and SideQuests, where both poses look down, the camera also tilts toward the horizon by up to `entry.dipDeg` (sin envelope over travel, pitch only, inside the 6.6 band).
+- SideQuests to server or LeafLink: the strand lights on the tap and stays lit until `motion.ms.medium` after arrival, so the path visibly becomes the server line or the street. The roof lifts over `entry.exitRise[0..1]` and is down by `exitRise[2]` of travel.
+- Any other travel and rest: zero lift, zero light. A second navigation tap restarts the envelope from what is on screen (roof and strand blended over `motion.ms.fast`; the camera dip, which moves the camera itself, handed over on the plain curve over `motion.ms.medium`, and the camera restarts from its undipped travel pose), so nothing jumps; a second tap on the scene already in flight keeps the envelope it has; the route morph retargets exactly as in 6.7 (1.12.1).
+- Usable on selection: the keymap selection, the readout swap and the focus move keep their 6.7 timing; the beat adds no wait and blocks no input. Reduced motion: no lift, no light, no dip (the instant travel clears them). No WebGL: no field, nothing to do.
+
 ### 6.8 Hero motion
 
 **Placement.** Outside the name clear zone, the readout clear zone, and the keymap. Minimum hero size (`hero.minSizePx`) keeps 375x667 at document height equal to viewport height. The displayed rectangle must also satisfy the brand area cap (section 3.5); W6 fits each mark inside the cap from its aspect ratio.
@@ -3280,7 +3292,7 @@ Per page variation is keyed by the destination, so each page keeps its signature
 
 ### 6.12 Stage grammar and camera tracking (1.2.0)
 
-One interaction grammar for both project pages (src/motion/stage.ts): **subject** (the page verb started: the visitor's LeafLink match routing, a SideQuests walk) recedes the mark (LeafLink 1.3.0 exception: no recede, so the logo stays visible on dot taps and dots sit behind it) and, on coarse viewports, pans the camera so the subject (the destination: the request node, the trail's marker) sits at a focus spot just above or below the mark, its center `size.coarseMinTargetPx` plus `hero.ringPadPx` plus the mark's motion margin from the mark edge. Only a spot whose straight pan never sweeps the subject under the mark counts (T-HERO-BAND-WALK); of those, the nearest; with none, no pan. The pan holds that spot for the whole walk, so the drawing head travels toward a marker already in view; **land** (route reached the request, trail claimed) sends a pulse from the subject's screen position into the mark and looms the mark back with one land beat; **beat** (any LeafLink match landing) beats the mark once; **release** returns the camera. The pan is a ground translation (pitch never changes, the camera band is untouched), damped with `focus.halfLifeMs` 200 and capped at `focus.maxPanWorld` 20. Fine viewports never pan: the whole plan and map are in view, and the S07 lean stays. On coarse, the lean yields to the pan. Reduced motion: no pan, no recede, no pulse; the verb still works.
+One interaction grammar for both project pages (src/motion/stage.ts): **subject** (the page verb started: the visitor's LeafLink match routing, a SideQuests walk) recedes the mark (LeafLink 1.3.0 exception: no recede, so the logo stays visible on dot taps and dots sit behind it) and, on coarse viewports, pans the camera so the subject (the destination: the request node, the trail's marker) sits at a focus spot just above or below the mark, its center `size.coarseMinTargetPx` plus `hero.ringPadPx` plus the mark's motion margin from the mark edge. Where the mark recedes (SideQuests), only a spot whose straight pan never sweeps the subject's marker under the mark counts; of those, the nearest; with none, no pan. Where the mark yields (SideQuests on a coarse viewport, 1.11.3, approved by Justin 2026-12-02 as option A), every spot counts, because no marker can meet a mark that is not there: the trail is acknowledged on the tap (`aria-pressed`, the drawing head starts), the mark yields (opacity to 0 and scale to `morph.recedeTo` over `motion.ms.fast`, and from the frame its opacity target is 0 it takes no taps: `pointer-events: none`, so a tap in its former bounds reaches the marker under it), the camera holds still for that same `motion.ms.fast`, then pans to the spot. The mark comes back only after the camera is home: on release the camera returns, and `motion.ms.travel` plus `motion.ms.medium` later the mark ramps back to full over `motion.ms.medium` with one land beat. A second trail tap takes the camera to the new trail (the last tap wins): at once when the mark is already gone, after the same `motion.ms.fast` hold while it is still fading (1.11.4). An earlier walk still finishes its trail, and its landing does not release the camera: the camera is released, and the mark comes back, only once no trail is walking, so after a short trail tapped last the camera stays on it until the longer earlier trail lands (1.11.4). The yield is for coarse viewports only; on fine ones the mark recedes over `motion.ms.medium` as before and keeps taking taps. Markers stay full size and full contrast through the walk. The pan holds that spot for the whole walk, so the drawing head travels toward a marker already in view; **land** (route reached the request, trail claimed) sends a pulse from the subject's screen position into the mark and looms the mark back with one land beat; **beat** (any LeafLink match landing) beats the mark once; **release** returns the camera, once no trail is walking. The pan is a ground translation (pitch never changes, the camera band is untouched), damped with `focus.halfLifeMs` 200 and capped at `focus.maxPanWorld` 20. Fine viewports never pan: the whole plan and map are in view, and the S07 lean stays. On coarse, the lean yields to the pan. Reduced motion: no pan, no recede, no pulse; the verb still works.
 
 ### 6.13 GLITTERBOX (1.2.0)
 
@@ -3453,7 +3465,7 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
 
 ```json design-tokens
 {
-  "version": "1.10.0",
+  "version": "1.12.1",
   "color": {
     "void": {
       "ground": "#0A0C0F",
@@ -3826,6 +3838,15 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
       "camera": {
         "pitchMin": -75,
         "pitchMax": -5
+      },
+      "entry": {
+        "strandLanes": [1504, 1540],
+        "roofLanes": [2156, 2196],
+        "roofHeight": 4.0,
+        "roofRise": [0.05, 0.4],
+        "exitRise": [0.0, 0.25, 0.8],
+        "dipDeg": 14,
+        "strandWidthPx": 2.4
       }
     },
     "scatter": {
@@ -4173,7 +4194,11 @@ Scene specs restate some of these numbers inside formulas so a reviewer can chec
 
 ## 13. Changelog
 
-- 1.11.2, 2026-12-01 (optimization pass round 2; proposed, needs Justin): Section 4 in-scene text line. The 400 `.woff` (57,580 bytes, for troika, which left in S00 1.0.6) is no longer copied or served; nothing referenced it (`src/styles/fonts.css` names only the three `.woff2` files, `index.html` preloads the 400 `.woff2`). No token, value or visible change.
+- 1.12.1, 2026-12-03 (review fixes for 1.12.0, same approval; five reviews: judge, red team, GPU, accessibility, rules): 6.7a Campus entry. A retarget starts the camera from the undipped travel pose, so the dip on screen is carried only by the restarted envelope, and the dip hands over on the plain curve over `motion.ms.medium` instead of the signature curve over `motion.ms.fast`; before, the dip was applied twice and handed over on the steep curve, and the camera pitch jumped 11 to 13 degrees in one frame (LeafLink to SideQuests, a second tap at 352 ms; 7.75 degrees in the cloud browser check, 1.12 after, against 1.11 for the same trip with no retarget). The dip applies only while travel is under way, so a retarget near the end cannot leave a dipped rest pose. A second tap on the scene already in flight keeps its envelope (a double tap no longer drops the roof and strand). The strand colour sits under route and trail highlights. The frame path no longer allocates, and the roof test reuses the SideQuests start point the layout loop already fetched. The token block's machine version now matches this line (it read 1.10.0, so generated files were stamped 1.10.0). A retarget to a scene with no envelope (the 404, by history) ends the handover at `motion.ms.medium`, not `motion.ms.fast`, so the last of the dip is not snapped off (re-check: a 2.8 degree one-frame snap). New checks: T-ENTRY-4 (dip happens, roof windows) and T-ENTRY-RETARGET (browser, no camera jump or snap on a second nav tap to LeafLink, the server, SideQuests again or the 404). No token value change.
+- 1.12.0, 2026-12-03 (approved by Justin 2026-12-03 after the preview, "it was rlly good preview just use it"; built 2026-12-02 as a candidate on a separate preview branch): 6.7a Campus entry. Entering SideQuests from server or LeafLink lights one strand of lanes that is a server bundle, a LeafLink street and a campus path, and lifts one roof in front of that path; leaving lights the same strand home. New tokens `world.sidequests.entry` (strandLanes, roofLanes, roofHeight, roofRise, exitRise, dipDeg, strandWidthPx). Travel time, readout timing, the 6.6 band and reduced motion unchanged. Check T-ENTRY-1 to 3 (tests/campus-entry.test.ts).
+- 1.11.4, 2026-12-02 (independent review of 1.11.3, same approval): 6.12 Stage grammar. The camera is released only once no trail is walking: before, an earlier trail that landed first released the camera while a later-tapped trail still walked, so the mark came back mid-pan and the Trail 1 marker sat under it for about 500 ms (Trail 1 then Trail 3 at 390px). The yield applies on coarse viewports only, as written; fine viewports keep the recede over `motion.ms.medium` and keep taking taps. A retap while the mark is already gone pans at once, with no hold. A walk cut off by reduced motion or the coarse query flipping leaves the mark home and tappable. T-HERO-YIELD adds the order where the first tap lands first, and every run must end with the mark at opacity 1 taking taps. No token change.
+- 1.11.3, 2026-12-02 (L16 follow-up to the optimization pass; option A approved by Justin 2026-12-02, "You have my approval for A, including a test change that preserves the visitor-facing guarantee"): 6.12 Stage grammar. On a coarse SideQuests walk the mark yields first (opacity 0 over `motion.ms.fast`, no taps while yielding), then the camera pans to the nearest focus spot, and the mark returns `motion.ms.travel` plus `motion.ms.medium` after release, once the camera is home. A second trail tap takes the camera at once. Before, the pan started with the recede and carried the Trail 1 marker across the mark while it was still visible (opacity 0.02 to 0.41, T-HERO-BAND-WALK walk 3 at 390px), and the mark came back while the camera was still panned. Gate change, approved in the same message: T-HERO-BAND-WALK ignores a frame for overlap only when the mark's opacity is 0 and it takes no taps (`pointer-events: none`); a frame where it is invisible but would still take a tap counts as an overlap. New check T-HERO-YIELD (tests/feedback-round/hero-yield.spec.ts) samples every 16 ms frame from tap to settle on a paused clock: no overlap while the mark has any opacity, a tap inside its bounds reaches the marker, the last tap wins. No token change. Superseded draft (same version, 2026-12-01, never merged): check every marker's path and skip the pan when none clears, which left Trail 3 off-screen and failed T-SQ-TRACK.
+- 1.11.2, 2026-12-01 (optimization pass round 2; approved by Justin 2026-12-02): Section 4 in-scene text line. The 400 `.woff` (57,580 bytes, for troika, which left in S00 1.0.6) is no longer copied or served; nothing referenced it (`src/styles/fonts.css` names only the three `.woff2` files, `index.html` preloads the 400 `.woff2`). No token, value or visible change.
 - 1.11.1, 2026-12-01 (optimization pass; approved by Justin 2026-12-01 when he merged PR #14 as is): 6.14 Rate limits. Removed the claim that the global cap bounds builds per day even under a botnet, which contradicted the best-effort note in the same paragraph; stated the exact overshoot (c + k for k overlapping requests) and the created-versus-updated assumption of the daily list; the overshoot is cited to the test that observes it on the function (corrected after QA 4A, which found it credited to T-GBR-2). Section 4: the in-scene text line now says there is none and that the 400 `.woff` is unread since troika left (S00 1.0.6). No token, value or behavior change.
 - 1.11.0, 2026-12-01 (copy approved and release authorized by Justin 2026-12-01): 6.14 Receipts. A filed mark gets an address by issue number; the receipt reads only the published list (`source` `github`) and never local storage; the reveal replays the lock-in with the mark's seed and hands the pin to a featured shared slot. Pull dedupes by issue number, not seed; the count list shows published rows only; own pins state provenance; a refused mark can be edited in place without a duplicate pin; disclosure before Lock in. Copy S09 1.9.0 (proposed). New token `guestbook.markParam`. No new color, dependency, service or function. Judge loops 1 and 2, same day: a fresh `github` read becomes the visit's list (pins and count), and wins over the page-load read whichever lands last; the receipt is one status region and the found name is not the status; Edit mark keeps the fill timer; legacy identity also needs the line; no seed readout without a field; two known limits written down (late answer past the timeout, late refusal after Sign again). Known: a legacy line with whitespace the server collapses can show as two pins.
 - 1.10.0, 2026-11-16: shared marks (Justin, 2026-11-15 and 2026-11-16: shared, auto-publish, sized for spam only). Section 6.14 Storage rewritten and Shared marks added: Vercel Function filter, GitHub issue per mark, Action plus Deploy Hook redeploy, build pull into `public/guestbook.json`, removal by closing the issue; WAF plus daily caps; salted daily visitor hash. Pins layer adds the `shared.pinsShown` newest shared marks. New tokens `guestbook.shared.*`. New copy (S09 1.8.0, proposed): `C-GB-PUBLIC`, `C-GB-HELD`, `C-GB-LIMIT`, `C-GB-OFFLINE`, `C-GB-COUNT`, `C-GB-COUNT-ONE`, `C-GB-ALL`; `C-GB-LOCAL` removed; `C-GB-LEDGER` reworded. Docs ingest: `guestbook/shared/DOCS-INGEST.md`. No new color, no new dependency.
