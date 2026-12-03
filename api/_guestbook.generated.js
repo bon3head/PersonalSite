@@ -1,4 +1,4 @@
-// GENERATED from spec/astryx/DESIGN.md v1.10.0. Do not edit.
+// GENERATED from spec/astryx/DESIGN.md v1.12.1. Do not edit.
 export const G = {
   "nameMaxChars": 24,
   "lineMaxChars": 80,

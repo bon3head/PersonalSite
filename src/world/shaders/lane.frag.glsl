@@ -113,6 +113,11 @@ void main() {
     a = mix(a, uFirePeak, f);
   }
 
+  if (vStrand > 0.0) {                          // campus entry strand: the scene signal, full alpha, under routes and trails // lit-ok: shader constant
+    col = mix(col, oklabToSrgb(uSignalOklab), vStrand);
+    a = mix(a, 1.0, vStrand); // lit-ok: shader constant
+  }
+
   if (vKind > 0 && uTime >= vAct.r) {            // routes (1) and lit trails (2) // lit-ok: shader constant
     float rate = vAct.a;
     float travelled = (uTime - vAct.r) * abs(rate);
@@ -123,11 +128,6 @@ void main() {
     vec3 target = vKind == 1 ? uRouteColor : mix(uTrailRim, uTrailCore, edge); // lit-ok: shader constant
     col = mix(col, target, on);
     a = mix(a, 1.0, on); // lit-ok: shader constant
-  }
-
-  if (vStrand > 0.0) {                          // campus entry strand: the scene signal, full alpha // lit-ok: shader constant
-    col = mix(col, oklabToSrgb(uSignalOklab), vStrand);
-    a = mix(a, 1.0, vStrand); // lit-ok: shader constant
   }
 
   if (vGb > 1.5) {                              // server node lanes: alpha 2 plus slot // lit-ok: shader constant

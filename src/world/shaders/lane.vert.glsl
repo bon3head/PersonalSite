@@ -122,12 +122,16 @@ void main() {
   float laneF = float(lane); // lit-ok: shader constant
   vec3 p0 = vec3(0.0); vec3 p1 = vec3(0.0); vec3 start = vec3(0.0); // lit-ok: shader constant
   float widthCss = 0.0; float alpha = 0.0; // lit-ok: shader constant
+  // The SideQuests start point, kept from the loop for the campus entry
+  // roof test so it is not fetched twice.
+  vec4 sqStart = vec4(0.0); bool haveSq = false; // lit-ok: shader constant
   for (int l = 0; l < 4; l++) { // lit-ok: shader constant
     float w = uW[l];
     if (w <= 0.0) continue; // lit-ok: shader constant
     vec4 a = pt(lane, l, k); // lit-ok: shader constant
     vec4 b = pt(lane, l, k + 1); // lit-ok: shader constant
     vec4 s = pt(lane, l, 0); // lit-ok: shader constant
+    if (l == 2) { sqStart = s; haveSq = true; } // lit-ok: SideQuests layout index
     p0 += w * a.xyz; p1 += w * b.xyz; start += w * s.xyz; // lit-ok: shader constant
     int cls = int(a.w + 0.5); // lit-ok: shader constant
     widthCss += w * uClassStyle[cls].x;
@@ -166,7 +170,7 @@ void main() {
   // lanes (by their SideQuests start point) lift by uRoof; the strand
   // lanes widen and light. Both are zero at rest.
   if (uRoof > 0.0) { // lit-ok: shader constant
-    vec4 q = pt(lane, 2, 0); // lit-ok: shader constant (SideQuests layout index)
+    vec4 q = haveSq ? sqStart : pt(lane, 2, 0); // lit-ok: shader constant (SideQuests layout index)
     int qc = int(q.w + 0.5); // lit-ok: shader constant
     bool inRoof = q.x >= uRoofRect.x && q.x <= uRoofRect.z && q.z >= uRoofRect.y && q.z <= uRoofRect.w; // lit-ok: shader constant
     if (inRoof && qc == 5) { // lit-ok: outline class id, the roof edge lifts whole
@@ -179,7 +183,7 @@ void main() {
       p0.y += uRoof * float(k) / 7.0; p1.y += uRoof * float(k + 1) / 7.0; // lit-ok: shader constant
     }
   }
-  float strand = (laneF >= uStrand.x && laneF < uStrand.y) ? uStrandOn : 0.0; // lit-ok: shader constant
+  float strand = (uStrandOn > 0.0 && laneF >= uStrand.x && laneF < uStrand.y) ? uStrandOn : 0.0; // lit-ok: shader constant
   vStrand = strand;
 
   vec4 act = texelFetch(uActivity, ivec2(lane & 255, lane >> 8), 0); // lit-ok: shader constant

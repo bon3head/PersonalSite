@@ -19,10 +19,12 @@
 // carry zero.
 //
 // Retarget: a second tap mid-flight restarts the envelope from the values
-// on screen (v0), blended toward the new envelope over motion.ms.fast, so
-// nothing jumps; the new envelope itself starts at zero lift.
+// on screen (v0), blended toward the new envelope (roof and strand over
+// motion.ms.fast on the signature curve, the camera dip over
+// motion.ms.medium on the plain curve), so nothing jumps; the new
+// envelope itself starts at zero lift.
 import { T } from '../tokens.generated';
-import { easeSignature } from '../world/tween';
+import { easePlain, easeSignature } from '../world/tween';
 import type { LayoutId } from '../world/types';
 
 export type EntryKind = 'in' | 'out' | 'none';
@@ -50,9 +52,15 @@ export function entryDips(from: LayoutId, to: LayoutId): boolean {
   return entryKind(from, to) !== 'none' && (from === 'leaflink' || to === 'leaflink');
 }
 
-// Envelope at ageMs after the tap, with no retarget blend.
-export function entryEnvelope(kind: EntryKind, ageMs: number, dips: boolean): EntryValues {
-  if (kind === 'none' || ageMs < 0) return { roof: 0, strand: 0, dip: 0 };
+// Envelope at ageMs after the tap, with no retarget blend. Written into
+// `out` when given (the frame path passes one, so nothing allocates).
+export function entryEnvelope(kind: EntryKind, ageMs: number, dips: boolean, out: EntryValues = { roof: 0, strand: 0, dip: 0 }): EntryValues {
+  if (kind === 'none' || !(ageMs >= 0)) {
+    out.roof = 0;
+    out.strand = 0;
+    out.dip = 0;
+    return out;
+  }
   const travel = T.motion.ms.travel;
   const fast = T.motion.ms.fast;
   const medium = T.motion.ms.medium;
@@ -71,20 +79,27 @@ export function entryEnvelope(kind: EntryKind, ageMs: number, dips: boolean): En
     const down = 1 - easeSignature(win(p, e.exitRise[1], e.exitRise[2]));
     roof = up * down;
   }
-  const dip = dips && p < 1 ? Math.sin(Math.PI * clamp01(p)) : 0;
-  return { roof, strand, dip };
+  out.roof = roof;
+  out.strand = strand;
+  out.dip = dips && p < 1 ? Math.sin(Math.PI * clamp01(p)) : 0;
+  return out;
 }
 
 // The value on screen: the old values blend into the new envelope over
 // motion.ms.fast after a (re)start, so a retarget never jumps.
-export function entryValues(kind: EntryKind, ageMs: number, dips: boolean, v0: EntryValues): EntryValues {
-  const env = entryEnvelope(kind, ageMs, dips);
-  const b = easeSignature(win(Math.max(0, ageMs), 0, T.motion.ms.fast));
-  return {
-    roof: v0.roof + (env.roof - v0.roof) * b,
-    strand: v0.strand + (env.strand - v0.strand) * b,
-    dip: v0.dip + (env.dip - v0.dip) * b,
-  };
+// `out` may be passed to avoid an allocation; it must not be v0.
+export function entryValues(kind: EntryKind, ageMs: number, dips: boolean, v0: EntryValues, out: EntryValues = { roof: 0, strand: 0, dip: 0 }): EntryValues {
+  const env = entryEnvelope(kind, ageMs, dips, out);
+  const age = Math.max(0, ageMs);
+  const b = easeSignature(win(age, 0, T.motion.ms.fast));
+  env.roof = v0.roof + (env.roof - v0.roof) * b;
+  env.strand = v0.strand + (env.strand - v0.strand) * b;
+  // The dip tilts the camera itself, so it hands over on the plain
+  // curve over motion.ms.medium: the signature curve's steep start
+  // turned a retarget into a visible camera step.
+  const bd = easePlain(win(age, 0, T.motion.ms.medium));
+  env.dip = v0.dip + (env.dip - v0.dip) * bd;
+  return env;
 }
 
 // True once every value is back to zero for good (the envelope has ended).

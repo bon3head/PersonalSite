@@ -1,6 +1,6 @@
-// GENERATED from spec/astryx/DESIGN.md v1.10.0. Do not edit.
+// GENERATED from spec/astryx/DESIGN.md v1.12.1. Do not edit.
 export const T = {
-  "version": "1.10.0",
+  "version": "1.12.1",
   "color": {
     "void": {
       "ground": "#0A0C0F",

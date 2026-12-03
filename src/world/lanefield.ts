@@ -406,6 +406,9 @@ export function createLanefield(
     v0: { roof: 0, strand: 0, dip: 0 },
     now: { roof: 0, strand: 0, dip: 0 },
   };
+  // The travel pose before the dip: a retarget starts from here, so the
+  // dip on screen is carried by v0 alone and is never applied twice.
+  const travelRawPose: Pose = poseFor(current, variant);
   const dipAxis = new THREE.Vector3();
   const dipOff = new THREE.Vector3();
   const DIP_UP = new THREE.Vector3(0, 1, 0);
@@ -530,10 +533,11 @@ export function createLanefield(
       groundWeights[i] = travelFromW[i] + (travelToW[i] - travelFromW[i]) * ge;
     }
     lerpPoseInto(travelFromPose, travelToPose, e, basePose);
+    lerpPoseInto(travelFromPose, travelToPose, e, travelRawPose);
     // Campus entry dip: tilt the camera toward the horizon about its own
     // right axis through the target (pitch only, inside the SideQuests
     // band; zero at both ends of travel).
-    if (entry.now.dip > 0) {
+    if (entry.now.dip > 0 && p < 1) {
       const ang = entry.now.dip * T.world.sidequests.entry.dipDeg * Math.PI / 180; // lit-ok: degrees to radians
       dipOff.set(basePose.pos[0] - basePose.target[0], basePose.pos[1] - basePose.target[1], basePose.pos[2] - basePose.target[2]);
       dipAxis.crossVectors(dipOff, DIP_UP);
@@ -816,9 +820,11 @@ export function createLanefield(
     if (entry.kind === 'none' && entry.now.roof === 0 && entry.now.strand === 0 && entry.now.dip === 0) return;
     if (reduced || entryDone(entry.kind, age)) {
       entry.kind = 'none';
-      entry.now = { roof: 0, strand: 0, dip: 0 };
+      entry.now.roof = 0;
+      entry.now.strand = 0;
+      entry.now.dip = 0;
     } else {
-      entry.now = entryValues(entry.kind, age, entry.dips, entry.v0);
+      entryValues(entry.kind, age, entry.dips, entry.v0, entry.now);
     }
     (uniforms.uRoof.value as number) = entry.now.roof * T.world.sidequests.entry.roofHeight;
     (uniforms.uRoofMix.value as number) = entry.now.roof;
@@ -1230,7 +1236,9 @@ export function createLanefield(
       focus = null;
       if (travelOpts?.instant || reduced) {
         entry.kind = 'none';
-        entry.now = { roof: 0, strand: 0, dip: 0 };
+        entry.now.roof = 0;
+        entry.now.strand = 0;
+        entry.now.dip = 0;
         (uniforms.uRoof.value as number) = 0;
         (uniforms.uRoofMix.value as number) = 0;
         (uniforms.uStrandOn.value as number) = 0;
@@ -1316,15 +1324,18 @@ export function createLanefield(
       });
       paramsFrom = cloneParams(paramsCurrent);
       paramsTo = paramsForLayout(id);
-      travelFromPose.pos[0] = basePose.pos[0];
-      travelFromPose.pos[1] = basePose.pos[1];
-      travelFromPose.pos[2] = basePose.pos[2];
-      travelFromPose.target[0] = basePose.target[0];
-      travelFromPose.target[1] = basePose.target[1];
-      travelFromPose.target[2] = basePose.target[2];
-      travelFromPose.fov = basePose.fov;
-      travelFromPose.shift[0] = basePose.shift[0];
-      travelFromPose.shift[1] = basePose.shift[1];
+      // Mid-flight, start from the undipped pose: the dip on screen
+      // continues through entry.v0 (campus entry). // lit-ok: comment
+      const fromPose = travel ? travelRawPose : basePose;
+      travelFromPose.pos[0] = fromPose.pos[0];
+      travelFromPose.pos[1] = fromPose.pos[1];
+      travelFromPose.pos[2] = fromPose.pos[2];
+      travelFromPose.target[0] = fromPose.target[0];
+      travelFromPose.target[1] = fromPose.target[1];
+      travelFromPose.target[2] = fromPose.target[2];
+      travelFromPose.fov = fromPose.fov;
+      travelFromPose.shift[0] = fromPose.shift[0];
+      travelFromPose.shift[1] = fromPose.shift[1];
       const pose = poseFor(id, variant);
       travelToPose.pos[0] = pose.pos[0];
       travelToPose.pos[1] = pose.pos[1];
@@ -1354,11 +1365,17 @@ export function createLanefield(
         }
         bow.amount = ent.bow;
       }
-      // Campus entry: start (or restart from what is on screen).
-      entry.kind = entryKind(current, id);
-      entry.dips = entryDips(current, id);
-      entry.start = t0;
-      entry.v0 = { ...entry.now };
+      // Campus entry: start (or restart from what is on screen). A
+      // second tap on the scene already in flight keeps its envelope,
+      // so a double tap does not drop the roof and the strand.
+      if (!(travel && id === current)) {
+        entry.kind = entryKind(current, id);
+        entry.dips = entryDips(current, id);
+        entry.start = t0;
+        entry.v0.roof = entry.now.roof;
+        entry.v0.strand = entry.now.strand;
+        entry.v0.dip = entry.now.dip;
+      }
       current = id;
       travel = { start: t0, dur: T.motion.ms.travel * MS_TO_SEC, startMs };
       return new Promise<void>((resolve) => {

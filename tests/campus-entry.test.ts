@@ -65,3 +65,30 @@ test('T-ENTRY-3 retarget: from any on-screen values, no step larger than the env
   // shortest window (fast), so a step above a few percent is a jump.
   expect(worst).toBeLessThan(0.05);
 });
+
+test('T-ENTRY-4 dip and roof timing: the camera dips only on LeafLink trips and peaks mid-travel; the roof keeps to its windows', () => {
+  const e = T.world.sidequests.entry;
+  for (const kind of ['in', 'out'] as const) {
+    // The dip is real when asked for: about full at mid-travel, zero at both ends.
+    expect(entryEnvelope(kind, TRAVEL / 2, true).dip).toBeGreaterThan(0.99);
+    expect(entryEnvelope(kind, TRAVEL / 2, false).dip).toBe(0);
+    expect(entryEnvelope(kind, TRAVEL, true).dip).toBe(0);
+  }
+  // In: no lift before roofRise[0] of travel, full by roofRise[1].
+  expect(entryEnvelope('in', e.roofRise[0] * TRAVEL - 1, false).roof).toBe(0);
+  expect(entryEnvelope('in', e.roofRise[1] * TRAVEL, false).roof).toBeGreaterThan(0.99);
+  // Out: no lift before exitRise[0], full at exitRise[1], down by exitRise[2].
+  expect(entryEnvelope('out', e.exitRise[0] * TRAVEL - 1, false).roof).toBe(0);
+  expect(entryEnvelope('out', e.exitRise[1] * TRAVEL, false).roof).toBeGreaterThan(0.99);
+  expect(entryEnvelope('out', e.exitRise[2] * TRAVEL, false).roof).toBeCloseTo(0, 9);
+  // Bad ages carry nothing.
+  expect(entryEnvelope('in', Number.NaN, true)).toEqual(ZERO);
+  expect(entryEnvelope('in', -1, true)).toEqual(ZERO);
+  // The out parameter is the returned object and holds the same values.
+  const out: EntryValues = { roof: 9, strand: 9, dip: 9 };
+  const v0: EntryValues = { roof: 0.5, strand: 0.5, dip: 0.5 };
+  const got = entryValues('in', TRAVEL / 2, true, v0, out);
+  expect(got).toBe(out);
+  expect(got).toEqual(entryValues('in', TRAVEL / 2, true, v0));
+  expect(v0).toEqual({ roof: 0.5, strand: 0.5, dip: 0.5 });
+});
