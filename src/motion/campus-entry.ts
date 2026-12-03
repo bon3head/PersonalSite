@@ -1,4 +1,4 @@
-// SideQuests campus entry (DESIGN 6.7a, 1.12.0 proposed): one roof and one
+// SideQuests campus entry (DESIGN 6.7a, 1.12.0): one roof and one
 // strand. Pure envelope math, no DOM, no three.
 //
 // The strand is one run of lanes (token world.sidequests.entry.strandLanes)

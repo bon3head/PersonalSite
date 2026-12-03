@@ -1,4 +1,4 @@
-// Campus entry envelope (DESIGN 6.7a, 1.12.0 proposed; src/motion/campus-entry.ts).
+// Campus entry envelope (DESIGN 6.7a, 1.12.0; src/motion/campus-entry.ts).
 // Properties: zero at rest and at both ends; the strand is lit from the
 // first fast beat of the tap; the roof rises and is down by travel plus
 // medium; a retarget from any value never jumps (continuity over 1 ms steps);

@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+[1/1] tests/feedback-round/hero-yield.spec.ts:255:1 › T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap's focus, and the mark waits for the camera
+tests/feedback-round/hero-yield.spec.ts:255:1 › T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap's focus, and the mark waits for the camera
+T-HERO-YIELD first lands first: land1=65 land3=124 focus3=[-12,-7] framesBetween=59 focusDropped=0 markEarly=0 overlaps=0 first=[] lastOp=1
+
+  1 passed (32.5s)

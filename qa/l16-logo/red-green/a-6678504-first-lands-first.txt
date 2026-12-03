@@ -1,0 +1,28 @@
+
+Running 1 test using 1 worker
+
+[1/1] tests/feedback-round/hero-yield.spec.ts:255:1 › T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap's focus, and the mark waits for the camera
+tests/feedback-round/hero-yield.spec.ts:255:1 › T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap's focus, and the mark waits for the camera
+T-HERO-YIELD first lands first: land1=65 land3=124 focus3=[-12,-7] framesBetween=59 focusDropped=15 markEarly=42 overlaps=31 first=[{"i":148,"op":0.4211,"twin":0},{"i":149,"op":0.5845,"twin":0},{"i":150,"op":0.7097,"twin":0}] lastOp=1
+
+  1) tests/feedback-round/hero-yield.spec.ts:255:1 › T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap's focus, and the mark waits for the camera 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 15
+
+      286 |   expect(f1).not.toBeNull();
+      287 |   expect(f3).not.toEqual(f1);
+    > 288 |   expect(dropped).toBe(0);
+          |                   ^
+      289 |   expect(early).toBe(0);
+      290 |   expect(bad).toEqual([]);
+      291 |   expectHome(frames);
+        at /tmp/claude-0/r/red-6678/tests/feedback-round/hero-yield.spec.ts:288:19
+
+    Error Context: test-results/feedback-round-hero-yield--27a06-e-mark-waits-for-the-camera/error-context.md
+
+
+  1 failed
+    tests/feedback-round/hero-yield.spec.ts:255:1 › T-HERO-YIELD last tap, first tap lands first: the earlier trail landing keeps the later tap's focus, and the mark waits for the camera 
