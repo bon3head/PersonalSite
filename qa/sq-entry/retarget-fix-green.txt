@@ -3,14 +3,16 @@ Running 5 tests using 1 worker
 
 [1/5] tests/campus-entry.test.ts:17:1 › T-ENTRY-1 kinds: only server or LeafLink to and from SideQuests
 [2/5] tests/campus-entry.test.ts:26:1 › T-ENTRY-2 envelope: zero at the tap and after the end, strand lit by fast, roof back down
-[3/5] tests/campus-entry.test.ts:48:1 › T-ENTRY-3 retarget: from any on-screen values, no step larger than the envelope slope allows
-[4/5] tests/campus-entry.test.ts:69:1 › T-ENTRY-4 dip and roof timing: the camera dips only on LeafLink trips and peaks mid-travel; the roof keeps to its windows
-[5/5] tests/feedback-round/campus-entry-retarget.spec.ts:54:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera
-tests/feedback-round/campus-entry-retarget.spec.ts:54:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera
-T-ENTRY-RETARGET leaflink>sidequests@352>leaflink: worstStep=1.12 cleanWorst=1.11 last=-64.11 leaflinkRest=-64.11
+[3/5] tests/campus-entry.test.ts:52:1 › T-ENTRY-3 retarget: from any on-screen values, no step larger than the envelope slope allows
+[4/5] tests/campus-entry.test.ts:73:1 › T-ENTRY-4 dip and roof timing: the camera dips only on LeafLink trips and peaks mid-travel; the roof keeps to its windows
+[5/5] tests/feedback-round/campus-entry-retarget.spec.ts:63:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera
+tests/feedback-round/campus-entry-retarget.spec.ts:63:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera
+T-ENTRY-RETARGET leaflink>sidequests@352>leaflink: worstStep=1.12 cleanWorst=1.11 handoverJerk=0.21 last=-64.11 leaflinkRest=-64.11
 
-T-ENTRY-RETARGET leaflink>sidequests@352>server: worstStep=2.04 cleanWorst=1.11 last=-17.91 leaflinkRest=-64.11
+T-ENTRY-RETARGET leaflink>sidequests@352>server: worstStep=2.03 cleanWorst=1.11 handoverJerk=0.11 last=-17.91 leaflinkRest=-64.11
 
-T-ENTRY-RETARGET leaflink>sidequests@352>sidequests: worstStep=1.11 cleanWorst=1.11 last=-64.49 leaflinkRest=-64.11
+T-ENTRY-RETARGET leaflink>sidequests@352>sidequests: worstStep=1.11 cleanWorst=1.11 handoverJerk=0.50 last=-64.49 leaflinkRest=-64.11
 
-  5 passed (2.2m)
+T-ENTRY-RETARGET leaflink>sidequests@352>scatter: worstStep=5.00 cleanWorst=1.11 handoverJerk=0.41 last=0.00 leaflinkRest=-64.11
+
+  5 passed (2.5m)

@@ -32,6 +32,10 @@ test('T-ENTRY-2 envelope: zero at the tap and after the end, strand lit by fast,
     expect(after.strand).toBeCloseTo(0, 9);
     expect(after.dip).toBe(0);
     expect(entryDone(kind, end)).toBe(true);
+    // A retarget to a scene with no envelope hands the dip over in full
+    // before it is done.
+    expect(entryDone('none', T.motion.ms.medium - 1)).toBe(false);
+    expect(entryValues('none', T.motion.ms.medium, true, { roof: 1, strand: 1, dip: 1 }).dip).toBeCloseTo(0, 9);
     for (let ms = FAST; ms <= TRAVEL; ms += 1) expect(entryEnvelope(kind, ms, dips).strand).toBeCloseTo(1, 9);
     let peak = 0;
     for (let ms = 0; ms <= end; ms += 1) {

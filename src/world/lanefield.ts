@@ -1336,6 +1336,9 @@ export function createLanefield(
       travelFromPose.fov = fromPose.fov;
       travelFromPose.shift[0] = fromPose.shift[0];
       travelFromPose.shift[1] = fromPose.shift[1];
+      // Seed the undipped pose too, so a second navigate before the next
+      // frame starts from this one, not from a stale pose.
+      lerpPoseInto(travelFromPose, travelFromPose, 0, travelRawPose);
       const pose = poseFor(id, variant);
       travelToPose.pos[0] = pose.pos[0];
       travelToPose.pos[1] = pose.pos[1];

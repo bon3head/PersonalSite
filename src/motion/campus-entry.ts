@@ -104,6 +104,8 @@ export function entryValues(kind: EntryKind, ageMs: number, dips: boolean, v0: E
 
 // True once every value is back to zero for good (the envelope has ended).
 export function entryDone(kind: EntryKind, ageMs: number): boolean {
-  if (kind === 'none') return ageMs >= T.motion.ms.fast;
+  // With no envelope only the handover remains, and the dip's handover
+  // is the longer one (medium): ending at fast snapped the last of it.
+  if (kind === 'none') return ageMs >= Math.max(T.motion.ms.fast, T.motion.ms.medium);
   return ageMs >= T.motion.ms.travel + T.motion.ms.medium;
 }
