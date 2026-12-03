@@ -1,6 +1,6 @@
 # DESIGN.md: Justin Poli personal site, Astryx Keystone
 
-Version 1.11.4, 2026-12-02 (6.12: on a SideQuests walk the mark yields, then the camera moves; the camera is released only once no trail walks). Single token home. Owner: the spec package in `spec/astryx/`.
+Version 1.12.1, 2026-12-03 (6.7a: entering SideQuests, one roof and one strand; approved by Justin 2026-12-03; 1.12.1 review fixes). Single token home. Owner: the spec package in `spec/astryx/`.
 
 **Rule zero.** If a value is not in this file, it does not exist. Every color, size, duration, easing, count, coordinate and camera pose the build uses is in the `design-tokens` JSON block in section 12. The build reads that block (`tools/extract-tokens.mjs`, spec S00) and generates `src/tokens.generated.ts` and `themes/lane/tokens.generated.json`. Source code imports values from the generated module. A hex literal, a `ms` literal, or a bare geometry number in `src/` outside generated files fails the token lint (S11, gate G-TOKENS). To change a value, change it here, bump the version, add a changelog line.
 
@@ -235,6 +235,17 @@ All phases run inside `--jp-duration-travel` (700ms) with the signature curve un
 
 **Degrade path.** If p95 frame time during a morph exceeds budget for 30 consecutive frames, silhouette pull drops to 0 for the rest of the session. Lanes, gradient, and ring stay. This is logged to the dev HUD.
 
+### 6.7a Campus entry: one roof and one strand (1.12.0, approved by Justin 2026-12-03)
+
+Entering SideQuests is a project entry, so it gets the expressive beat; a trail tap inside SideQuests does not (6.12 stays as it is). Tokens `world.sidequests.entry`. Code `src/motion/campus-entry.ts` (envelope), `src/world/lanefield.ts` (state, dip, uniforms), `lane.vert.glsl` and `lane.frag.glsl` (lift and light).
+
+- The strand is one run of lanes, `entry.strandLanes` [1504, 1540): in the server field a single bundle (one partition), in LeafLink an arterial street, in SideQuests the plan line at z = -1 that runs across the campus. Chosen because it is on screen in all three scenes at 390x844 and 1440x900 and runs past the roof footprint.
+- The roof is the footprint whose outline is `entry.roofLanes` [2156, 2196) (the central building). Its outline and hatch lanes (classes 5 and 6 whose SideQuests start point is inside its ground box) lift by up to `entry.roofHeight` world units.
+- Server or LeafLink to SideQuests: on the tap the keymap item is selected and the strand lights (scene signal color, `entry.strandWidthPx`, full alpha, over `motion.ms.fast`); it stays lit through travel and fades over `motion.ms.medium` after it. The roof rises over `entry.roofRise` of travel, then settles until travel plus `motion.ms.medium`. Between LeafLink and SideQuests, where both poses look down, the camera also tilts toward the horizon by up to `entry.dipDeg` (sin envelope over travel, pitch only, inside the 6.6 band).
+- SideQuests to server or LeafLink: the strand lights on the tap and stays lit until `motion.ms.medium` after arrival, so the path visibly becomes the server line or the street. The roof lifts over `entry.exitRise[0..1]` and is down by `exitRise[2]` of travel.
+- Any other travel and rest: zero lift, zero light. A second navigation tap restarts the envelope from what is on screen (roof and strand blended over `motion.ms.fast`; the camera dip, which moves the camera itself, handed over on the plain curve over `motion.ms.medium`, and the camera restarts from its undipped travel pose), so nothing jumps; a second tap on the scene already in flight keeps the envelope it has; the route morph retargets exactly as in 6.7 (1.12.1).
+- Usable on selection: the keymap selection, the readout swap and the focus move keep their 6.7 timing; the beat adds no wait and blocks no input. Reduced motion: no lift, no light, no dip (the instant travel clears them). No WebGL: no field, nothing to do.
+
 ### 6.8 Hero motion
 
 **Placement.** Outside the name clear zone, the readout clear zone, and the keymap. Minimum hero size (`hero.minSizePx`) keeps 375x667 at document height equal to viewport height. The displayed rectangle must also satisfy the brand area cap (section 3.5); W6 fits each mark inside the cap from its aspect ratio.
@@ -442,7 +453,7 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
 
 ```json design-tokens
 {
-  "version": "1.10.0",
+  "version": "1.12.1",
   "color": {
     "void": {
       "ground": "#0A0C0F",
@@ -815,6 +826,15 @@ The `field` regime is a site-level override on `[data-regime=field]` that re-poi
       "camera": {
         "pitchMin": -75,
         "pitchMax": -5
+      },
+      "entry": {
+        "strandLanes": [1504, 1540],
+        "roofLanes": [2156, 2196],
+        "roofHeight": 4.0,
+        "roofRise": [0.05, 0.4],
+        "exitRise": [0.0, 0.25, 0.8],
+        "dipDeg": 14,
+        "strandWidthPx": 2.4
       }
     },
     "scatter": {
@@ -1162,6 +1182,8 @@ Scene specs restate some of these numbers inside formulas so a reviewer can chec
 
 ## 13. Changelog
 
+- 1.12.1, 2026-12-03 (review fixes for 1.12.0, same approval; five reviews: judge, red team, GPU, accessibility, rules): 6.7a Campus entry. A retarget starts the camera from the undipped travel pose, so the dip on screen is carried only by the restarted envelope, and the dip hands over on the plain curve over `motion.ms.medium` instead of the signature curve over `motion.ms.fast`; before, the dip was applied twice and handed over on the steep curve, and the camera pitch jumped 11 to 13 degrees in one frame (LeafLink to SideQuests, a second tap at 352 ms; 7.75 degrees in the cloud browser check, 1.12 after, against 1.11 for the same trip with no retarget). The dip applies only while travel is under way, so a retarget near the end cannot leave a dipped rest pose. A second tap on the scene already in flight keeps its envelope (a double tap no longer drops the roof and strand). The strand colour sits under route and trail highlights. The frame path no longer allocates, and the roof test reuses the SideQuests start point the layout loop already fetched. The token block's machine version now matches this line (it read 1.10.0, so generated files were stamped 1.10.0). A retarget to a scene with no envelope (the 404, by history) ends the handover at `motion.ms.medium`, not `motion.ms.fast`, so the last of the dip is not snapped off (re-check: a 2.8 degree one-frame snap). New checks: T-ENTRY-4 (dip happens, roof windows) and T-ENTRY-RETARGET (browser, no camera jump or snap on a second nav tap to LeafLink, the server, SideQuests again or the 404). No token value change.
+- 1.12.0, 2026-12-03 (approved by Justin 2026-12-03 after the preview, "it was rlly good preview just use it"; built 2026-12-02 as a candidate on a separate preview branch): 6.7a Campus entry. Entering SideQuests from server or LeafLink lights one strand of lanes that is a server bundle, a LeafLink street and a campus path, and lifts one roof in front of that path; leaving lights the same strand home. New tokens `world.sidequests.entry` (strandLanes, roofLanes, roofHeight, roofRise, exitRise, dipDeg, strandWidthPx). Travel time, readout timing, the 6.6 band and reduced motion unchanged. Check T-ENTRY-1 to 3 (tests/campus-entry.test.ts).
 - 1.11.4, 2026-12-02 (independent review of 1.11.3, same approval): 6.12 Stage grammar. The camera is released only once no trail is walking: before, an earlier trail that landed first released the camera while a later-tapped trail still walked, so the mark came back mid-pan and the Trail 1 marker sat under it for about 500 ms (Trail 1 then Trail 3 at 390px). The yield applies on coarse viewports only, as written; fine viewports keep the recede over `motion.ms.medium` and keep taking taps. A retap while the mark is already gone pans at once, with no hold. A walk cut off by reduced motion or the coarse query flipping leaves the mark home and tappable. T-HERO-YIELD adds the order where the first tap lands first, and every run must end with the mark at opacity 1 taking taps. No token change.
 - 1.11.3, 2026-12-02 (L16 follow-up to the optimization pass; option A approved by Justin 2026-12-02, "You have my approval for A, including a test change that preserves the visitor-facing guarantee"): 6.12 Stage grammar. On a coarse SideQuests walk the mark yields first (opacity 0 over `motion.ms.fast`, no taps while yielding), then the camera pans to the nearest focus spot, and the mark returns `motion.ms.travel` plus `motion.ms.medium` after release, once the camera is home. A second trail tap takes the camera at once. Before, the pan started with the recede and carried the Trail 1 marker across the mark while it was still visible (opacity 0.02 to 0.41, T-HERO-BAND-WALK walk 3 at 390px), and the mark came back while the camera was still panned. Gate change, approved in the same message: T-HERO-BAND-WALK ignores a frame for overlap only when the mark's opacity is 0 and it takes no taps (`pointer-events: none`); a frame where it is invisible but would still take a tap counts as an overlap. New check T-HERO-YIELD (tests/feedback-round/hero-yield.spec.ts) samples every 16 ms frame from tap to settle on a paused clock: no overlap while the mark has any opacity, a tap inside its bounds reaches the marker, the last tap wins. No token change. Superseded draft (same version, 2026-12-01, never merged): check every marker's path and skip the pan when none clears, which left Trail 3 off-screen and failed T-SQ-TRACK.
 - 1.11.2, 2026-12-01 (optimization pass round 2; approved by Justin 2026-12-02): Section 4 in-scene text line. The 400 `.woff` (57,580 bytes, for troika, which left in S00 1.0.6) is no longer copied or served; nothing referenced it (`src/styles/fonts.css` names only the three `.woff2` files, `index.html` preloads the 400 `.woff2`). No token, value or visible change.

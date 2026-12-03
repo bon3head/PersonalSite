@@ -1,0 +1,28 @@
+
+Running 1 test using 1 worker
+
+[1/1] ../wt-fix/tests/feedback-round/campus-entry-retarget.spec.ts:54:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera
+../wt-fix/tests/feedback-round/campus-entry-retarget.spec.ts:54:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera
+T-ENTRY-RETARGET leaflink>sidequests@352>leaflink: worstStep=7.75 cleanWorst=1.11 last=-64.11 leaflinkRest=-64.11
+
+  1) ../wt-fix/tests/feedback-round/campus-entry-retarget.spec.ts:54:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 2.107364054480499
+    Received:   7.748743669778264
+
+      64 |     const big = Math.max(...r.steps);
+      65 |     console.log(`T-ENTRY-RETARGET leaflink>sidequests@${AT}>${second}: worstStep=${big.toFixed(2)} cleanWorst=${worst.toFixed(2)} last=${r.last.toFixed(2)} leaflinkRest=${rest.toFixed(2)}`);
+    > 66 |     expect(big).toBeLessThan(worst + 1);
+         |                 ^
+      67 |     if (second === 'leaflink') expect(Math.abs(r.last - rest)).toBeLessThan(0.5);
+      68 |     await page.context().close();
+      69 |   }
+        at /home/user/wt-fix/tests/feedback-round/campus-entry-retarget.spec.ts:66:17
+
+    Error Context: ../wt-fix/test-results/feedback-round-campus-entr-3f62e-ht-does-not-jump-the-camera/error-context.md
+
+
+  1 failed
+    ../wt-fix/tests/feedback-round/campus-entry-retarget.spec.ts:54:1 › T-ENTRY-RETARGET: a second nav tap mid-flight does not jump the camera 

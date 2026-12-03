@@ -4,6 +4,7 @@ precision highp int;
 in float vSide; in float vHalf; in float vU; in float vAlpha; in float vBandSpeed; // lit-ok: shader constant
 flat in int vLane; flat in int vKind; flat in vec4 vAct; // lit-ok: shader constant
 flat in float vGb; // lit-ok: shader constant
+flat in float vStrand; // lit-ok: shader constant
 
 uniform float uTime;
 uniform vec4 uW; // lit-ok: shader constant
@@ -110,6 +111,11 @@ void main() {
     float f = fire(vLane, vU, t) * uW.x;
     col = mix(col, uHot, f);
     a = mix(a, uFirePeak, f);
+  }
+
+  if (vStrand > 0.0) {                          // campus entry strand: the scene signal, full alpha, under routes and trails // lit-ok: shader constant
+    col = mix(col, oklabToSrgb(uSignalOklab), vStrand);
+    a = mix(a, 1.0, vStrand); // lit-ok: shader constant
   }
 
   if (vKind > 0 && uTime >= vAct.r) {            // routes (1) and lit trails (2) // lit-ok: shader constant

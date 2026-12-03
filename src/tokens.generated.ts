@@ -1,6 +1,6 @@
-// GENERATED from spec/astryx/DESIGN.md v1.10.0. Do not edit.
+// GENERATED from spec/astryx/DESIGN.md v1.12.1. Do not edit.
 export const T = {
-  "version": "1.10.0",
+  "version": "1.12.1",
   "color": {
     "void": {
       "ground": "#0A0C0F",
@@ -569,6 +569,28 @@ export const T = {
       "camera": {
         "pitchMin": -75,
         "pitchMax": -5
+      },
+      "entry": {
+        "strandLanes": [
+          1504,
+          1540
+        ],
+        "roofLanes": [
+          2156,
+          2196
+        ],
+        "roofHeight": 4,
+        "roofRise": [
+          0.05,
+          0.4
+        ],
+        "exitRise": [
+          0,
+          0.25,
+          0.8
+        ],
+        "dipDeg": 14,
+        "strandWidthPx": 2.4
       }
     },
     "scatter": {
