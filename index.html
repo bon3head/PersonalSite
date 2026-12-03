@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-regime="void" style="color-scheme: dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Justin Poli. Computer science senior at SUNY New Paltz, graduating December 2027. Runs his own LLM inference server at home." />
+    <meta property="og:title" content="Justin Poli" />
+    <meta property="og:description" content="Justin Poli. Computer science senior at SUNY New Paltz, graduating December 2027. Runs his own LLM inference server at home." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://justinpoli.is-a.dev/" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Justin Poli" />
+    <meta name="twitter:description" content="Justin Poli. Computer science senior at SUNY New Paltz, graduating December 2027. Runs his own LLM inference server at home." />
+    <meta name="twitter:image" content="/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Justin Poli",
+      "url": "https://justinpoli.is-a.dev/",
+      "description": "Justin Poli. Computer science senior at SUNY New Paltz, graduating December 2027. Runs his own LLM inference server at home.",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "SUNY New Paltz"
+      },
+      "knowsAbout": ["Computer Science", "Machine Learning", "Local LLM Inference", "Systems Programming"],
+      "sameAs": [
+        "https://github.com/bon3head",
+        "https://codeberg.org/bon3head",
+        "https://www.linkedin.com/in/justin-poli-15406030b"
+      ]
+    }
+    </script>
+    <meta name="theme-color" content="#0A0C0F" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/commit-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Justin Poli</title>
+    <style>
+      /* Inline critical CSS: first paint is the correct ground color before any JS. */
+      html, body { margin: 0; background: var(--jp-ground, #0A0C0F); }
+      html[data-regime="void"] { --jp-ground: #0A0C0F; }
+      html[data-regime="paper"] { --jp-ground: #F3F0EA; }
+      html[data-regime="field"] { --jp-ground: #10294E; }
+      #world { position: fixed; inset: 0; z-index: 0; }
+      #root { position: relative; z-index: 1; }
+    </style>
+  </head>
+  <body data-astryx-theme="lane">
+    <div id="world" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+[1/3] tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 1: on a phone the tapped trail ends in the clear band; pitch constant
+[2/3] tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 2: on a phone the tapped trail ends in the clear band; pitch constant
+[3/3] tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 3: on a phone the tapped trail ends in the clear band; pitch constant
+  1) tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 3: on a phone the tapped trail ends in the clear band; pitch constant 
+  1 failed
+    tests/feedback-round/polish-browser.spec.ts:172:1 › T-SQ-TRACK trail 3: on a phone the tapped trail ends in the clear band; pitch constant 
+  2 passed (1.4m)

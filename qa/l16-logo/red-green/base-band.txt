@@ -1,0 +1,29 @@
+[1/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"fail","samples":30,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[{"walk":3,"sample":1,"vs":"twin0","hero":[58.81599426269531,575.1690063476562,329.0440216064453,650.8840942382812],"other":[267.6172180175781,611.3690795898438,311.6172180175781,655.3690795898438],"atWalkEnd":false}],"overlapCount":1}}
+T-HERO-BAND-WALK: samples=30 overlaps=[{"walk":3,"sample":1,"vs":"twin0","hero":[58.81599426269531,575.1690063476562,329.0440216064453,650.8840942382812],"other":[267.6172180175781,611.3690795898438,311.6172180175781,655.3690795898438],"atWalkEnd":false}]
+  1) tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+      703 |   console.log(`T-HERO-BAND-WALK: samples=${totalSamples} overlaps=${JSON.stringify(overlaps.slice(0, 20))}`);
+[2/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"fail","samples":30,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[{"walk":3,"sample":1,"vs":"twin0","hero":[55.03199768066406,565.2650756835938,325.2880401611328,640.988037109375],"other":[180.9349822998047,595.560546875,224.9349822998047,639.560546875],"atWalkEnd":false}],"overlapCount":1}}
+T-HERO-BAND-WALK: samples=30 overlaps=[{"walk":3,"sample":1,"vs":"twin0","hero":[55.03199768066406,565.2650756835938,325.2880401611328,640.988037109375],"other":[180.9349822998047,595.560546875,224.9349822998047,639.560546875],"atWalkEnd":false}]
+  2) tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+      703 |   console.log(`T-HERO-BAND-WALK: samples=${totalSamples} overlaps=${JSON.stringify(overlaps.slice(0, 20))}`);
+[3/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"fail","samples":32,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[{"walk":3,"sample":1,"vs":"twin0","hero":[59.30999755859375,575.2337036132812,329.7900085449219,651.0194091796875],"other":[237.17039489746094,595.1005249023438,281.17041015625,639.1005249023438],"atWalkEnd":false}],"overlapCount":1}}
+T-HERO-BAND-WALK: samples=32 overlaps=[{"walk":3,"sample":1,"vs":"twin0","hero":[59.30999755859375,575.2337036132812,329.7900085449219,651.0194091796875],"other":[237.17039489746094,595.1005249023438,281.17041015625,639.1005249023438],"atWalkEnd":false}]
+  3) tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+      703 |   console.log(`T-HERO-BAND-WALK: samples=${totalSamples} overlaps=${JSON.stringify(overlaps.slice(0, 20))}`);
+[4/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"fail","samples":31,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[{"walk":3,"sample":1,"vs":"twin0","hero":[57.23399353027344,574.6549072265625,326.7059783935547,650.158203125],"other":[210.03640747070312,610.2798461914062,254.03640747070312,654.2798461914062],"atWalkEnd":false}],"overlapCount":1}}
+T-HERO-BAND-WALK: samples=31 overlaps=[{"walk":3,"sample":1,"vs":"twin0","hero":[57.23399353027344,574.6549072265625,326.7059783935547,650.158203125],"other":[210.03640747070312,610.2798461914062,254.03640747070312,654.2798461914062],"atWalkEnd":false}]
+  4) tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+      703 |   console.log(`T-HERO-BAND-WALK: samples=${totalSamples} overlaps=${JSON.stringify(overlaps.slice(0, 20))}`);
+  4 failed
+    tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+    tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+    tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 
+    tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks 

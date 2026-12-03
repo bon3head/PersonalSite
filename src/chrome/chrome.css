@@ -1,0 +1,932 @@
+/* Chrome styles (S04). All rules sit in the jp-chrome layer per S00
+ * section 6. Values come from tokens: Astryx --spacing/--text/--color
+ * tokens, --jp-* custom properties from tokens.generated.css, and
+ * --jp-ro-* properties set inline from T by Readout (TS-only tokens
+ * such as serverReadoutWidth have no CSS var). No hex, no duration
+ * literal, no cubic-bezier, no non-inset shadow, no gradient, no blur,
+ * no uppercase transform anywhere in this file. */
+@layer jp-chrome {
+  :root {
+    /* S04 section 4: keymap height by pointer; gutter by breakpoint.
+     * Token vars: --jp-keymap-h-fine/coarse, --jp-gutter-base/640/1280. */
+    --jp-keymap-h: var(--jp-keymap-h-fine);
+    --jp-gutter: var(--jp-gutter-base);
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --jp-keymap-h: var(--jp-keymap-h-coarse);
+    }
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --jp-gutter: var(--jp-gutter-640);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    :root {
+      --jp-gutter: var(--jp-gutter-1280);
+    }
+  }
+
+  /* S04 section 6: the page itself never scrolls. */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Scrim: regime ground at 60% (S04 section 7). Astryx dialog
+   * ::backdrop reads --color-overlay; color-mix keeps the value in
+   * tokens (no hex literal). S04 section 7 also says never a blur:
+   * BottomSheet's backdrop has no blur filter (verified: the blur
+   * backdrop class belongs to Dialog/Lightbox/MobileNav, not
+   * BottomSheet). */
+  :root[data-regime="void"] {
+    --color-overlay: color-mix(in srgb, var(--jp-void-ground) 60%, transparent);
+  }
+
+  :root[data-regime="paper"] {
+    --color-overlay: color-mix(in srgb, var(--jp-paper-ground) 60%, transparent);
+  }
+
+  :root[data-regime="field"] {
+    --color-overlay: color-mix(in srgb, var(--jp-field-ground) 60%, transparent);
+  }
+
+  /* Wordmark (S04 section 5): top-left at the gutter, label size,
+   * weight 700, primary text color. Hidden on Server via the hidden
+   * attribute, not opacity. */
+  .jp-wordmark {
+    position: fixed;
+    top: var(--jp-gutter);
+    left: var(--jp-gutter);
+    z-index: 2;
+    font-size: var(--text-label-size);
+    font-weight: 700;
+    line-height: var(--text-label-leading);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .jp-wordmark:hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+  }
+
+  /* Keymap (S04 section 4): fixed to the bottom edge, full width,
+   * opaque ground so it reads over any lane, 1px top hairline.
+   * Height is keymap-h plus safe-area room: border-box (Astryx reset)
+   * would otherwise crush the content area by the safe-area inset on
+   * notched phones, so the height calc keeps the content area exactly
+   * keymap-h. In tests safe-area is 0, so the measured height equals
+   * the token height. */
+  .jp-keymap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    /* will-change forces the keymap into its own compositor layer.
+       Without it, Chromium's compositor leaves the top keymap-height
+       rows of the WebGL canvas black (T-SRV-2 phone background failure:
+       a 36px black band at the viewport top at every viewport, present
+       only while the keymap is a plain fixed element, gone the moment
+       the keymap gets its own layer). No visual or layout change. */
+    will-change: transform;
+    height: calc(var(--jp-keymap-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: var(--jp-gutter);
+    padding-right: var(--jp-gutter);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    background: var(--jp-ground);
+    box-shadow: inset 0 1px 0 0 var(--jp-hairline);
+    white-space: nowrap;
+  }
+
+  /* T.chrome.keymapNarrowBelowPx: under 360px, reduce the gap, never
+   * shrink text below 13px, never truncate. */
+  @media (max-width: 359px) {
+    .jp-keymap {
+      gap: var(--spacing-3);
+    }
+  }
+
+  .jp-keymap-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    height: 100%;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: var(--text-label-size);
+    line-height: var(--text-label-leading);
+    cursor: pointer;
+    transition: color var(--jp-duration-fast) var(--jp-ease-standard);
+  }
+
+  /* Coarse targets: at least 44px wide (T.size.coarseMinTargetPx).
+   * Labels already exceed this at 13px mono, but the floor holds for
+   * any shorter future label. */
+  @media (pointer: coarse) {
+    .jp-keymap-item {
+      min-width: 44px;
+    }
+  }
+
+  .jp-keymap-item:hover,
+  .jp-keymap-item:focus-visible {
+    color: var(--color-text-primary);
+  }
+
+  /* Polish item 6: two groups on one line. Scenes sit left, panels
+   * (whoami, contact) sit right, so the five words read as places
+   * and drawers instead of one undifferentiated row. */
+  .jp-keymap-item[data-route] + .jp-keymap-item[aria-haspopup] {
+    margin-left: auto;
+  }
+
+  /* GLITTERBOX hold: no long-press callout or text selection on the
+   * lane field, so a hold reaches the page. */
+  #world canvas {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .jp-keymap-item[aria-current="page"],
+  .jp-keymap-item[aria-expanded="true"] {
+    color: var(--color-accent);
+  }
+
+  .jp-keymap-item .astryx-kbd {
+    transition: box-shadow var(--jp-duration-fast) var(--jp-ease-standard);
+  }
+
+  .jp-keymap-item:hover .astryx-kbd,
+  .jp-keymap-item:focus-visible .astryx-kbd {
+    box-shadow: inset 0 0 0 1px var(--color-text-secondary);
+  }
+
+  .jp-keymap-item[aria-current="page"] .astryx-kbd,
+  .jp-keymap-item[aria-expanded="true"] .astryx-kbd {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  /* Coarse pointers: the Kbd is hidden (display none, not just
+   * transparent) and the label is the full target. */
+  @media (pointer: coarse) {
+    .jp-keymap-item .astryx-kbd {
+      display: none;
+    }
+  }
+
+  /* Focus: 2px accent, 3px offset (T.focus), :focus-visible only. */
+  .jp-keymap-item:focus-visible,
+  .jp-wordmark:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Readout (S04 section 6). Base styles are the coarse/narrow
+   * placement; the fine media query (width at least
+   * T.breakpoints.desktopFromPx with a fine pointer) overrides to the
+   * fine placement. Variant geometry values arrive as --jp-ro-*
+   * custom properties set inline from T by Readout. */
+  .jp-readout {
+    position: fixed;
+    z-index: 1;
+    max-width: var(--jp-readout-max-width);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-text-primary);
+  }
+
+  .jp-readout h1 {
+    margin: 0;
+  }
+
+  .jp-readout--server h1,
+  .jp-readout--notfound h1 {
+    font-size: var(--jp-text-display-0-size);
+    font-weight: var(--jp-text-display-0-weight);
+    line-height: var(--jp-text-display-0-leading);
+    letter-spacing: var(--jp-text-display-0-tracking);
+  }
+
+  .jp-readout--leaflink h1,
+  .jp-readout--sidequests h1 {
+    font-size: var(--jp-text-display-1-size);
+    font-weight: var(--jp-text-display-1-weight);
+    line-height: var(--jp-text-display-1-leading);
+    letter-spacing: var(--jp-text-display-1-tracking);
+  }
+
+  /* S08 section 3: the 404 reuses the server variant placement but its
+   * H1 is display-1, not display-0. */
+  .jp-readout--notfound h1 {
+    font-size: var(--jp-text-display-1-size);
+    font-weight: var(--jp-text-display-1-weight);
+    line-height: var(--jp-text-display-1-leading);
+    letter-spacing: var(--jp-text-display-1-tracking);
+  }
+
+  .jp-readout p {
+    font-size: var(--text-body-size);
+    font-weight: var(--text-body-weight);
+    line-height: var(--text-body-leading);
+    margin: 0;
+  }
+
+  .jp-readout .jp-readout-supporting {
+    font-size: var(--text-supporting-size);
+    font-weight: var(--text-supporting-weight);
+    line-height: var(--text-supporting-leading);
+    color: var(--color-text-secondary);
+  }
+
+  .jp-readout .jp-readout-caption {
+    font-size: var(--text-supporting-size);
+    font-weight: var(--text-supporting-weight);
+    line-height: var(--text-supporting-leading);
+    color: var(--color-text-secondary);
+  }
+
+  /* Spacing (S04 section 6): H1 to first paragraph spacing-6,
+   * paragraph to paragraph spacing-4, prose to supporting spacing-6,
+   * supporting lines spacing-2 apart, links row spacing-6 above,
+   * links spacing-6 apart. */
+  .jp-readout h1 + p,
+  .jp-readout h1 + .jp-readout-supporting,
+  .jp-readout h1 + .jp-readout-caption {
+    margin-top: var(--spacing-6);
+  }
+
+  .jp-readout p + p {
+    margin-top: var(--spacing-4);
+  }
+
+  .jp-readout p + .jp-readout-supporting,
+  .jp-readout p + .jp-readout-caption,
+  .jp-readout .jp-readout-supporting + .jp-readout-caption,
+  .jp-readout .jp-readout-caption + .jp-readout-supporting {
+    margin-top: var(--spacing-6);
+  }
+
+  .jp-readout .jp-readout-supporting + .jp-readout-supporting {
+    margin-top: var(--spacing-2);
+  }
+
+  .jp-readout-links {
+    display: flex;
+    gap: var(--spacing-6);
+    margin-top: var(--spacing-6);
+  }
+
+  /* Server variant, coarse/narrow: top, full width minus gutters. */
+  .jp-readout--server,
+  .jp-readout--notfound {
+    top: calc(var(--jp-gutter) + var(--jp-ro-top-extra));
+    left: var(--jp-gutter);
+    right: var(--jp-gutter);
+    max-width: none;
+  }
+
+  /* Name clear zone (S04 section 5, DESIGN section 5): the
+   * wordmark sits at the gutter with label height, so the clear
+   * box bottom is gutter plus label height plus zone pad. The
+   * 404 readout on coarse/narrow starts below that bottom; the
+   * server variant keeps its own top because its wordmark is
+   * hidden. The fine rule below still bottom-anchors both. */
+  .jp-readout--notfound {
+    top: calc(
+      var(--jp-gutter) + var(--text-label-size) *
+        var(--text-label-leading) + var(--jp-name-pad)
+    );
+  }
+
+  /* Server variant, fine: left column, bottom sits
+   * serverReadoutBottomGap above the keymap, width serverReadoutWidth. */
+  @media (min-width: 1024px) and (pointer: fine) {
+    .jp-readout--server,
+    .jp-readout--notfound {
+      top: auto;
+      left: var(--jp-gutter);
+      right: auto;
+      bottom: calc(var(--jp-keymap-h) + var(--jp-ro-bottom-gap));
+      width: var(--jp-ro-width);
+      max-width: var(--jp-readout-max-width);
+    }
+  }
+
+  /* LeafLink variant, coarse/narrow: slip above the keymap, full width
+   * minus gutters, max height 46dvh, scrolls internally. */
+  .jp-readout--leaflink {
+    left: var(--jp-gutter);
+    right: var(--jp-gutter);
+    bottom: calc(var(--jp-keymap-h) + var(--jp-gutter));
+    max-width: none;
+    max-height: var(--jp-ro-max-height);
+  }
+
+  /* LeafLink variant, fine: bottom-left legend slip. */
+  @media (min-width: 1024px) and (pointer: fine) {
+    .jp-readout--leaflink {
+      right: auto;
+      width: var(--jp-ro-width);
+      max-width: var(--jp-readout-max-width);
+      max-height: none;
+    }
+  }
+
+  /* LeafLink container: raised fill, 0 radius, hairline ring.
+   * Bound to the paper token directly, not the ambient regime var:
+   * a LeafLink slip is paper by definition, and the ambient var
+   * resolves to void if the page mounts after a manual slip render
+   * sets the regime (T-LL-5 on WebKit: App's initial applyRegime
+   * clobbers a pre-mount paper setting back to void). */
+  .jp-readout--leaflink .jp-readout-slip {
+    background: var(--jp-paper-raised);
+    box-shadow: inset 0 0 0 1px var(--jp-hairline);
+    border-radius: 0;
+    padding: var(--spacing-4);
+  }
+
+  /* SideQuests variant, coarse/narrow: top below the name clear
+   * zone, full width minus gutters. Same clear box bottom as the
+   * 404 rule above: gutter plus label height plus zone pad. */
+  .jp-readout--sidequests {
+    top: calc(
+      var(--jp-gutter) + var(--text-label-size) *
+        var(--text-label-leading) + var(--jp-name-pad)
+    );
+    left: var(--jp-gutter);
+    right: var(--jp-gutter);
+    max-width: none;
+  }
+
+  /* SideQuests variant, fine: top-right trailhead. */
+  @media (min-width: 1024px) and (pointer: fine) {
+    .jp-readout--sidequests {
+      left: auto;
+      right: var(--jp-gutter);
+      top: calc(var(--jp-gutter) + var(--jp-ro-top-extra));
+      width: var(--jp-ro-width);
+      max-width: var(--jp-readout-max-width);
+    }
+  }
+
+  /* SideQuests container (polish item 4): the trailhead sign is a
+   * plate cut from the plan. field.raised fill, so no lane ever runs
+   * through a letter (device run 2: dashed trails and building
+   * outlines crossed the copy), 0 radius like the LeafLink paper slip
+   * (one anatomy, each page in its own material), and the 1px dashed
+   * chalk edge kept from S07 as the plate's cut line, now flush on
+   * the plate instead of floating 12px outside bare text. Contrast:
+   * chalk on field.raised 10.70, chalk.2 on field.raised 6.91. */
+  .jp-readout--sidequests .jp-readout-slip {
+    background: var(--jp-field-raised);
+    outline: 1px dashed var(--jp-chalk-2);
+    outline-offset: 0;
+    border-radius: 0;
+    padding: var(--spacing-4);
+  }
+
+  /* Project slips, coarse rhythm (polish items 3 and 4): on a phone
+   * the slip must show the page verb without scrolling and leave the
+   * open band for the mark and the tracked subject. Tighter steps
+   * than the server readout, all on the Astryx spacing scale. Device
+   * run 3 cut the offer button and trail row; the tight rhythm keeps
+   * the remaining slip inside the 46dvh cap. */
+  @media (max-width: 767px), (pointer: coarse) and (max-width: 1023px) {
+    .jp-readout--sidequests h1 + p,
+    .jp-readout--leaflink h1 + p {
+      margin-top: var(--spacing-3);
+    }
+
+    .jp-readout--sidequests p + .jp-readout-supporting,
+    .jp-readout--leaflink p + .jp-readout-supporting {
+      margin-top: var(--spacing-3);
+    }
+
+    .jp-readout--sidequests .jp-readout-links,
+    .jp-readout--leaflink .jp-readout-links {
+      margin-top: var(--spacing-3);
+    }
+  }
+
+  /* Sheets (S04 section 7): on fine pointers the inner content is
+   * constrained to sheetMaxWidthPx and left-aligned with the keymap
+   * gutter, a pane rising above the keymap, not centered. */
+  .jp-sheet-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  .jp-sheet-inner h2 {
+    margin: 0;
+  }
+
+  .jp-sheet-inner p {
+    margin: 0;
+  }
+
+  .jp-sheet-inner ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+
+  .jp-sheet-links {
+    display: flex;
+    gap: var(--spacing-6);
+  }
+
+  .jp-sheet-actions {
+    display: flex;
+    gap: var(--spacing-4);
+    flex-wrap: wrap;
+  }
+
+  .jp-contact-email {
+    font-size: var(--text-large-size);
+    font-weight: 700;
+    line-height: var(--text-large-leading);
+    user-select: all;
+  }
+
+  @media (pointer: fine) {
+    .jp-sheet-inner {
+      max-width: var(--jp-sheet-max);
+      margin-left: var(--jp-gutter);
+    }
+  }
+
+  /* Announcement region (S04 section 8): visually hidden, standard clip
+   * pattern. S03 writes the new scene H1 into it after travel. */
+  .jp-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Guestbook (DESIGN 6.14). No card, no white surface: the lane field
+   * is the sheet. The panel moves in depth (translateZ under
+   * perspective) on the Lusion main curve; it never fades. While open,
+   * the scene readout and hero step out of the way (visibility, no
+   * opacity), so the mark has the field to itself. */
+  :root[data-gb="open"] #scene {
+    visibility: hidden;
+  }
+
+  .jp-gb {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    perspective: var(--jp-gb-perspective);
+    pointer-events: none;
+    color: var(--jp-text);
+    font-family: var(--jp-font-family);
+  }
+
+  .jp-gb-catch {
+    position: absolute;
+    inset: 0 0 var(--jp-keymap-h) 0;
+    pointer-events: auto;
+  }
+
+  /* The signing pin's layer (DESIGN 6.14 Pins, 1.9.0). */
+  .jp-gb-signing {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* A pin: its box origin is the disc center on the lane tip; the
+   * director or the pins controller sets translate3d. */
+  .jp-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--jp-accent);
+    will-change: transform;
+  }
+
+  /* A layer pin is laid out but unseen until the controller places it
+   * (its label width is measured before it shows). */
+  .jp-pins .jp-pin:not([data-placed="true"]) {
+    visibility: hidden;
+  }
+
+  .jp-pin-dot {
+    position: absolute;
+    left: calc(-1 * var(--jp-gb-pin-radius));
+    top: calc(-1 * var(--jp-gb-pin-radius));
+    width: calc(2 * var(--jp-gb-pin-radius));
+    height: calc(2 * var(--jp-gb-pin-radius));
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .jp-pin-label {
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+    font-weight: 700;
+    white-space: pre;
+  }
+
+  /* The signing pin: the label sits beside the disc, one line. */
+  .jp-pin > .jp-pin-label {
+    position: absolute;
+    left: calc(var(--jp-gb-pin-radius) + var(--jp-gb-pin-gap));
+    top: 0;
+    transform: translateY(-50%);
+  }
+
+  .jp-pin[data-flip="true"] > .jp-pin-label {
+    left: auto;
+    right: calc(var(--jp-gb-pin-radius) + var(--jp-gb-pin-gap));
+  }
+
+
+  /* The pins layer: every stored signature, on every scene. */
+  .jp-pins {
+    position: fixed;
+    inset: 0 0 var(--jp-keymap-h) 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    pointer-events: none;
+    font-family: var(--jp-font-family);
+  }
+
+  .jp-pins[hidden],
+  :root[data-gb="open"] .jp-pins {
+    visibility: hidden;
+  }
+
+  /* The hit box spans the disc and the name, at least pin.hitPx tall. */
+  .jp-pin-hit {
+    position: absolute;
+    left: calc(-1 * var(--jp-gb-pin-hit) / 2);
+    top: calc(-1 * var(--jp-gb-pin-hit) / 2);
+    display: flex;
+    align-items: center;
+    height: var(--jp-gb-pin-hit);
+    min-width: var(--jp-gb-pin-hit);
+    margin: 0;
+    padding: 0 0 0 calc(var(--jp-gb-pin-hit) / 2 + var(--jp-gb-pin-radius) + var(--jp-gb-pin-gap));
+    border: 0;
+    border-radius: var(--jp-gb-pill-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .jp-pin[data-flip="true"] .jp-pin-hit {
+    left: auto;
+    right: calc(-1 * var(--jp-gb-pin-hit) / 2);
+    padding: 0 calc(var(--jp-gb-pin-hit) / 2 + var(--jp-gb-pin-radius) + var(--jp-gb-pin-gap)) 0 0;
+  }
+
+  .jp-pin-hit:focus-visible {
+    outline: var(--jp-gb-focus-rule) solid currentColor;
+  }
+
+  /* The signature's line, under the name when the pin is open. It wraps
+   * inside the room the controller leaves on the label's side. */
+  .jp-pin-line {
+    position: absolute;
+    top: calc(var(--jp-gb-pin-hit) / 2);
+    left: calc(var(--jp-gb-pin-radius) + var(--jp-gb-pin-gap));
+    margin: 0;
+    max-width: min(var(--jp-readout-max-width), var(--jp-pin-room, var(--jp-readout-max-width)));
+    width: max-content;
+    font-size: var(--text-supporting-size);
+    line-height: var(--text-supporting-leading);
+    font-weight: 400;
+    text-align: left;
+    color: var(--jp-text-2);
+  }
+
+  .jp-pin[data-flip="true"] .jp-pin-line {
+    left: auto;
+    right: calc(var(--jp-gb-pin-radius) + var(--jp-gb-pin-gap));
+    text-align: right;
+  }
+
+  .jp-pin-line[hidden] {
+    display: none;
+  }
+
+  /* Own pins (DESIGN 6.14 Receipts, 1.11.0): the line, where the pin
+   * comes from, and the link to a filed mark's address, one per row. */
+  .jp-pin-text,
+  .jp-pin-from,
+  .jp-pin-link {
+    display: block;
+  }
+
+  .jp-pin-link,
+  .jp-gb-link {
+    color: var(--jp-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .jp-pin-link {
+    pointer-events: auto;
+  }
+
+  .jp-gb-panel {
+    position: absolute;
+    left: var(--jp-gutter);
+    right: var(--jp-gutter);
+    bottom: calc(var(--jp-keymap-h) + var(--jp-gutter));
+    max-width: var(--jp-sheet-max-width);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin: 0;
+    pointer-events: auto;
+    transform: translate3d(0, calc(-1 * var(--jp-gb-lift, 0px)), calc(-1 * var(--jp-gb-panel-depth)));
+    transform-origin: 0 100%;
+    visibility: hidden;
+    transition:
+      transform var(--jp-duration-gb-panel) var(--jp-ease-gb-main),
+      visibility var(--jp-duration-gb-panel) step-end;
+  }
+
+  .jp-gb[data-shown="true"] .jp-gb-panel {
+    transform: translate3d(0, calc(-1 * var(--jp-gb-lift, 0px)), 0);
+    visibility: visible;
+    transition:
+      transform var(--jp-duration-gb-panel) var(--jp-ease-gb-main),
+      visibility var(--jp-duration-gb-panel) step-start;
+  }
+
+  :root.reduced-motion .jp-gb-panel,
+  :root.reduced-motion .jp-gb[data-shown="true"] .jp-gb-panel {
+    transition: none;
+  }
+
+  /* A prompt line: block caret, then the input. No label above. */
+  .jp-gb-prompt {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-3);
+    padding-bottom: var(--spacing-1);
+    box-shadow: inset 0 -1px 0 0 var(--jp-hairline);
+  }
+
+  /* Focused line (DESIGN 6.14, 1.6.0): an accent rule along the bottom,
+   * readable over the dimmed field and above the keyboard. */
+  .jp-gb-prompt:focus-within {
+    box-shadow: inset 0 calc(-1 * var(--jp-gb-focus-rule)) 0 0 var(--jp-accent);
+  }
+
+  .jp-gb-caret {
+    flex: none;
+    width: 0.55em;
+    height: 0.9em;
+    background: var(--jp-accent);
+    transform: translateY(0.1em);
+  }
+
+  .jp-gb-prompt--name {
+    font-size: var(--jp-text-display-1-size);
+    font-weight: var(--jp-text-display-1-weight);
+    line-height: var(--jp-text-display-1-leading);
+    letter-spacing: var(--jp-text-display-1-tracking);
+  }
+
+  .jp-gb-prompt--line {
+    font-size: var(--text-large-size);
+    line-height: var(--text-large-leading);
+  }
+
+  .jp-gb-prompt--line .jp-gb-caret {
+    background: var(--jp-text-2);
+  }
+
+  .jp-gb-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--jp-text);
+    font: inherit;
+    caret-color: var(--jp-accent);
+  }
+
+  .jp-gb-input::placeholder {
+    color: var(--jp-text-2);
+  }
+
+  .jp-gb-input:focus-visible {
+    outline: none;
+  }
+
+  .jp-gb-prompt:focus-within .jp-gb-caret {
+    background: var(--jp-text);
+  }
+
+  .jp-gb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-2);
+  }
+
+  /* Pill with a dot that slides on hover (Lusion CTA pattern). */
+  .jp-gb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 44px;
+    padding: 0 var(--spacing-5);
+    border: 1px solid var(--jp-text-2);
+    border-radius: var(--jp-gb-pill-radius);
+    background: transparent;
+    color: var(--jp-text);
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color var(--jp-duration-fast) var(--jp-ease-standard);
+  }
+
+  .jp-gb-pill--primary {
+    border-color: var(--jp-accent);
+  }
+
+  .jp-gb-pill[aria-disabled="true"] {
+    border-color: var(--jp-text-2);
+    color: var(--jp-text-2);
+    cursor: default;
+  }
+
+  .jp-gb-dot {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: var(--jp-gb-pill-radius);
+    background: var(--jp-accent);
+    transition: transform var(--jp-duration-gb-panel) var(--jp-ease-gb-main);
+  }
+
+  .jp-gb-pill:hover .jp-gb-dot,
+  .jp-gb-pill:focus-visible .jp-gb-dot {
+    transform: translateX(0.35em);
+  }
+
+  .jp-gb-pill[aria-disabled="true"] .jp-gb-dot {
+    background: var(--jp-text-2);
+    transform: none;
+  }
+
+  .jp-gb-seed {
+    font-size: var(--text-supporting-size);
+    line-height: var(--text-supporting-leading);
+    color: var(--jp-text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .jp-gb-seed-hex {
+    color: var(--jp-accent);
+  }
+
+  .jp-gb-done {
+    margin: 0;
+    font-size: var(--jp-text-display-1-size);
+    font-weight: var(--jp-text-display-1-weight);
+    line-height: var(--jp-text-display-1-leading);
+    letter-spacing: var(--jp-text-display-1-tracking);
+  }
+
+  .jp-gb-done:focus-visible {
+    outline: none;
+  }
+
+  .jp-gb-note {
+    margin: 0;
+    font-size: var(--text-supporting-size);
+    line-height: var(--text-supporting-leading);
+    color: var(--jp-text-2);
+  }
+
+  /* Receipt (DESIGN 6.14 Receipts): one status region, laid out like the panel. */
+  .jp-gb-receipt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  /* Receipt (DESIGN 6.14 Receipts): the mark's line under its name. */
+  .jp-gb-receipt-line {
+    margin: 0;
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+    color: var(--jp-text);
+  }
+
+  .jp-gb-ledger {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+
+  .jp-gb-ledger li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+  }
+
+  .jp-gb-ledger-name {
+    font-weight: 700;
+    color: var(--jp-accent);
+  }
+
+  .jp-gb-ledger-line {
+    color: var(--jp-text-2);
+  }
+
+  /* Shared marks (DESIGN 6.14, 1.10.0): the count is a text control in
+   * the row; the full list scrolls inside the panel. */
+  .jp-gb-count {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--text-supporting-size);
+    line-height: var(--text-supporting-leading);
+    color: var(--jp-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  .jp-gb-ledger--all {
+    max-height: 30vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Honeypot: off screen, never focused, hidden from assistive tech. */
+  .jp-gb-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Keyboard compact (DESIGN 6.14 Keyboard, 1.9.0): while the keyboard
+   * is up the panel condenses so the pin stays in view while typing. */
+  .jp-gb[data-kb="true"] .jp-gb-panel {
+    gap: var(--spacing-2);
+  }
+
+  .jp-gb[data-kb="true"] .jp-gb-prompt--name {
+    font-size: var(--text-large-size);
+    line-height: var(--text-large-leading);
+    letter-spacing: normal;
+  }
+
+  .jp-gb[data-kb="true"] .jp-gb-seed {
+    display: none;
+  }
+}
