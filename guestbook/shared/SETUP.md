@@ -50,7 +50,7 @@ Hobby allows one rate limit rule per project, and this is it. The function also 
 Use two browsers: your phone (the writer) and a private window on another device (the reader). Write down each result; the receipts doc asks for them.
 
 1. Phone: open the production site on LeafLink, Contact, Leave a mark. Before you type, the line above Lock in should read "Your name and line may appear publicly on this site and in its GitHub issues." Sign as `test` with a line.
-2. The note first reads "Sending your mark.", then "Filed. Your link shows it once the shared list includes it." with a "Link to your mark" link. Record the link's number.
+2. The note first reads "Sending your mark.", then "your mark's saved as a github issue. everyone else sees it after the site rebuilds." with a "see your mark" link. Record the link's number.
 3. GitHub: a new issue `mark: test` with the `guestbook` label, filed by you, with the same number.
 4. Phone, at once: open the link. It should read "This mark is not in the current shared list." (the build has not run yet). Record the time.
 5. Actions: a `guestbook deploy` run, waiting 60 seconds, then calling the hook; the log shows `deploy hook 200` (or 201) and `"state":"PENDING"`. Then Vercel: a new production deployment. Record when it is Ready.

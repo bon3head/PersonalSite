@@ -1,6 +1,6 @@
 # S09 Copy deck: every visible string
 
-Version 1.9.0, 2026-12-01 (approved by Justin 2026-12-01). Depends on: `baseline/content/CONTENT-BRIEF.md` (the factual boundary). Blocks: S04, S05, S06, S07, S08, S10.
+Version 1.10.0, 2026-12-03 (approved by Justin 2026-12-03). Depends on: `baseline/content/CONTENT-BRIEF.md` (the factual boundary). Blocks: S04, S05, S06, S07, S08, S10.
 1.5.0: C-SQ-P1 rewritten (Justin-approved 2026-11-05): the "three trails / small adventures" line described the site visual, not the app ethos. New line names the ethos (anyone can host, each community runs its own instance) and what it is built on (ActivityPub).
 
 ## 1. Purpose
@@ -84,8 +84,8 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-GB-LINE | Guestbook line prompt, placeholder and `aria-label` | `one line, optional` | n/a |
 | C-GB-LOCK | Guestbook lock-in control | `Lock in` | n/a |
 | C-GB-SEED | Guestbook seed readout prefix | `seed` | n/a |
-| C-GB-DONE | Guestbook result line after lock-in | `Your mark is in the field.` | n/a |
-| C-GB-PUBLIC | Guestbook note after lock-in when the function filed the mark and returned its issue number (DESIGN 6.14 Receipts: waiting) | `Filed. Your link shows it once the shared list includes it.` | n/a |
+| C-GB-DONE | Guestbook result line after lock-in | `thanks for stopping by :D` | n/a |
+| C-GB-PUBLIC | Guestbook note after lock-in when the function filed the mark and returned its issue number (DESIGN 6.14 Receipts: waiting) | `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` | n/a |
 | C-GB-HELD | Guestbook note when the filter refused the name or line (422 held) | `Edit your name or line. Use plain words without links or contact details.` | n/a |
 | C-GB-LIMIT | Guestbook note when a daily cap is reached (429 with reason limit) | `Today's limit is reached. Try again after midnight UTC.` | n/a |
 | C-GB-OFFLINE | Guestbook note for 503, 502, a timeout or a network failure, where filing is unknown | `Sharing could not be confirmed. If your mark does not appear later, sign again.` | n/a |
@@ -95,7 +95,7 @@ C-SQ-VENUE ("Built at Hack New Paltz. Working MVP in 24 hours.") is not in the b
 | C-GB-SENDING | Guestbook note while the mark is on its way to the function | `Sending your mark.` | n/a |
 | C-GB-NOSTORE | Guestbook note when this browser refused to store the mark | `This browser could not keep a copy.` | n/a |
 | C-GB-DISCLOSE | Guestbook write stage, above Lock in | `Your name and line may appear publicly on this site and in its GitHub issues.` | n/a |
-| C-GB-LINK | Link to a filed mark's address, in the done note and under an own pin | `Link to your mark` | n/a |
+| C-GB-LINK | Link to a filed mark's address, in the done note and under an own pin | `see your mark` | n/a |
 | C-GB-EDIT | Guestbook control after a refusal: back to the form with both fields kept | `Edit mark` | n/a |
 | C-GB-LOCAL | Under an own pin's line: where this pin comes from | `From this browser` | n/a |
 | C-GB-READING | Mark receipt while the shared list loads | `Reading the shared list.` | n/a |
@@ -139,6 +139,7 @@ None open. D-SQ-VENUE (shown), D-LEAFLINK-KIND (mutual aid) and D-PHONE (hidden)
 
 ## 8. Changelog
 
+- 1.10.0, 2026-12-03: casual guestbook confirmation (Justin, 2026-12-03: the old lines read too formal; lowercase, personal, uses :D). Reworded: C-GB-DONE `thanks for stopping by :D`, C-GB-PUBLIC `your mark's saved as a github issue. everyone else sees it after the site rebuilds.` (says how it works; still no time promise), C-GB-LINK `see your mark`. Justin picked option C and line 1 on decision cards (2026-12-03).
 - 1.9.0, 2026-12-01: mark receipts (DESIGN 1.11.0, 6.14 Receipts). Reworded, proposed: C-GB-PUBLIC (no time promise; filing is not publication), C-GB-HELD (an edit step, the form keeps both fields), C-GB-LIMIT (says when it resets), C-GB-OFFLINE (filing unknown, says what to do). New, proposed: C-GB-EMPTY, C-GB-BURST, C-GB-UNCONFIRMED, C-GB-SENDING, C-GB-NOSTORE, C-GB-DISCLOSE, C-GB-LINK, C-GB-EDIT, C-GB-READING, C-GB-FOUND, C-GB-ABSENT, C-GB-READFAIL, C-GB-CHECK, C-GB-SHOW. C-GB-LOCAL returns with a new meaning (where an own pin comes from). Regenerated from the PR #12 review copy proposals (00-review.md section 6), edited for the observable claim only. C-GB-FOUND reworded the same day to `In the current shared list.` (true with or without a field; judge finding). Approved by Justin 2026-12-01 ("approved", covering the 1.9.0 strings and the 1.8.0 strings C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL and C-GB-LEDGER).
 - 1.8.0, 2026-11-16: shared marks (DESIGN 1.10.0, 6.14 Storage and Shared marks). New C-GB-PUBLIC, C-GB-HELD, C-GB-LIMIT, C-GB-OFFLINE, C-GB-COUNT, C-GB-COUNT-ONE, C-GB-ALL. C-GB-LOCAL removed (marks are no longer browser-only). C-GB-LEDGER reworded from `Marks in this browser` to `Marks`. Proposed; Justin approves before ship.
 - 1.7.0, 2026-11-12: C-SRV-ALT no longer names the GPU model ("on the RTX 3070 Ti" becomes "on its GPU"). Justin approved in the critique thread, 2026-11-12 ("don't name the gpu"), so no stack name ships anywhere in the scene (critique brief item 3). No other string changed.
