@@ -1,0 +1,17 @@
+[1/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"pass","samples":31,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[],"overlapCount":0}}
+T-HERO-BAND-WALK: samples=31 overlaps=[]
+[2/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"pass","samples":34,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[],"overlapCount":0}}
+T-HERO-BAND-WALK: samples=34 overlaps=[]
+[3/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"pass","samples":32,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[],"overlapCount":0}}
+T-HERO-BAND-WALK: samples=32 overlaps=[]
+[4/4] tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+tests/feedback-round/zz-camera.spec.ts:596:1 › T-HERO-BAND-WALK hero never overlaps a marker during walks
+CAM-RESULT {"test":"T-HERO-BAND-WALK","browser":"chromium","verdict":"pass","samples":32,"minPitch":null,"maxPitch":null,"firstOutside":null,"extra":{"overlaps":[],"overlapCount":0}}
+T-HERO-BAND-WALK: samples=32 overlaps=[]
+  4 passed (54.4s)

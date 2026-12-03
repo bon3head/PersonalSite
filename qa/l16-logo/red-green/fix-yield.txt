@@ -1,0 +1,10 @@
+[1/3] tests/feedback-round/hero-yield.spec.ts:144:1 › T-HERO-YIELD visible: no marker touches the mark while it has any opacity, every frame from tap to settle
+tests/feedback-round/hero-yield.spec.ts:144:1 › T-HERO-YIELD visible: no marker touches the mark while it has any opacity, every frame from tap to settle
+T-HERO-YIELD visible: frames=742 overlaps=0 first=[]
+[2/3] tests/feedback-round/hero-yield.spec.ts:156:1 › T-HERO-YIELD through: while the mark yields, a marker inside its bounds takes the hit test, and a real touch there walks it
+tests/feedback-round/hero-yield.spec.ts:156:1 › T-HERO-YIELD through: while the mark yields, a marker inside its bounds takes the hit test, and a real touch there walks it
+T-HERO-YIELD through: frames=269 framesWithMarkerUnderMark=11 missed=0 first=[] tapped={"at":[334.6592712402344,576.8486938476562],"frame":661,"twin":0,"op":0,"pe":"none"} walkingAfter=[true,true,true]
+[3/3] tests/feedback-round/hero-yield.spec.ts:193:1 › T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera, and the first trail still completes
+tests/feedback-round/hero-yield.spec.ts:193:1 › T-HERO-YIELD last tap: a second trail tap mid-transition takes the camera, and the first trail still completes
+T-HERO-YIELD last tap: tapped Trail 1 at frame 19; focus before=[-12,-7] after=[1,-1] heldToClaim=true atClaim=[176.65721130371094,686.089111328125,220.65721130371094,730.089111328125] trail3Done=true
+  3 passed (3.8m)
